@@ -1,5 +1,10 @@
 # flow skill changelog (formerly scene-design)
 
+## 2.8.1 (2026-12-05)
+
+- Make a rendered self-review part of the default craft pass. Inspect the first pass at actual size and stress one assumption that could affect the task.
+- Judge surfaces and control details by their purpose and the host design. Confirm audit flags against the rendered result.
+
 ## 2.8.0 (2026-12-05)
 
 - Give each intent a stopping point so coaching, previews, prototypes and audits match the requested depth.

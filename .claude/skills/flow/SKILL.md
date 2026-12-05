@@ -39,7 +39,7 @@ Lead with the requested result. Aim for about 400 words by default and about 250
 1. Name the user's job, the object they must keep track of, and the decision in front of them. Inspect the relevant host patterns and constraints.
 2. For behavior design, specify the trigger, guard, visible result, focus and resting state. Add the branches that matter, such as repeated inputs, interruption, recovery, stale results and unknown write outcomes. Follow [interaction contracts](references/interaction-contracts.md) for ownership and side effects.
 3. For visible work, use [the craft bar](references/craft.md) and established host patterns. Preserve the user's anchor across updates and layouts. Give motion a purpose and a reduced-motion equivalent. Confirm each audit flag in context before assigning priority.
-4. For rendered work, check the requested moment and applicable recovery. Record a trace when timing, focus or continuity is in question. A broad release check exercises relevant widths, states, themes and inputs. A targeted check uses the host's actual failure width or container.
+4. For rendered work, review your first pass at actual size. Check the requested moment and one relevant stress state or recovery. Follow the [craft finish check](references/craft.md#before-calling-it-done). Record a trace when timing, focus or continuity is in question. A broad release check exercises relevant widths, states, themes and inputs. A targeted check uses the host's actual failure width or container.
 5. State what the evidence establishes. A proposal supports discussion, a preview shows a state, and a trace shows recorded events. Confirm guarantees at their source of truth. For an audit, name the path, environment and material gaps.
 
 ## Use the references

@@ -76,7 +76,7 @@ Filter and search combine: the state filter narrows, and the search finds within
 - **Themed or material looks** (metal, wood, pixel art) are a skin of images over this finished default, never a replacement for it ([skinning](skinning.md)).
 - **Tokens for everything:** color (surface, raised surface, border, text, muted, accent, danger, success, warning), radius, shadow, durations and easing. Support light and dark with `color-scheme` and `light-dark()`.
 - **Type:** a clear hierarchy. A title around 20 px semibold, body 15–16 px, and meta 12–13 px muted. Use `tabular-nums` for counts and times.
-- **Surfaces:** a card or panel with a 1 px border and a soft shadow. Hover states are tinted, not just a cursor change.
+- **Surfaces and controls.** Start with comparable elements in the host and carry their visual relationships through to the result. Group with spacing and alignment first. Add a border, corner treatment, fill or shadow when it clarifies a boundary, grouping, hierarchy or state. Check peer controls, nested corners and shared edges together. Let the role of each element guide its shape.
 - **Icons:** one family, one stroke width, `currentColor`, inline SVG. Never emoji or text glyphs such as ✕ or ⟳ for controls.
 - **Loading:** skeletons that match the real layout, a shimmer that stops under reduced motion, and delayed indicators.
 - **Color carries meaning, never alone:** pair it with an icon or text. Text meets 4.5:1 contrast, and icons and borders meet 3:1.
@@ -103,8 +103,10 @@ Confirm each flag in context. Fix requirements violations, broken tasks and repr
 
 ## Before calling it done
 
-- [ ] The audit reports no high or medium findings at narrow and wide widths.
-- [ ] A screenshot of each state looks intentional: aligned edges, one control height, clear hierarchy, nothing default-looking.
+For rendered work, run this finish check by default at the scale of the request. Look at your first pass at actual size in the host or preview. Identify the most consequential detail you accepted by habit. It could be a near-aligned edge, uneven spacing, redundant status copy, an extra surface or a clipped focus ring. Check its effect on the user, then fix and recheck it if warranted. When the choice is unclear, compare one change with the same content, viewport and state.
+
+- [ ] Confirm relevant audit flags against the rendered result and host conventions.
+- [ ] Inspect the requested moment and one state that could expose a weak assumption, such as a long label while busy, a focused control at a seam or an inline error at a narrow width.
 - [ ] Every icon has a tooltip; every field has a hint or error line; the view has help.
 - [ ] Feedback for each action appears at the action.
 - [ ] Long collections keep the region's size stable.

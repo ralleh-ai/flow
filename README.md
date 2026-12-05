@@ -100,7 +100,7 @@ In a blind multi-turn coaching evaluation, answers with the skill scored 14/14 a
 
 ```sh
 node --test .claude/skills/flow/tests/*.test.mjs
-SCENE_PLAYWRIGHT=<path to a playwright package> node dev/release.mjs 2.8.0 --with-browser --with-claude
+SCENE_PLAYWRIGHT=<path to a playwright package> node dev/release.mjs 2.8.1 --with-browser --with-claude
 ```
 
 `release.mjs` runs these checks:
