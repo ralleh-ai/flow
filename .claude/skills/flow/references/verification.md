@@ -13,8 +13,15 @@ Label the artifact and its limitations. A storyboard can establish intent. A det
 3. **Record** what happened with a trace.
 4. **Compare** the trace with the script, beat by beat: `node scripts/flow-script.mjs diff <file.flow> <trace.json> --path 1,2a`. Order matters as much as presence: "then" lines must appear after their predecessors. The diff gives candidate verdicts; confirm each Not found and every "Check by hand" line yourself.
 5. **Check stability** of the same trace: `node scripts/flow-script.mjs stability <trace.json>` reports rebuilt containers, flicker and remounts, flashes and blinks, text flicker, false empty states, jumps (with the elements that moved), lost focus and announcement bursts. It ignores changes the person caused, such as typing a filter, and exits 2 on any high-severity issue. Record under 4× CPU throttling and a slow response, because fast machines hide flashes. Fixes are in [transitions](transitions.md).
-6. **Check the finish:** inject `scripts/craft-audit.js` and read `flowCraft.table()` at 360 and 1280 px, in light and dark mode. Then look at a screenshot of each state ([the craft bar](craft.md)).
+6. **Check the finish** where it bears on the question. Inspect the affected state at the host failure width. Use the [craft bar](craft.md) for a broad pass. Verify findings before assigning severity.
 7. **Fix** the first difference a user would notice, then replay the same moment.
+
+## Compare two revisions
+
+1. Identify the baseline and candidate. Use the same script path, fixture, viewport, input and mocked response sequence. Start each run clean at the same named moment.
+2. Record both runs. Use the existing diff against the same script and check stability for each trace. Confirm candidate mismatches with a targeted assertion or direct inspection. Treat timing as meaningful when it changes the experience or breaches an agreed budget.
+3. Report the first meaningful divergence, its visible consequence and the evidence on both sides. Compare recovery before judging equivalent outcomes. Both builds can end with the same confirmation even when the candidate erased the draft after the first failed attempt.
+4. Verify each claim at its boundary. A click, request and confirmation establish a browser sequence. Exactly one persisted record after retry requires evidence from the write boundary, such as a fixture store, server audit or integration assertion. Name the missing observation whenever it affects the conclusion.
 
 ## Two passes
 
@@ -134,7 +141,7 @@ These are prompts, not regression assertions. Select the criteria relevant to th
 
 ## Delivery checklist
 
-After the **Always** checks in SKILL.md:
+Select the checks that apply to the requested deliverable:
 
 - Test the exact point of return: edit in the middle of a word, interrupt, resume and type. For derived views, edit the source after a run and check that the old trace stays tied to its revision.
 - Inspect the narrow, middle and wide stage, including clipping, overlays, wrapping, target sizes and focus order. Exercise reduced motion, keyboard and touch where relevant. Open the real renderer when one is available.
