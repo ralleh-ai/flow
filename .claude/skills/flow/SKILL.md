@@ -16,37 +16,31 @@ The skill must never disturb the host. Add no dependencies, configuration, launc
 
 ## Select the deliverable
 
-Read the words after `/flow`, or the request that loaded this skill.
+Use the explicit mode when supplied. Otherwise choose the smallest deliverable that answers the current request. A screenshot supports visual observations. Reproducing behavior needs a running surface or recorded evidence. When scope shifts, carry forward the decisions and apply the new stopping point.
 
-| Intent | Deliver |
+| Intent | Deliver and stop when |
 | --- | --- |
-| Coach, think it through, "not sure what I need", brainstorm with me | Follow [coaching](references/coaching.md). Answer at the stage they are in; offer a brief, not specs or code. |
-| Describe a flow, "what should happen when…", or a narrated sequence | An interaction script with added branches marked, and a verification checklist on request. |
-| Review an existing page, section or feature for interaction ideas | Follow [page review](references/page-review.md): what was observed and how, a ranked list of three to seven ideas with value, effort and risk, what to leave alone, a script for the top idea and its cheapest test. |
-| Explore, brainstorm, rethink a layout | Follow [composition](references/composition.md): one signature sequence, two materially different compositions when the choice is open, a recommendation and the fastest observation that could disprove it. Stay in conversation when asked. |
-| Structure a screen, "where should this go", parts that collide or clip | Follow [structure](references/structure.md): a structure map from scene to micro, with each element's owner, size and layers, and the relation that fails. |
-| Show me how it looks, "what if the top bar was on the side" | One image from `scripts/preview.mjs` ([previews](references/previews.md)): the state or what-if asked about, checked by you, with a one-line caption. One image, not a gallery. |
-| Skin it, theme it with images, "make it look like…" | Follow [skinning](references/skinning.md): materials per part, the slots and how each image is cut, the images, the default look kept as the fallback, a guide to every image, and one preview of default and skinned. |
-| A screenshot or mockup: "make it like this", "what's wrong here?" | Follow [screenshots](references/screenshots.md): reference, own work, bug or flow; facts, then structure, then craft; what was seen kept apart from what was inferred; what a still image can't show. |
-| Prototype, let me try it | An isolated working interaction outside the project, direct entry into its awkward moment, a reset, a URL or exact command, and the checks actually performed. |
-| Refine a particular moment | Reproduce the named state first. Make the smallest edit that changes the experience. Replay that state and one neighboring transition. |
-| Audit, review, verify, debug a flow | The intended script (from the user, or derived), the observed trace ([verification](references/verification.md)), then findings in impact order, each with beat, trigger, visible consequence, correction and evidence. Honor review-only scope. |
-| Integrate an accepted design | Code in the host's own conventions, one test per script path in its existing runner, and a list of differences between the mock and the real contract. |
+| Coach or brainstorm | Follow [coaching](references/coaching.md). Reflect the job and surface the next design decision or one to two questions that would change it. |
+| Describe what happens | Give an [interaction script](references/interaction-narratives.md). Mark assumptions and added branches and name a falsifying check for each important path. |
+| Review a page for ideas | Follow [page review](references/page-review.md). Give observations, three to seven ranked ideas, and the cheapest test for the leading idea. |
+| Explore compositions | Follow [composition](references/composition.md). Give a signature sequence, two materially different options if the choice is open, and a recommendation with one cheap test. |
+| Structure a screen | Follow [structure](references/structure.md). Map the relevant parts, owners, sizing and layers and name the relationship that needs attention. |
+| Show a state or what-if | Deliver one checked image and a caption naming what changed. Follow [previews](references/previews.md) and label any visual sketch as a proposal. |
+| Skin a component | Follow [skinning](references/skinning.md). Deliver the slot map, assets, fallback and one comparison preview. |
+| Critique a screenshot | Follow [screenshots](references/screenshots.md). Give visible findings and name any interaction that needs reproduction. |
+| Prototype or refine | Give a working interaction that opens at the awkward moment, a reset, and a URL or command. Replay the main path and one relevant recovery, or the refined moment and a neighboring transition. |
+| Audit, debug or compare revisions | Follow [verification](references/verification.md). Report intent, observed behavior, the first meaningful divergence, user impact and evidence gaps. Hold the starting state and actions constant when comparing revisions. |
+| Integrate an accepted design | Follow [integration](references/integration.md). Implement in the host's conventions, check each agreed path in its runner and record differences from the prototype. |
 
-**Keep answers short.** Lead with the script, the ranked list or the finding. Aim for under about 400 words unless the user asks for depth, and under about 250 for a coaching turn. Ask at most three open questions in any deliverable. Offer the full checklist, test outline or rationale in one line instead of including it, but always list the checks that would catch the defect: one line per path through the script. Cite at most two principles per decision.
+Lead with the requested result. Aim for about 400 words by default and about 250 in coaching. Ask at most three open questions that could change the result. Mark reversible assumptions as (assumed). An explicit implementation request authorizes relevant product edits. Confirm scope when proposed edits or dependencies go beyond that request.
 
-Work at the requested scale. A compact control may need three sentences and one rehearsal. For an ordinary independent field, use the host's native form pattern. If a user asks to build, proceed on reversible assumptions marked `(assumed)`; ask first only before writing inside the host repository or adding a dependency. Respect requests for ideation without edits.
+## Design and verify to the requested depth
 
-## Design before choosing a component
-
-Steps marked **Always** apply to every deliverable. The others apply when the scale calls for them.
-
-0. **Always: read the stage.** Are they discovering, framing, exploring, choosing, prototyping or building? Answer at that stage ([coaching](references/coaching.md)). Draw out what they know before proposing. Prefer improving what exists over inventing. Use a capability only when it answers their question, and say so when none is needed.
-1. **Always: discover the activity.** Name the user's verb, object, frequency, available space and the decision they need to make. Inspect only the relevant host constraints: rendering stack, tokens, state ownership, existing interactions and preview commands. Treat the existing layout as one candidate. Ask only about uncertainties that change the experience.
-2. **When the layout is open: compose the stage.** Choose the primary object and action, a stable visual anchor and where new information waits. Offer two materially different working surfaces and say who benefits from each; "blue cards or white cards" is the same composition. Decide what should stay still. For more than a few parts, map the scene, modules, submodules and micro elements, and check what each owes the elements above, below, alongside, between and on top of it ([structure](references/structure.md)).
-3. **Always: script the handoffs.** Name every state the view can be in, including not loaded, empty and no results, and say how each change looks: what updates in place, what leaves and what enters. Write the signature flow as an interaction script: trigger, guard, observable changes, side effects, focus and the resting state. Add failure, a repeated trigger while busy, and leaving mid-wait. Add an unknown outcome for side effects. For once-only side effects and for what starts, survives and is cleaned up when a scene leaves, follow [interaction contracts](references/interaction-contracts.md).
-4. **Always, for anything visible: meet the craft bar.** The easy version (browser defaults, mismatched control sizes, validation bubbles, results at the bottom of the page, no help) is not acceptable in a prototype, an example or product work. Follow [the craft bar](references/craft.md): one control height, aligned edges, inline validation, tooltips with shortcuts, feedback at the action, help, and collections that keep their size. Then art-direct and adapt. Set the hierarchy, spacing, type, layers, scroll owner and one clear action per decision. Size to the container and keep selected objects recognizable across layouts. Specify an image only when it carries identity, evidence or meaning, with its crop, alt treatment and a fallback without it. Name each movement's purpose and its reduced-motion equivalent.
-5. **Always: pick a proof.** State the starting moment, the action, the expected visible outcome and one failure that would falsify the design. Choose the cheapest surface that answers the question: a script readback, a state test, an isolated prototype or the host renderer.
+1. Name the user's job, the object they must keep track of, and the decision in front of them. Inspect the relevant host patterns and constraints.
+2. For behavior design, specify the trigger, guard, visible result, focus and resting state. Add the branches that matter, such as repeated inputs, interruption, recovery, stale results and unknown write outcomes. Follow [interaction contracts](references/interaction-contracts.md) for ownership and side effects.
+3. For visible work, use [the craft bar](references/craft.md) and established host patterns. Preserve the user's anchor across updates and layouts. Give motion a purpose and a reduced-motion equivalent. Confirm each audit flag in context before assigning priority.
+4. For rendered work, check the requested moment and applicable recovery. Record a trace when timing, focus or continuity is in question. A broad release check exercises relevant widths, states, themes and inputs. A targeted check uses the host's actual failure width or container.
+5. State what the evidence establishes. A proposal supports discussion, a preview shows a state, and a trace shows recorded events. Confirm guarantees at their source of truth. For an audit, name the path, environment and material gaps.
 
 ## Use the references
 
@@ -106,14 +100,5 @@ node "${CLAUDE_SKILL_DIR}/scripts/workbench.mjs" serve "<scratch>/flow-sketch"
 ```
 
 `serve` keeps running until stopped. Start it as a background process, or through the client's preview tool, then share the printed loopback URL. Edit the copied files; the page reloads on save.  [Prototype discovery](references/prototyping.md) describes the scenes, moment URLs and export.
-
-## Review before delivery
-
-- **Always:** complete the signature flow and one recovery path. Return to the initiating object, focus, scroll position, selection and draft as applicable.
-- **Always:** run the dead-end audit on each state: a way forward, back and out, visible status, and recovery that keeps input.
-- **Always:** meet the craft bar. When a page can be rendered, inject `scripts/craft-audit.js` and fix every high and medium finding at 360 and 1280 px, then look at an image of each state (`scripts/preview.mjs` puts them in one strip). Ask whether it looks intentional and finished. If not, it is not done.
-- **Always:** keep it calm. Nothing is removed and re-added to update it, no container is emptied and refilled, no empty or "no results" message appears before the answer, no indicator flashes, and nothing jumps that the person did not move. When a page can be run, record a trace and run `stability` ([transitions](references/transitions.md)).
-- **Always:** check every line of the script against what was observed, and report what was observed, what was simulated, the environment and any untested path. A proposal, a passing state test and a rendered interaction are different evidence.
-- Then walk the [verification](references/verification.md) delivery checklist: point of return, stage sizes, source of truth, cited facts and the closing experiment.
 
 Example commands: `/flow coach we want reviewers to stop losing their place, but not sure what to build` · `/flow describe the user clicks Save, the button shows a spinner, the form locks, the response returns and the list appears` · `/flow review-page https://localhost:3000/orders` · `/flow audit the checkout button against this flow: …` · `/flow explore triaging arrivals without moving the item being read` · `/flow prototype an upload control at 300 px and hold it after transfer` · `/flow audit why the orders list jumps and flickers when it refreshes` · `/flow describe the empty and no-results states for the projects page` · `/flow skin the player to look like shiny chrome steel with rusted buttons` · `/flow preview what if the top bar was on the side` · `/flow structure the review screen: queue, inspector, toasts`

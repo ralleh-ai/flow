@@ -97,7 +97,9 @@ Inject `scripts/craft-audit.js` into the running page (Playwright `addScriptTag`
 - long lists without paging
 - cut-off text with no way to read it
 
-Run it at 360 and 1280 px, in light and dark, and with content in each state (loading, empty, full, error).
+For a targeted review, reproduce the affected container size, theme and state. For a broad review, inspect narrow and wide layouts (start at 360 and 1280 px), supported themes and relevant states. Bundled release fixtures use 375 and 1280 px as their repeatable baseline.
+
+Confirm each flag in context. Fix requirements violations, broken tasks and reproducible accessibility or interaction failures. Treat geometry, density and placement flags as design feedback. Give a short rationale when the host makes the flagged choice intentionally. A dense toolbar with usable targets is a design choice. A refresh that moves keyboard focus away from the row being edited is a defect.
 
 ## Before calling it done
 
