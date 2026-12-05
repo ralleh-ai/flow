@@ -139,3 +139,16 @@ test('invalid edits preserve the last saved rule and revision', () => {
   assert.equal(model.saveRule(flow, 'missing-ink', 'Draft'), false)
   assert.equal(flow.revision, 1)
 })
+
+test('ambiguous ink makes no lookup and a superseded reply cannot answer it', () => {
+  const {flow} = model.initial('flow', 'clarify')
+  assert.deepEqual([flow.run.path, flow.run.calls], ['clarify', 0])
+  model.rehearse(flow, 'cover')
+  const stale = flow.run.id
+  model.rehearse(flow, 'unspecified')
+  const clarification = structuredClone(flow.run)
+  model.resolveRun(flow, stale, 'success')
+  assert.deepEqual(flow.run, clarification)
+  model.rehearse(flow, 'jacket')
+  assert.deepEqual([flow.run.path, flow.run.calls, flow.run.revision], ['exception', 0, clarification.revision])
+})
