@@ -111,3 +111,7 @@ SCENE_PLAYWRIGHT=<path to a playwright package> node dev/release.mjs 2.7.0 --wit
 It writes `deliverables/flow.tar.gz` and confirms that the archive extracts byte for byte. See [`dev/README.md`](dev/README.md) for each test and the environment variables.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE)
