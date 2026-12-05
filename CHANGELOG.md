@@ -1,5 +1,10 @@
 # flow skill changelog (formerly scene-design)
 
+## 2.7.1 (2026-12-05)
+
+- SKILL.md: the description is now a single-quoted YAML value. Unquoted, its ": " made strict YAML parsers reject the frontmatter ("mapping values are not allowed in this context").
+- `release.mjs` reads quoted values and blocks a release when a plain frontmatter value contains ": " or " #", or starts with a YAML indicator.
+
 ## 2.7.0 (2026-12-05)
 
 Skinning with images, a structure model for parent and child elements, and image previews instead of refreshing.

@@ -30,7 +30,21 @@ const rel = f => path.relative(skill, f).split(path.sep).join('/')
 const entry = await readFile(path.join(skill, 'SKILL.md'), 'utf8')
 const front = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(entry)
 check(front, 'SKILL.md has no frontmatter')
-const field = name => new RegExp('^' + name + ':\\s*(.+)$', 'm').exec(front?.[1] ?? '')?.[1].trim()
+// Each value is one line: single-quoted (with '' for '), double-quoted, or plain. A plain value may not contain ": " or
+// " #" or start with a YAML indicator, because strict parsers reject or truncate it.
+const raw = name => new RegExp('^' + name + ':[ \\t]*(.+)$', 'm').exec(front?.[1] ?? '')?.[1].trim()
+const field = name => {
+  const v = raw(name)
+  if (v?.startsWith("'")) return v.endsWith("'") ? v.slice(1, -1).replace(/''/g, "'") : undefined
+  if (v?.startsWith('"')) { try { return JSON.parse(v) } catch { return undefined } }
+  return v
+}
+for (const line of (front?.[1] ?? '').split(/\r?\n/)) {
+  const [, key, v] = /^([\w-]+):[ \t]*(.*)$/.exec(line) ?? []
+  if (!key) { problems.push('Frontmatter line is not "key: value": ' + line.slice(0, 60)); continue }
+  if (/^['"]/.test(v)) check(field(key) !== undefined, `Frontmatter ${key}: the quoted value is not closed or escaped correctly`)
+  else check(!/: |\s#|^[-?:,[\]{}#&*!|>%@`]/.test(v), `Frontmatter ${key}: quote the value, it contains ": ", " #" or starts with a YAML indicator`)
+}
 check(field('name') === 'flow', 'frontmatter name must be "flow"')
 check((field('description') ?? '').length > 0 && field('description').length <= 1024, 'description must be 1–1024 characters')
 check(field('argument-hint'), 'argument-hint is missing')
