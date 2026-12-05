@@ -90,8 +90,8 @@ CHANGELOG.md
 ## Evidence
 
 The skill is tested by its behavior, not only by its files:
-- Every example is audited in all of its states at 375 and 1280 px, in light and dark mode.
-- Browser tests run every path through every script.
+- The release suite checks bundled example states at 375 and 1280 px in light and dark mode. Use the host failure width for targeted verification.
+- Browser tests rehearse the bundled examples, including timing, recovery and input paths.
 - Each release checks that Claude Code finds and loads the skill.
 
 In a blind multi-turn coaching evaluation, answers with the skill scored 14/14 against 11/14 without it. See [`dev/evals/effectiveness-result.md`](dev/evals/effectiveness-result.md).
@@ -100,7 +100,7 @@ In a blind multi-turn coaching evaluation, answers with the skill scored 14/14 a
 
 ```sh
 node --test .claude/skills/flow/tests/*.test.mjs
-SCENE_PLAYWRIGHT=<path to a playwright package> node dev/release.mjs 2.7.0 --with-browser --with-claude
+SCENE_PLAYWRIGHT=<path to a playwright package> node dev/release.mjs 2.8.1 --with-browser --with-claude
 ```
 
 `release.mjs` runs these checks:
