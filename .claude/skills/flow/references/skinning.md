@@ -73,4 +73,4 @@ Name slots `--skin-<part>` and `--skin-<part>-<state>`, with companions for cuts
 - [ ] Every state has an image of the same size and cut. Nothing jumps between states.
 - [ ] Text and focus pass contrast on every part of every image.
 - [ ] Motion has a reduced-motion form. Forced colors still shows every control.
-- [ ] The [craft audit](craft.md) is clean at 360 and 1280 px, and one preview shows default and skinned side by side.
+- [ ] The [craft audit](craft.md) findings are reviewed at relevant narrow and wide widths, and one preview shows default and skinned side by side.

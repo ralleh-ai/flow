@@ -139,6 +139,8 @@ try {
     await page.getByRole('button', { name: 'Submit vendor' }).click()
     await page.getByText("We couldn't confirm the submission.", { exact: false }).waitFor()
     assert.equal(await page.locator('#next-label').innerText(), 'Try again')
+    assert.ok(await page.getByText('Acme Paper', { exact: true }).isVisible(), 'the submitted draft survives the unknown outcome')
+    assert.ok(await page.getByText('ada@acme.test', { exact: true }).isVisible(), 'the contact survives the unknown outcome')
     answer = 'created'
     await page.getByRole('button', { name: 'Try again' }).click()
     await page.getByRole('heading', { name: 'Vendor added' }).waitFor()

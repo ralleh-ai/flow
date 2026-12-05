@@ -22,7 +22,7 @@ Make creation understandable. Show where a new step will land; expose available 
 4. Replay the same input. After editing a rule, clear its old path highlight or render the original rule snapshot explicitly. Label the revision that produced the trace. Explain the first changed decision and its consequence on replay. If a mock is pending, let the author interrupt, cancel or deliver a stale reply.
 5. Make the scene workable at a narrow width: an outline plus the current step, with a deliberate path back. A diagram's coordinates are insufficient to establish keyboard order.
 
-The bundled **Print desk** example implements a small structured rule editor and a mock result trace. Try a spot-color exception, a standard profile lookup, and a delayed answer from a superseded run. For a multi-turn domain, add context capture, clarification, interruption, fallback and versioned evidence. Keep those extensions local to that domain.
+The bundled **Print desk** example shows both ambiguity and an interrupted lookup. Start at `?scene=flow&moment=clarify` to see the missing ink question with zero lookups. Choose the process-ink cover and replay to start one held lookup. Replay the unspecified sample while it waits, then deliver the older result. The current clarification stays visible with its own run and rule revision. Choose the spot-ink jacket to see a fixed exception with zero lookups. For longer conversations, add context capture, interruption and fallback while keeping those extensions local to the domain.
 
 ## Build/adopt trial
 

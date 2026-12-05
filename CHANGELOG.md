@@ -1,5 +1,18 @@
 # flow skill changelog (formerly scene-design)
 
+## 2.8.1 (2026-12-05)
+
+- Make a rendered self-review part of the default craft pass. Inspect the first pass at actual size and stress one assumption that could affect the task.
+- Judge surfaces and control details by their purpose and the host design. Confirm audit flags against the rendered result.
+
+## 2.8.0 (2026-12-05)
+
+- Give each intent a stopping point so coaching, previews, prototypes and audits match the requested depth.
+- Triage craft flags by user impact, accessibility and host conventions.
+- Compare revisions with the same fixture and actions. Verify write guarantees at the source and report evidence gaps.
+- Extend Print desk with an ambiguous ink request, clarification and protection from superseded lookup results.
+- Add evaluation cases for scope and a browser regression that distinguishes draft loss from a shared success screen.
+
 ## 2.7.1 (2026-12-05)
 
 - SKILL.md: the description is now a single-quoted YAML value. Unquoted, its ": " made strict YAML parsers reject the frontmatter ("mapping values are not allowed in this context").

@@ -13,7 +13,7 @@ const copy = {
     'Choose a sample. Advance the transfer to processing, fail the step, then retry it.',
     'Transferred bytes and confirmed processing have different states. The last added filename stays visible.'],
   flow: ['Print desk', 'Edit a routing decision and rehearse the same sample.',
-    'Replay the cover to hold a lookup. Switch to the jacket and replay. Deliver the older result.',
+    'Replay the process-ink cover to hold a lookup. Replay the unspecified sample. Deliver the older result, then choose a specific ink.',
     'The specific rule wins. A late lookup belongs to its original run.']
 }
 const params = () => new URLSearchParams(location.hash.startsWith('#scene=') ? location.hash.slice(1) : location.search)
@@ -482,6 +482,7 @@ function drawFlow() {
   const f = state.flow
   put('ink-label', f.rule.ink + ' ink'); put('reply-label', f.rule.reply)
   const currentRevision = f.run.revision === f.revision
+  $('clarify-node').dataset.active = String(currentRevision && f.run.path === 'clarify')
   $('exception-node').dataset.active = String(currentRevision && f.run.path === 'exception')
   $('lookup-node').dataset.active = String(currentRevision && f.run.path === 'lookup')
   $('edit-rule').setAttribute('aria-expanded', String(!!editor)); show('rule-editor', !!editor)
@@ -496,7 +497,7 @@ function drawFlow() {
   put('trace-meta', 'Run ' + f.run.id + ' · revision ' + f.run.revision + ' · ' + f.run.calls + (f.run.calls === 1 ? ' lookup' : ' lookups') + revisionNote)
   put('trace-reason', scenes.jobs[f.run.job].name + '. ' + f.run.reason)
   put('trace-result', f.run.result)
-  const phases = {confirmed:['success','#i-check','Resolved'], pending:['pending','#i-clock','Waiting'], failed:['failed','#i-alert','Failed'], unknown:['unknown','#i-help','Unknown']}
+  const phases = {confirmed:['success','#i-check','Resolved'], pending:['pending','#i-clock','Waiting'], failed:['failed','#i-alert','Failed'], unknown:['unknown','#i-help','Unknown'], clarify:['unknown','#i-help','Needs clarification']}
   const [tone, icon, label] = phases[f.run.phase] || phases.unknown
   $('trace-phase').dataset.phase = tone
   $('trace-icon').setAttribute('href', icon)
