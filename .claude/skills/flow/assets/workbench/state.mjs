@@ -3,7 +3,7 @@ export const moments = {
   audio: { library: 'Track library', notes: 'Cue notes' },
   stack: { reading: 'Reading an item', arrivals: 'Two arrivals held', empty: 'Queue empty' },
   upload: { ready: 'Choose a file', processing: 'Processing held', failed: 'Processing failed' },
-  flow: { exception: 'Specific rule matched', pending: 'Profile lookup held', timeout: 'Lookup uncertain' }
+  flow: { exception: 'Specific rule matched', pending: 'Profile lookup held', timeout: 'Lookup uncertain', clarify: 'Ink needs clarification' }
 }
 
 export const tracks = {
@@ -14,7 +14,8 @@ export const tracks = {
 export const jobs = {
   jacket: { name: 'Jacket · spot ink', ink: 'spot' },
   cover: { name: 'Cover · process ink', ink: 'process' },
-  insert: { name: 'Insert · mono ink', ink: 'mono' }
+  insert: { name: 'Insert · mono ink', ink: 'mono' },
+  unspecified: { name: 'Cover · ink unspecified', ink: null }
 }
 
 const titles = ['Oak leaf rubbing', 'Riverbank study', 'Window elevation', 'Linen sample', 'Field notebook', 'Ink swatch']
@@ -45,7 +46,8 @@ export function initial(scene, moment) {
     if (moment === 'failed') failUpload(state.upload)
   }
   if (scene === 'flow') {
-    rehearse(state.flow, moment === 'exception' ? 'jacket' : 'cover')
+    const job = { exception: 'jacket', clarify: 'unspecified' }
+    rehearse(state.flow, job[moment] ?? 'cover')
     if (moment === 'timeout') resolveRun(state.flow, state.flow.run.id, 'unknown')
   }
   return state
@@ -137,14 +139,18 @@ export function rehearse(flow, jobId) {
   if (flow.run?.phase === 'pending') flow.superseded = flow.run.id
   flow.previous = flow.run
   flow.selectedJob = jobId
-  const ruleWon = jobs[jobId].ink === flow.rule.ink
-  flow.run = {
-    id: ++flow.nextId, revision: flow.revision, job: jobId,
-    path: ruleWon ? 'exception' : 'lookup',
-    reason: ruleWon ? 'Ink matched the specific rule.' : 'Ink did not match the specific rule.',
-    calls: ruleWon ? 0 : 1,
-    phase: ruleWon ? 'confirmed' : 'pending',
-    result: ruleWon ? flow.rule.reply : 'Waiting for mock profile lookup.'
+  const ink = jobs[jobId].ink
+  const run = { id: ++flow.nextId, revision: flow.revision, job: jobId }
+  if (ink === null) {
+    flow.run = { ...run, path: 'clarify', calls: 0, phase: 'clarify',
+      reason: 'The sample did not specify an ink.',
+      result: 'Which ink? Choose Cover · process ink or Jacket · spot ink, then replay.' }
+  } else if (ink === flow.rule.ink) {
+    flow.run = { ...run, path: 'exception', calls: 0, phase: 'confirmed',
+      reason: 'Ink matched the specific rule.', result: flow.rule.reply }
+  } else {
+    flow.run = { ...run, path: 'lookup', calls: 1, phase: 'pending',
+      reason: 'Ink did not match the specific rule.', result: 'Waiting for mock profile lookup.' }
   }
 }
 
