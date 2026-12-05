@@ -1,0 +1,745 @@
+<!doctype html>
+<!-- Worked example for the flow skill: a task list that loads, adds, completes, deletes with undo, searches,
+     filters, pages, refreshes and empties without jumps, flicker or lost focus, and meets references/craft.md.
+     Implements stable-list.flow. Synthetic data and an in-memory fake server. Single file, no dependencies.
+     URL options: ?delay=400 (server latency in ms), ?empty (start with no tasks), ?fail (the first request fails). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks · flow example</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f4f5f8, #0d0f13);
+    --surface: light-dark(#ffffff, #161920);
+    --surface-2: light-dark(#f1f3f6, #1d212a);
+    --border: light-dark(#e4e7ec, #262b35);
+    --border-strong: light-dark(#cdd2da, #353c49);
+    --text: light-dark(#151820, #e9ebf0);
+    --muted: light-dark(#5b6472, #a0a8b6);
+    --faint: light-dark(#8b93a1, #6f7787);
+    --accent: light-dark(#4f46e5, #8c86ff);
+    --accent-hover: light-dark(#4338ca, #a29dff);
+    --accent-ink: light-dark(#ffffff, #0d0f13);
+    --accent-soft: light-dark(#eef0ff, #24234a);
+    --ring: light-dark(#4f46e533, #8c86ff40);
+    --danger: light-dark(#c4302b, #ff8080);
+    --danger-soft: light-dark(#fdeeee, #3a1d21);
+    --ok: light-dark(#18794e, #5ed39b);
+    --warn: light-dark(#9a5b00, #f2b65e);
+    --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 12px 32px -8px rgb(16 24 40 / .10);
+    --radius: 16px; --radius-md: 10px; --radius-sm: 8px;
+    --control: 40px;          /* fields, toolbar buttons, segmented control */
+    --compact: 32px;          /* row actions, buttons inside fields, pager */
+    --row: 52px;
+    --page-size: 6;
+    --d-quick: 120ms; --d-move: 220ms;
+    --ease-out: cubic-bezier(.2, 0, 0, 1);
+    --ease-in: cubic-bezier(.3, 0, 1, 1);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --d-quick: 0ms; --d-move: 0ms } }
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); scrollbar-gutter: stable; padding: 48px 16px }
+  button, input { font: inherit; color: inherit }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .i.sm { width: 16px; height: 16px }
+  kbd { font: 500 11px/1 ui-monospace, "SF Mono", Consolas, monospace; padding: 3px 5px; min-width: 18px; text-align: center; border-radius: 5px;
+        border: 1px solid var(--border-strong); border-bottom-width: 2px; background: var(--surface-2); color: var(--muted) }
+
+  /* ---------- card and header ---------- */
+  .app { max-width: 640px; margin: 0 auto; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow) }
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px }
+  h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 650; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px }
+  .badge { font-size: 12px; line-height: 20px; font-weight: 600; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: center }
+  .badge:empty { visibility: hidden }
+  .sub { margin: 2px 0 0; color: var(--muted); font-size: 14px }
+  .head-tools { display: flex; align-items: center; gap: 4px; height: 28px }
+  .sync { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; padding-right: 6px; font-variant-numeric: tabular-nums }
+  .sync::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); transition: background var(--d-quick) }
+  .sync[data-tone=ok]::before { background: var(--ok) }
+  .sync[data-tone=busy]::before { background: var(--accent) }
+  .sync[data-tone=warn] { color: var(--warn) } .sync[data-tone=warn]::before { background: var(--warn) }
+
+  /* ---------- buttons ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--compact); padding: 0 14px; border: 0; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+         transition: background var(--d-quick) var(--ease-out), color var(--d-quick) var(--ease-out), box-shadow var(--d-quick) var(--ease-out), translate 60ms }
+  .btn:active { translate: 0 1px }
+  .btn.primary { background: var(--accent); color: var(--accent-ink) }
+  .btn.primary:hover { background: var(--accent-hover) }
+  .btn.secondary { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong) }
+  .btn.secondary:hover { background: var(--surface-2) }
+  .icon-btn { width: var(--compact); height: var(--compact); display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); cursor: pointer;
+              transition: background var(--d-quick) var(--ease-out), color var(--d-quick) var(--ease-out) }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text) }
+  .icon-btn.outline { width: var(--control); height: var(--control); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong) }
+  .icon-btn.outline:hover { background: var(--surface-2) }
+  .icon-btn[aria-disabled=true] { opacity: .35; cursor: default; background: transparent }
+  .link-btn { border: 0; background: none; padding: 4px 6px; border-radius: 6px; color: var(--accent); font-weight: 600; cursor: pointer }
+  .link-btn:hover { background: var(--accent-soft) }
+
+  /* ---------- fields ---------- */
+  .field { display: flex; align-items: center; gap: 8px; height: var(--control); padding: 0 4px 0 12px; background: var(--surface); border-radius: var(--radius-sm);
+           box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--faint); transition: box-shadow var(--d-quick) var(--ease-out), color var(--d-quick) }
+  .field:hover { box-shadow: inset 0 0 0 1px var(--faint) }
+  .field:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--ring); color: var(--accent) }
+  .field.invalid { box-shadow: inset 0 0 0 1.5px var(--danger), 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger) }
+  .field input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding: 0; color: var(--text) }
+  .field input::placeholder { color: var(--muted); opacity: 1 }
+  .field input::-webkit-search-cancel-button { appearance: none }
+  .hint { display: flex; justify-content: space-between; gap: 12px; min-height: 20px; margin: 6px 2px 0; font-size: 13px; line-height: 20px; color: var(--muted) }
+  .hint .msg { display: inline-flex; align-items: center; gap: 6px; transition: color var(--d-quick) }
+  .hint[data-tone=error] .msg { color: var(--danger) }
+  .hint[data-tone=ok] .msg { color: var(--ok) }
+  .hint .msg .i { display: none } .hint[data-tone=error] .msg .i-err, .hint[data-tone=ok] .msg .i-ok { display: block }
+  .counter { font-variant-numeric: tabular-nums; color: var(--muted) } .counter.over { color: var(--danger); font-weight: 600 }
+
+  /* ---------- toolbar ---------- */
+  .toolbar { display: flex; align-items: center; gap: 8px; margin: 16px 0 12px }
+  .seg { display: inline-flex; height: var(--control); padding: 3px; gap: 2px; margin: 0; border: 0; border-radius: var(--radius-sm); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border) }
+  .seg label { position: relative; display: flex }
+  .seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer }
+  .seg span { display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 6px; font-size: 14px; font-weight: 550; color: var(--muted); white-space: nowrap;
+              transition: background var(--d-quick) var(--ease-out), color var(--d-quick) var(--ease-out), box-shadow var(--d-quick) var(--ease-out) }
+  .seg label:hover span { color: var(--text) }
+  .seg input:checked + span { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(16 24 40 / .08), inset 0 0 0 1px var(--border) }
+  .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px }
+  .seg b { font-weight: 500; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right }
+  .search { flex: 1; min-width: 0 }
+  .toolbar.idle .seg, .toolbar.idle .search { opacity: .55 } .toolbar.idle .seg span, .toolbar.idle input { cursor: default }
+  .seg:disabled input { cursor: default }
+  .search .clear { visibility: hidden }
+  .search.has-value .clear { visibility: visible }
+
+  /* ---------- list region: fixed height, so pages, states and changes never move what follows ---------- */
+  .region { position: relative; height: calc(var(--row) * var(--page-size)); overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border) }
+  .rows { list-style: none; margin: 0; padding: 0; transition: opacity 90ms var(--ease-out) }
+  .rows.swapping { opacity: 0 }
+  .rows.reveal { animation: fade-in var(--d-move) var(--ease-out) }
+  @keyframes fade-in { from { opacity: 0 } }
+  .row { display: grid; grid-template-rows: 1fr; opacity: 1;
+         transition: grid-template-rows var(--d-move) var(--ease-out), opacity var(--d-quick) var(--ease-out) }
+  .row > .clip { overflow: hidden; min-height: 0 }
+  .row.leaving { grid-template-rows: 0fr; opacity: 0; pointer-events: none;
+                 transition: opacity var(--d-quick) var(--ease-in), grid-template-rows var(--d-move) var(--ease-in) var(--d-quick) }
+  @starting-style { .rows:not(.instant) > .row { grid-template-rows: 0fr; opacity: 0 } }
+  .line { position: relative; display: flex; align-items: center; gap: 4px; height: var(--row); padding: 0 6px 0 2px; border-bottom: 1px solid var(--border); transition: background var(--d-quick) }
+  .row:last-child .line { border-bottom-color: transparent }
+  .row:hover .main, .row:focus-within .main { background: color-mix(in srgb, var(--surface-2) 60%, transparent) }
+  .row.fresh .main { animation: fresh 1.6s var(--ease-out) }
+  @keyframes fresh { from { background: var(--accent-soft) } }
+  .check-hit { display: grid; place-items: center; width: var(--compact); height: var(--compact); flex: none; cursor: pointer; border-radius: var(--radius-sm) }
+  .check { appearance: none; margin: 0; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--surface); display: grid; place-content: center; cursor: pointer;
+           transition: background var(--d-quick) var(--ease-out), border-color var(--d-quick) var(--ease-out) }
+  .check::after { content: ''; width: 9px; height: 5px; border: solid var(--accent-ink); border-width: 0 0 2px 2px; rotate: -45deg; translate: 0 -1px; scale: 0; transition: scale var(--d-quick) var(--ease-out) }
+  .check-hit:hover .check { border-color: var(--accent) }
+  .check:checked { background: var(--accent); border-color: var(--accent) }
+  .check:checked::after { scale: 1 }
+  .check[aria-disabled=true] { opacity: .5; cursor: progress }
+  .title { flex: 1; min-width: 0; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--d-quick) }
+  .row.done .title { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint) }
+  mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 3px; padding: 0 1px }
+  .spin { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid var(--border-strong); border-top-color: var(--accent); opacity: 0; display: none }
+  .row[data-pending] .title { color: var(--muted) }
+  .row[data-pending] .spin { display: block; animation: appear 0s 300ms forwards, rotate .8s linear infinite }  /* shown only if saving takes over 300 ms */
+  .row[data-pending] .delete { visibility: hidden }
+  @keyframes appear { to { opacity: 1 } }
+  @keyframes rotate { to { rotate: 1turn } }
+  .delete { color: var(--faint) }
+  .delete:hover { color: var(--danger); background: var(--danger-soft) }
+  .undo-line { display: none; justify-content: space-between; padding: 0 6px 0 2px; background: var(--surface-2); color: var(--muted); font-size: 14px }
+  .undo-icon { display: grid; place-items: center; width: var(--compact); height: var(--compact); flex: none; color: var(--faint) }
+  .undo-text { padding: 0 6px }
+  .undo-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .row.deleting .main { display: none }
+  .row.deleting .undo-line { display: flex }
+  .undo-bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--accent); transform-origin: left; animation: countdown var(--undo-ms, 5s) linear forwards }
+  .row.paused .undo-bar { animation-play-state: paused }
+  @keyframes countdown { to { transform: scaleX(0) } }
+  @media (prefers-reduced-motion: reduce) { .undo-bar { display: none } .row[data-pending] .spin { animation: appear 0s 300ms forwards } }
+
+  .skeleton { position: absolute; inset: 0; background: var(--surface); transition: opacity var(--d-move) var(--ease-out), visibility var(--d-move) }
+  .skeleton[hidden] { display: block; opacity: 0; visibility: hidden }
+  .sk { display: flex; align-items: center; gap: 12px; height: var(--row); padding: 0 8px; border-bottom: 1px solid var(--border) }
+  .sk:last-child { border-bottom-color: transparent }
+  .sk::before { content: ''; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-2); flex: none }
+  .sk::after { content: ''; height: 10px; width: var(--w, 60%); border-radius: 5px;
+               background: linear-gradient(90deg, var(--surface-2) 30%, color-mix(in srgb, var(--surface-2) 40%, var(--surface)) 50%, var(--surface-2) 70%) 0 0 / 300% 100%; animation: shimmer 1.4s ease-in-out infinite }
+  @keyframes shimmer { from { background-position: 100% 0 } to { background-position: 0 0 } }
+  @media (prefers-reduced-motion: reduce) { .sk::after { animation: none } }
+
+  .state { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 24px; text-align: center; background: var(--surface);
+           opacity: 1; visibility: visible; transition: opacity var(--d-quick) var(--ease-out), visibility 0s }      /* visible at once on entry: focusable */
+  .state[hidden] { display: grid; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-quick) var(--ease-out), visibility 0s var(--d-quick) }
+  .state .art { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 10px; background: var(--accent-soft); color: var(--accent) }
+  .state .art .i { width: 24px; height: 24px; stroke-width: 1.75 }
+  .state.warn .art { background: var(--danger-soft); color: var(--danger) }
+  .state strong { font-size: 16px; font-weight: 600 }
+  .state p { margin: 0 0 12px; color: var(--muted); font-size: 14px; max-width: 34ch }
+
+  /* ---------- footer ---------- */
+  .pager { display: flex; align-items: center; justify-content: space-between; height: var(--control); margin-top: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums }
+  .pager-nav { display: flex; align-items: center; gap: 4px }
+  .pager-nav[data-single] { visibility: hidden }
+  .page-of { min-width: 4.5em; text-align: center }
+
+  /* ---------- tooltip and help ---------- */
+  .tip { position: fixed; top: 0; left: 0; z-index: 10; display: flex; align-items: center; gap: 8px; max-width: min(320px, calc(100vw - 16px)); padding: 6px 8px; border-radius: 7px;
+         background: light-dark(#1b1f27, #eef0f4); color: light-dark(#ffffff, #151820); font-size: 12px; font-weight: 500; line-height: 16px; box-shadow: 0 6px 16px rgb(0 0 0 / .18);
+         opacity: 0; visibility: hidden; transition: opacity 90ms var(--ease-out), visibility 90ms }
+  .tip.open { opacity: 1; visibility: visible }
+  .tip kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 35%, transparent); opacity: .85 }
+  .popover { position: fixed; inset: auto; margin: 0; width: min(340px, calc(100vw - 32px)); padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow), 0 24px 48px -12px rgb(16 24 40 / .25);
+             opacity: 0; translate: 0 -4px; transition: opacity var(--d-quick) var(--ease-out), translate var(--d-quick) var(--ease-out), display var(--d-quick) allow-discrete, overlay var(--d-quick) allow-discrete }
+  .popover:popover-open { opacity: 1; translate: 0 0 }
+  @starting-style { .popover:popover-open { opacity: 0; translate: 0 -4px } }
+  .popover h2 { margin: 0 0 8px; font-size: 15px; font-weight: 650 }
+  .popover h3 { margin: 16px 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+  .popover ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px } .popover li + li { margin-top: 4px }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin: 0; font-size: 14px; align-items: center }
+  .keys dt { display: flex; gap: 4px } .keys dd { margin: 0; color: var(--muted) }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 14px; cursor: pointer }
+  .switch input { appearance: none; margin: 0; width: 36px; height: 22px; border-radius: 999px; background: var(--border-strong); position: relative; cursor: pointer; transition: background var(--d-quick) }
+  .switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: translate var(--d-quick) var(--ease-out) }
+  .switch input:checked { background: var(--accent) } .switch input:checked::after { translate: 14px 0 }
+
+  @media (max-width: 540px) {
+    body { padding: 16px 12px }
+    .app { padding: 18px 16px }
+    .toolbar { flex-wrap: wrap }
+    .seg { flex: 1 1 100% } .seg label { flex: 1 } .seg span { flex: 1; justify-content: center }
+    .sync span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  }
+  @media (hover: none) { .delete { color: var(--muted) } }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A.5.5 0 0 1 9.5 4h5a.5.5 0 0 1 .5.5V7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5h.01"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8v.7M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-search-x" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M9 9l4 4M13 9l-4 4"/></symbol>
+  <symbol id="i-party" viewBox="0 0 24 24"><path d="M5 19 9 7l8 8-12 4z"/><path d="M14 4v2M19 9h2M17.5 5.5 16 7"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 8.6A5 5 0 0 0 7 18h10.5M20 16.5A3.5 3.5 0 0 0 17 11h-.3A6 6 0 0 0 11 6.2"/></symbol>
+</svg>
+
+<main class="app">
+  <header class="head">
+    <div>
+      <h1>Tasks <span class="badge" id="badge"></span></h1>
+      <p class="sub">Your team's to-dos, kept in sync with the server.</p>
+    </div>
+    <div class="head-tools">
+      <span class="sync" id="sync" data-tone="busy"><span id="sync-text">Loading…</span></span>
+      <button type="button" class="icon-btn" id="help-btn" popovertarget="help" aria-label="Help and keyboard shortcuts" data-tip="Help" data-kbd="?" aria-keyshortcuts="?">
+        <svg class="i"><use href="#i-help"/></svg></button>
+    </div>
+  </header>
+
+  <form id="add-form" aria-label="Add task" novalidate>
+    <div class="field" id="add-field">
+      <svg class="i"><use href="#i-plus"/></svg>
+      <input id="new-title" aria-label="New task" placeholder="Add a task…" autocomplete="off" enterkeyhint="done" aria-describedby="add-msg" aria-keyshortcuts="n">
+      <button class="btn primary" id="add">Add</button>
+    </div>
+    <p class="hint" id="add-hint"><span class="msg" id="add-msg"><svg class="i sm i-err"><use href="#i-alert"/></svg><svg class="i sm i-ok"><use href="#i-ok"/></svg><span id="add-msg-text"></span></span><span class="counter" id="counter"></span></p>
+  </form>
+
+  <div class="toolbar" id="toolbar">
+    <fieldset class="seg" id="seg">
+      <legend class="visually-hidden">Show</legend>
+      <label><input type="radio" name="show" value="all" checked><span>All <b id="n-all"></b></span></label>
+      <label><input type="radio" name="show" value="active"><span>Open <b id="n-active"></b></span></label>
+      <label><input type="radio" name="show" value="done"><span>Done <b id="n-done"></b></span></label>
+    </fieldset>
+    <div class="field search" id="search-field">
+      <svg class="i"><use href="#i-search"/></svg>
+      <input id="search" type="search" aria-label="Search tasks" placeholder="Search" autocomplete="off" aria-keyshortcuts="/">
+      <button type="button" class="icon-btn clear" id="clear-search" aria-label="Clear search" data-tip="Clear" data-kbd="Esc"><svg class="i sm"><use href="#i-x"/></svg></button>
+    </div>
+    <button type="button" class="icon-btn outline" id="refresh" aria-label="Refresh" data-tip="Refresh" data-kbd="R" aria-keyshortcuts="r"><svg class="i" id="refresh-icon"><use href="#i-refresh"/></svg></button>
+  </div>
+
+  <div class="region" id="region" aria-busy="true">
+    <ul class="rows instant" id="rows" aria-label="Tasks"></ul>
+    <div class="skeleton" id="skeleton" aria-hidden="true">
+      <div class="sk" style="--w:62%"></div><div class="sk" style="--w:46%"></div><div class="sk" style="--w:71%"></div>
+      <div class="sk" style="--w:54%"></div><div class="sk" style="--w:66%"></div><div class="sk" style="--w:40%"></div>
+    </div>
+    <div class="state" id="empty" hidden>
+      <div class="art"><svg class="i"><use href="#i-clipboard"/></svg></div>
+      <strong>No tasks yet</strong><p>Add your first task above. Press <kbd>N</kbd> from anywhere to jump there.</p>
+      <button type="button" class="btn secondary" id="empty-add">Write the first task</button>
+    </div>
+    <div class="state" id="no-match" hidden>
+      <div class="art"><svg class="i"><use href="#i-search-x"/></svg></div>
+      <strong id="no-match-title">No tasks match</strong><p id="no-match-text">Try a shorter word, or look in all tasks.</p>
+      <button type="button" class="btn secondary" id="show-all">Show all tasks</button>
+    </div>
+    <div class="state" id="caught-up" hidden>
+      <div class="art"><svg class="i"><use href="#i-party"/></svg></div>
+      <strong id="caught-up-title">All caught up</strong><p id="caught-up-text">Everything on the list is done.</p>
+      <button type="button" class="btn secondary" id="show-other">Show done tasks</button>
+    </div>
+    <div class="state warn" id="failed" hidden>
+      <div class="art"><svg class="i"><use href="#i-cloud-off"/></svg></div>
+      <strong>Couldn't load tasks</strong><p>The server didn't answer. Check your connection, then try again.</p>
+      <button type="button" class="btn secondary" id="retry">Try again</button>
+    </div>
+  </div>
+
+  <footer class="pager">
+    <span id="range"></span>
+    <nav class="pager-nav" id="pager-nav" aria-label="Pages" data-single>
+      <button type="button" class="icon-btn" id="prev" aria-label="Previous page" data-tip="Previous page" data-kbd="[" aria-keyshortcuts="[" aria-disabled="true"><svg class="i"><use href="#i-left"/></svg></button>
+      <span class="page-of" id="page-of"></span>
+      <button type="button" class="icon-btn" id="next" aria-label="Next page" data-tip="Next page" data-kbd="]" aria-keyshortcuts="]" aria-disabled="true"><svg class="i"><use href="#i-right"/></svg></button>
+    </nav>
+  </footer>
+</main>
+
+<div class="popover" id="help" popover aria-labelledby="help-title">
+  <h2 id="help-title">How Tasks works</h2>
+  <ul>
+    <li>Type a task and press Enter to add it.</li>
+    <li>Tick the circle to mark a task done.</li>
+    <li>Deleting leaves an Undo in place for 5 seconds.</li>
+    <li>Search highlights matches; All, Open and Done narrow the list.</li>
+  </ul>
+  <h3>Keyboard</h3>
+  <dl class="keys">
+    <dt><kbd>N</kbd></dt><dd>New task</dd>
+    <dt><kbd>/</kbd></dt><dd>Search</dd>
+    <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Move between tasks</dd>
+    <dt><kbd>Del</kbd></dt><dd>Delete the focused task</dd>
+    <dt><kbd>[</kbd><kbd>]</kbd></dt><dd>Previous or next page</dd>
+    <dt><kbd>R</kbd></dt><dd>Refresh</dd>
+    <dt><kbd>?</kbd></dt><dd>This help</dd>
+  </dl>
+  <label class="switch">Single-key shortcuts <input type="checkbox" role="switch" id="shortcuts" checked></label>
+</div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+<p class="visually-hidden" role="status" id="status"></p>
+
+<!-- A module script: its top-level names stay out of window. --><script type="module">
+// ===== fake server (synthetic data; latency and failure are configurable) =====
+const params = new URLSearchParams(location.search)
+const latency = Number(params.get('delay') ?? 400)
+const wait = ms => new Promise(r => setTimeout(r, ms))
+const seed = ['Draft the release notes', 'Review the onboarding copy', 'Book the usability session', 'Update the pricing FAQ', 'Reply to the design review',
+  'Plan the Q1 roadmap', 'Fix the typo in the signup email', 'Archive last year\'s projects', 'Prepare the demo script', 'Order lunch for the offsite', 'Renew the domain', 'Write the retro notes']
+let serverTasks = params.has('empty') ? [] : seed.map((title, i) => ({ id: 't' + (i + 1), title, done: [4, 7, 10].includes(i) }))
+let nextId = serverTasks.length + 1, failNext = params.has('fail')
+async function network() { await wait(latency); if (failNext) { failNext = false; throw Error('network') } }
+const api = {
+  list: async () => { await network(); return serverTasks.map(t => ({ ...t })) },
+  add: async title => { await network(); const t = { id: 't' + nextId++, title, done: false }; serverTasks = [t, ...serverTasks]; return { ...t } },
+  update: async (id, patch) => { await network(); serverTasks = serverTasks.map(t => t.id === id ? { ...t, ...patch } : t) },
+  remove: async id => { await network(); serverTasks = serverTasks.filter(t => t.id !== id) }
+}
+window.flowExample = {   // for tests: change the server behind the page's back
+  serverRename: (id, title) => { serverTasks = serverTasks.map(t => t.id === id ? { ...t, title } : t) }
+}
+
+// ===== state =====
+const $ = id => document.getElementById(id)
+const PAGE = 6, UNDO_MS = 5000, LINGER_MS = 1200, MAX = 80
+let tasks = [], loaded = false, failed = false, filter = 'all', query = '', rawQuery = '', page = 0
+let pendingCount = 0
+const rows = new Map()             // task id → <li>, updated in place, never rebuilt
+const undos = new Map()            // task id → countdown
+const lingering = new Map()        // task id → timer: completed under a filter that hides them, they stay briefly, then leave
+const committing = new Set()       // deletes sent and not yet confirmed: ignore them in refresh answers
+const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
+const byId = id => tasks.find(t => t.id === id)
+const setText = (el, text) => { if (el.textContent !== text) el.textContent = text }
+const show = (el, on) => { if (el.hidden === on) el.hidden = !on }       // write only on change
+const announce = text => { const el = $('status'); el.textContent = el.textContent === text ? text + ' ' : text }   // one write; a repeat still re-announces
+
+// ===== view =====
+const inFilter = t => lingering.has(t.id) || filter === 'all' || (filter === 'active' ? !t.done : t.done)
+const inSearch = t => !query || t.title.toLowerCase().includes(query)
+const visibleTasks = () => tasks.filter(t => inFilter(t) && inSearch(t))
+
+function render(mode = 'animate') {     // animate: rows enter and leave in place · instant: no entry motion (page, filter, search)
+  const list = visibleTasks(), pages = Math.max(1, Math.ceil(list.length / PAGE))
+  page = Math.min(page, pages - 1)
+  const slice = list.slice(page * PAGE, page * PAGE + PAGE), keep = new Set(slice.map(t => t.id))
+  const ul = $('rows')
+  ul.classList.toggle('instant', mode !== 'animate')
+  for (const [id, li] of rows) if (!keep.has(id)) { rows.delete(id); mode === 'animate' && motion() ? leave(li) : li.remove() }
+  let before = ul.firstElementChild
+  for (const task of slice) {
+    while (before && before.classList.contains('leaving')) before = before.nextElementSibling
+    let li = rows.get(task.id)
+    if (!li) { li = createRow(task); rows.set(task.id, li) }
+    updateRow(li, task)
+    if (li !== before) ul.insertBefore(li, before)
+    before = li.nextElementSibling
+  }
+  // counts, states and pager
+  const live = tasks.filter(t => !t.deleting), found = live.filter(inSearch)
+  const open = found.filter(t => !t.done).length, done = found.length - open
+  setText($('n-all'), loaded ? String(found.length) : ''); setText($('n-active'), loaded ? String(open) : ''); setText($('n-done'), loaded ? String(done) : '')
+  const idle = !loaded || (live.length === 0 && !query)        // nothing to filter or search yet
+  if ($('seg').disabled !== idle) { $('seg').disabled = idle; search.disabled = idle; $('toolbar').classList.toggle('idle', idle) }
+  $('refresh').setAttribute('aria-disabled', String(!loaded))
+  const allOpen = live.filter(t => !t.done).length
+  setText($('badge'), loaded && live.length ? allOpen + ' open' : '')
+  const empty = loaded && list.length === 0
+  show($('skeleton'), !loaded && !failed)
+  show($('failed'), !loaded && failed)
+  show($('empty'), empty && live.length === 0 && !query)
+  show($('no-match'), empty && Boolean(query))
+  show($('caught-up'), empty && !query && live.length > 0)
+  if (empty && query) {
+    setText($('no-match-title'), 'No ' + (filter === 'all' ? '' : filter === 'active' ? 'open ' : 'done ') + 'tasks match “' + rawQuery + '”')
+    setText($('no-match-text'), filter === 'all' ? 'Try a shorter or different word.' : 'Try another word, or search all tasks.')
+  }
+  if (empty && !query && live.length) {
+    setText($('caught-up-title'), filter === 'active' ? 'All caught up' : 'Nothing done yet')
+    setText($('caught-up-text'), filter === 'active' ? 'Every task on the list is done.' : 'Tick a task\'s circle when you finish it.')
+    setText($('show-other'), filter === 'active' ? 'Show done tasks' : 'Show open tasks')
+  }
+  const start = page * PAGE
+  setText($('range'), loaded && list.length ? (start + 1) + '–' + (start + slice.length) + ' of ' + list.length + (query ? (list.length === 1 ? ' match' : ' matches') : filter === 'all' ? '' : filter === 'active' ? ' open' : ' done') : '')
+  setText($('page-of'), (page + 1) + ' / ' + pages)
+  if ($('pager-nav').hasAttribute('data-single') !== (pages === 1)) $('pager-nav').toggleAttribute('data-single', pages === 1)
+  $('prev').setAttribute('aria-disabled', String(page === 0)); $('next').setAttribute('aria-disabled', String(page >= pages - 1))
+  if ($('region').getAttribute('aria-busy') !== String(!loaded && !failed)) $('region').setAttribute('aria-busy', String(!loaded && !failed))
+}
+function swap(change) {                 // a deliberate view change: crossfade the rows; the region keeps its size
+  commitAll()
+  if (!motion()) { change(); render('instant'); return }
+  const ul = $('rows')
+  ul.getAnimations().forEach(a => a.finish())          // a swap mid-swap starts from settled rows
+  ul.classList.add('swapping')
+  // Change the rows only once they are invisible. A timer of the same length races the fade on a busy frame.
+  Promise.all(ul.getAnimations().map(a => a.finished)).catch(() => {}).then(() => {
+    change(); render('instant'); requestAnimationFrame(() => ul.classList.remove('swapping'))
+  })
+}
+function leave(li) {                    // fade, then collapse, then remove: neighbors glide, nothing jumps
+  return new Promise(done => {
+    li.classList.add('leaving')
+    let ended = false
+    const finish = () => { if (ended) return; ended = true; if (li.isConnected) li.remove(); done() }   // transitionend and the fallback timer both call it
+    li.addEventListener('transitionend', e => { if (e.propertyName === 'grid-template-rows') finish() })
+    setTimeout(finish, 700)
+  })
+}
+
+// ===== rows =====
+function createRow(task) {
+  const li = document.createElement('li')
+  li.className = 'row'; li.dataset.key = task.id
+  li.innerHTML = `<div class="clip"><div class="line main">
+      <label class="check-hit"><input type="checkbox" class="check"></label>
+      <span class="title"></span><span class="spin" aria-hidden="true"></span>
+      <button type="button" class="icon-btn delete" data-tip="Delete" data-kbd="Del" data-tip-side="left"><svg class="i sm"><use href="#i-trash"/></svg></button>
+    </div><div class="line undo-line"><span class="undo-icon" aria-hidden="true"><svg class="i sm"><use href="#i-undo"/></svg></span><span class="undo-text"></span><button type="button" class="link-btn undo">Undo</button><span class="undo-bar" aria-hidden="true"></span></div></div>`
+  li.querySelector('.check').addEventListener('change', e => toggleDone(li.dataset.key, e.target.checked, e.target))
+  li.querySelector('.delete').addEventListener('click', () => startDelete(li.dataset.key))
+  li.querySelector('.undo').addEventListener('click', () => undoDelete(li.dataset.key))
+  for (const [type, paused] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]])
+    li.addEventListener(type, e => { if (type === 'focusout' && li.contains(e.relatedTarget)) return; undos.get(li.dataset.key)?.pause(paused); li.classList.toggle('paused', paused && undos.has(li.dataset.key)) })
+  return li
+}
+function paintTitle(el, text) {         // highlight the search match; touch the DOM only when it changes
+  const key = text + '\u0000' + query
+  if (el.dataset.painted === key) return
+  el.dataset.painted = key
+  const at = query ? text.toLowerCase().indexOf(query) : -1
+  if (at < 0) { el.textContent = text; return }
+  const mark = document.createElement('mark'); mark.textContent = text.slice(at, at + query.length)
+  el.replaceChildren(text.slice(0, at), mark, text.slice(at + query.length))
+}
+function updateRow(li, task) {
+  li.classList.toggle('done', task.done)
+  li.classList.toggle('deleting', Boolean(task.deleting))
+  if (Boolean(task.pending) !== li.hasAttribute('data-pending')) li.toggleAttribute('data-pending', Boolean(task.pending))
+  const check = li.querySelector('.check'), del = li.querySelector('.delete')
+  if (check.checked !== task.done) check.checked = task.done
+  if (check.getAttribute('aria-label') !== 'Done: ' + task.title) check.setAttribute('aria-label', 'Done: ' + task.title)
+  if (check.getAttribute('aria-disabled') !== String(Boolean(task.pending))) check.setAttribute('aria-disabled', String(Boolean(task.pending)))
+  paintTitle(li.querySelector('.title'), task.title)
+  if (del.getAttribute('aria-label') !== 'Delete ' + task.title) del.setAttribute('aria-label', 'Delete ' + task.title)
+  setText(li.querySelector('.undo-text'), 'Deleted “' + task.title + '”')
+  if (li.querySelector('.undo').getAttribute('aria-label') !== 'Undo delete of ' + task.title) li.querySelector('.undo').setAttribute('aria-label', 'Undo delete of ' + task.title)
+}
+function liveRows() { return [...$('rows').children].filter(li => !li.classList.contains('leaving')) }
+function focusNeighbor(li) {            // before anything focused leaves: the next row, else the previous, else the composer
+  const list = liveRows(), i = list.indexOf(li)
+  const next = list.slice(i + 1).find(r => r !== li) ?? list.slice(0, Math.max(0, i)).reverse()[0]
+  if (next) next.querySelector(next.classList.contains('deleting') ? '.undo' : '.delete').focus()
+  else $('new-title').focus()
+}
+
+// ===== loading: a skeleton until the first answer; an empty state only once the answer is known =====
+async function load() {
+  failed = false; render('instant')
+  try {
+    const server = await api.list()
+    tasks = server; loaded = true
+    $('rows').classList.add('reveal'); setTimeout(() => $('rows').classList.remove('reveal'), 300)
+    render('instant'); synced()
+  } catch {
+    failed = true; render('instant'); sync('Offline', 'warn')
+  }
+}
+let syncedAt = 0, syncing = false
+function sync(text, tone) { setText($('sync-text'), text); if ($('sync').dataset.tone !== tone) $('sync').dataset.tone = tone }
+function synced() { syncedAt = Date.now(); sync('Up to date', 'ok') }
+setInterval(() => { if (syncedAt && $('sync').dataset.tone === 'ok') { const m = Math.floor((Date.now() - syncedAt) / 60000); sync(m < 1 ? 'Up to date' : 'Synced ' + m + ' min ago', 'ok') } }, 15000)
+function merge(server) {               // keyed: keep local edits in flight, keep pending adds, ignore deletes being sent
+  const local = new Map(tasks.map(t => [t.id, t]))
+  const next = server.filter(s => !committing.has(s.id)).map(s => {
+    const mine = local.get(s.id)
+    if (!mine) return s
+    mine.title = s.title; if (!mine.saving) mine.done = s.done
+    return mine
+  })
+  tasks = [...tasks.filter(t => t.pending), ...next]
+}
+async function refresh() {
+  if (syncing || !loaded) return
+  syncing = true
+  const icon = $('refresh-icon'); let shownAt = 0
+  const slow = setTimeout(() => { shownAt = performance.now(); sync('Syncing…', 'busy'); if (motion()) icon.animate([{ rotate: '0turn' }, { rotate: '1turn' }], { duration: 800, iterations: Infinity }) }, 300)
+  let ok = true
+  try { merge(await api.list()); render() } catch { ok = false }
+  clearTimeout(slow)
+  if (shownAt) await wait(Math.max(0, 500 - (performance.now() - shownAt)))   // once shown, hold it long enough to read
+  icon.getAnimations().forEach(a => a.cancel())
+  syncing = false
+  if (ok) { synced(); if (shownAt) announce('Tasks are up to date') } else { sync('Couldn\'t refresh', 'warn'); announce('Couldn\'t refresh. Showing the tasks loaded earlier.') }
+}
+
+// ===== add: inline validation, optimistic row in place, confirmation at the composer =====
+const input = $('new-title'), search = $('search')
+function hint(text, tone = '') { setText($('add-msg-text'), text); if (($('add-hint').dataset.tone ?? '') !== tone) $('add-hint').dataset.tone = tone }
+const idleHint = () => hint('Press Enter to add.')
+let hintTimer = 0
+function problemWith(title) {
+  if (!title) return 'Type a task name, then press Enter.'
+  if (title.length > MAX) return 'Keep it under ' + MAX + ' characters.'
+  const twin = tasks.find(t => !t.deleting && t.title.toLowerCase() === title.toLowerCase())
+  if (twin) return '“' + twin.title + '” is already on your list.'
+  return ''
+}
+function setInvalid(message) {
+  const on = Boolean(message)
+  if (input.getAttribute('aria-invalid') !== String(on)) input.setAttribute('aria-invalid', String(on))
+  $('add-field').classList.toggle('invalid', on)
+  on ? hint(message, 'error') : idleHint()
+}
+function updateCounter() {
+  const n = input.value.trim().length
+  setText($('counter'), n >= MAX - 20 ? n + ' / ' + MAX : '')
+  $('counter').classList.toggle('over', n > MAX)
+}
+input.addEventListener('input', () => {
+  updateCounter()
+  if (input.getAttribute('aria-invalid') === 'true') { const p = problemWith(input.value.trim()); if (!p || !input.value.trim()) setInvalid(input.value.trim() ? '' : p) }
+})
+$('add-form').addEventListener('submit', async e => {
+  e.preventDefault()
+  const title = input.value.trim().replace(/\s+/g, ' ')
+  if (!loaded) { hint(failed ? 'Tasks couldn’t load, so new ones can’t be saved yet. Try again below.' : 'One moment: your tasks are still loading.', 'error'); return }
+  const problem = problemWith(title)
+  if (problem) { setInvalid(problem); input.focus(); announce(problem); return }
+  setInvalid('')
+  const task = { id: 'pending-' + ++pendingCount, title, done: false, pending: true }   // a counter: two adds in one millisecond stay distinct
+  const hidden = filter === 'done' || query || page > 0
+  if (hidden) {                          // make sure the new task is where the person can see it
+    swap(() => { filter = 'all'; document.querySelector('input[name=show][value=all]').checked = true; query = rawQuery = ''; $('search').value = ''; $('search-field').classList.remove('has-value'); page = 0; tasks.unshift(task) })
+  } else { tasks.unshift(task); render() }
+  input.value = ''; updateCounter()
+  try {
+    const saved = await api.add(title)
+    const li = rows.get(task.id)
+    if (li) { rows.delete(task.id); rows.set(saved.id, li); li.dataset.key = saved.id; li.classList.add('fresh'); setTimeout(() => li.classList.remove('fresh'), 1700) }
+    Object.assign(task, saved, { pending: false })
+    render()
+    clearTimeout(hintTimer); hint('Added “' + title + '”', 'ok'); hintTimer = setTimeout(() => { if ($('add-hint').dataset.tone === 'ok') idleHint() }, 2500)
+    announce('Added “' + title + '”')
+  } catch {
+    tasks = tasks.filter(t => t !== task); render()
+    if (!input.value) input.value = title
+    setInvalid('Couldn\'t add “' + title + '”. Check your connection and press Enter to try again.'); input.focus()
+    announce('Couldn\'t add “' + title + '”')
+  }
+})
+$('empty-add').addEventListener('click', () => input.focus())
+
+// ===== complete =====
+async function toggleDone(id, done, control) {
+  const task = byId(id); if (!task || task.pending) { control.checked = !done; return }
+  task.done = done; task.saving = true
+  if (filter !== 'all') {                // it no longer matches the filter: keep it in view briefly, then let it leave
+    clearTimeout(lingering.get(id))      // toggled again while lingering: one timer, not two
+    lingering.set(id, setTimeout(() => {
+      lingering.delete(id)
+      const li = rows.get(id); if (li && li.contains(document.activeElement) && !inFilter(task)) focusNeighbor(li)
+      render()
+    }, LINGER_MS))
+  }
+  render()
+  announce((done ? 'Done: ' : 'Reopened: ') + task.title)
+  try { await api.update(id, { done }) } catch { task.done = !done; render(); sync('Couldn\'t save', 'warn'); announce('Couldn\'t save “' + task.title + '”. It is back as it was.') }
+  task.saving = false
+}
+
+// ===== delete: an undo row in the same place, then the row collapses =====
+function countdown(ms, done) {
+  let left = ms, started = performance.now(), timer = setTimeout(done, ms)
+  return {
+    pause(on) { if (on && timer) { clearTimeout(timer); timer = 0; left -= performance.now() - started } else if (!on && !timer) { started = performance.now(); timer = setTimeout(done, Math.max(1500, left)) } },
+    cancel() { clearTimeout(timer); timer = 0 }
+  }
+}
+function startDelete(id) {
+  const task = byId(id); if (!task || task.deleting || task.pending) return
+  for (const other of [...undos.keys()]) commitDelete(other)   // one undo at a time
+  task.deleting = true
+  const li = rows.get(id)
+  li?.style.setProperty('--undo-ms', UNDO_MS + 'ms')
+  render()
+  li?.querySelector('.undo').focus()
+  undos.set(id, countdown(UNDO_MS, () => commitDelete(id)))
+  announce('Deleted “' + task.title + '”. Undo is available for 5 seconds.')
+}
+function undoDelete(id) {
+  const task = byId(id); if (!task) return
+  undos.get(id)?.cancel(); undos.delete(id)
+  task.deleting = false
+  const li = rows.get(id); li?.classList.remove('paused')
+  render()
+  li?.querySelector('.delete').focus()
+  announce('Restored “' + task.title + '”')
+}
+async function commitDelete(id, { quiet = false } = {}) {
+  undos.get(id)?.cancel(); undos.delete(id)
+  const task = byId(id); if (!task) return
+  const li = rows.get(id)
+  if (li && li.contains(document.activeElement)) focusNeighbor(li)
+  const index = tasks.indexOf(task)
+  tasks = tasks.filter(t => t !== task); committing.add(id)
+  if (!quiet) render()
+  try { await api.remove(id) }
+  catch { task.deleting = false; tasks.splice(Math.min(index, tasks.length), 0, task); render(); sync('Couldn\'t delete', 'warn'); announce('Couldn\'t delete “' + task.title + '”. It is back in the list.') }
+  committing.delete(id)
+}
+function commitAll() { for (const id of [...undos.keys()]) commitDelete(id, { quiet: true }) }
+
+// ===== find: state filter, search with highlights, paging =====
+for (const radio of document.querySelectorAll('input[name=show]')) radio.addEventListener('change', () => swap(() => { filter = radio.value; page = 0 }))
+search.addEventListener('input', () => {
+  commitAll()
+  rawQuery = search.value.trim(); query = rawQuery.toLowerCase(); page = 0
+  $('search-field').classList.toggle('has-value', Boolean(search.value))
+  render('instant')
+})
+function clearSearch() { search.value = ''; rawQuery = query = ''; $('search-field').classList.remove('has-value'); page = 0; render('instant') }
+$('clear-search').addEventListener('click', () => { clearSearch(); search.focus() })
+$('show-all').addEventListener('click', () => {
+  swap(() => { filter = 'all'; document.querySelector('input[name=show][value=all]').checked = true; search.value = ''; rawQuery = query = ''; $('search-field').classList.remove('has-value'); page = 0 })
+  search.focus()
+})
+$('show-other').addEventListener('click', () => {
+  const to = filter === 'active' ? 'done' : 'active'
+  document.querySelector('input[name=show][value=' + to + ']').checked = true
+  swap(() => { filter = to; page = 0 })
+})
+function go(delta) {
+  const pages = Math.max(1, Math.ceil(visibleTasks().length / PAGE)), to = page + delta
+  if (to < 0 || to >= pages) return
+  swap(() => { page = to })
+  announce('Page ' + (to + 1) + ' of ' + pages)
+}
+$('prev').addEventListener('click', () => go(-1))
+$('next').addEventListener('click', () => go(1))
+$('refresh').addEventListener('click', refresh)
+$('retry').addEventListener('click', load)
+
+// ===== keyboard =====
+$('rows').addEventListener('keydown', e => {
+  const li = e.target.closest('.row'); if (!li) return
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const list = liveRows(), to = list[list.indexOf(li) + (e.key === 'ArrowDown' ? 1 : -1)]
+    if (!to) return
+    e.preventDefault()
+    const same = e.target.classList.contains('check') ? '.check' : '.delete'
+    to.querySelector(to.classList.contains('deleting') ? '.undo' : same).focus()
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && !li.classList.contains('deleting')) { e.preventDefault(); startDelete(li.dataset.key) }
+})
+let shortcutsOn = localStorage.getItem('flow-example-shortcuts') !== 'off'
+$('shortcuts').checked = shortcutsOn
+$('shortcuts').addEventListener('change', e => { shortcutsOn = e.target.checked; localStorage.setItem('flow-example-shortcuts', shortcutsOn ? 'on' : 'off') })
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeTip()
+    if (e.target === search && search.value) { e.preventDefault(); clearSearch() }
+    return
+  }
+  if (!shortcutsOn || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, [contenteditable]')) return
+  const actions = { n: () => input.focus(), '/': () => search.focus(), '[': () => go(-1), ']': () => go(1), r: refresh, '?': () => $('help').togglePopover() }
+  const act = actions[e.key.toLowerCase()]
+  if (act) { e.preventDefault(); act() }
+})
+
+// ===== tooltips: hover after a pause, focus at once, Esc to dismiss, hoverable (WCAG 1.4.13) =====
+const tip = $('tip'); let tipFor = null, tipTimer = 0, warmUntil = 0
+function tipText(el) { return el.classList.contains('title') ? (el.scrollWidth > el.clientWidth ? el.textContent : '') : el.dataset.tip }
+function openTip(el) {
+  const text = tipText(el); if (!text || !el.isConnected) return
+  tipFor = el
+  tip.replaceChildren(text)
+  if ((el.dataset.kbd && shortcutsOn) || el.dataset.kbd === 'Esc' || el.dataset.kbd === 'Del') { const k = document.createElement('kbd'); k.textContent = el.dataset.kbd; tip.append(k) }
+  tip.style.whiteSpace = el.classList.contains('title') ? 'normal' : 'nowrap'
+  const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect()
+  let top = r.top - t.height - 8, left = r.left + r.width / 2 - t.width / 2
+  if (el.dataset.tipSide === 'left' && r.left - t.width - 8 > 8) { top = r.top + r.height / 2 - t.height / 2; left = r.left - t.width - 8 }
+  else if (top < 8) top = r.bottom + 8
+  left = Math.min(Math.max(8, left), innerWidth - t.width - 8)
+  tip.style.translate = Math.round(left) + 'px ' + Math.round(top) + 'px'
+  tip.classList.add('open')
+}
+function closeTip() { clearTimeout(tipTimer); if (tipFor) warmUntil = performance.now() + 400; tipFor = null; tip.classList.remove('open') }
+const tipTarget = el => el?.closest?.('[data-tip], .title')
+document.addEventListener('pointerover', e => {
+  if (e.pointerType === 'touch') return
+  const el = tipTarget(e.target); if (!el || el === tipFor || (el.closest('.row') && el.closest('.row').classList.contains('deleting'))) return
+  clearTimeout(tipTimer)
+  const warm = tipFor || performance.now() < warmUntil
+  if (tipFor) closeTip()
+  tipTimer = setTimeout(() => openTip(el), warm ? 0 : 500)
+})
+document.addEventListener('pointerout', e => { const el = tipTarget(e.target); if (el && !el.contains(e.relatedTarget) && e.relatedTarget !== tip) { clearTimeout(tipTimer); if (tipFor === el) closeTip() } })
+tip.addEventListener('pointerleave', closeTip)
+document.addEventListener('focusin', e => { const el = tipTarget(e.target); if (el && el.matches(':focus-visible')) { clearTimeout(tipTimer); openTip(el) } })
+document.addEventListener('focusout', () => closeTip())
+for (const type of ['pointerdown', 'scroll', 'resize']) addEventListener(type, closeTip, true)
+
+// ===== help popover, placed under its button =====
+$('help').addEventListener('beforetoggle', e => {
+  if (e.newState !== 'open') return
+  closeTip()
+  const r = $('help-btn').getBoundingClientRect(), w = Math.min(340, innerWidth - 32)
+  $('help').style.top = Math.round(r.bottom + 8) + 'px'
+  $('help').style.left = Math.round(Math.max(16, Math.min(r.right - w, innerWidth - w - 16))) + 'px'
+})
+
+idleHint(); render('instant'); load()
+addEventListener('pagehide', () => { for (const id of [...undos.keys()]) commitDelete(id, { quiet: true }) })
+</script></body></html>

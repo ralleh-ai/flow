@@ -1,0 +1,43 @@
+FLOW   Add a vendor in four steps, without losing anything on the way
+START  step "Company" shown, stepper "Step 1 of 4", no draft saved
+1  user activates [Continue] with "Company name" empty
+   -> input "Company name": aria-invalid=true, message under it "Enter the company's legal name."
+   -> step: stays on "Company"
+   @ focus -> input "Company name" · announce the message
+2  user fills the step and activates [Continue]
+   -> step "Contact": crossfades in, card height unchanged
+   -> stepper: "Company" done with a check, "Contact" current
+   -> URL: ?step=contact (a new history entry)
+   -> draft: saved, "Draft saved" beside the buttons
+   @ focus -> heading "Contact"
+3  user presses the browser Back button
+   -> step "Company": shown with every value kept
+   @ focus -> heading "Company"
+3a user reloads on step "Terms" (added)
+   -> step "Terms": restored with every value; notice "Restored your draft · Start over"
+3b user opens ?step=review before finishing "Contact" (added)
+   -> step: the furthest step reached instead; URL corrected in place
+4  user checks "Purchase orders required"
+   -> field "PO number": opens below, nothing else moves
+4a user unchecks it again (added)
+   -> field "PO number": closes, its value kept but left out of the review
+5  user reaches "Review" and activates [Edit] on "Contact"
+   -> step "Contact": shown; primary action "Back to review"
+   @ focus -> heading "Contact"
+6  user activates [Submit vendor]
+   -> [Submit vendor]: aria-disabled=true, label "Submitting…", spinner, width unchanged
+   -> step "Review": inert, aria-busy=true; [Back]: aria-disabled=true
+   ~> POST /vendors with an Idempotency-Key kept in the draft (one request)
+7  system: response 201 with a reference
+   -> confirmation: "Vendor added" with the reference, crossfades in
+   -> draft: cleared; history entry replaced, so Back cannot resubmit
+   @ focus -> heading "Vendor added" · announce it
+7a system: response 422 (added)
+   -> alert in "Review": the reason and the step to fix, values kept
+   @ focus -> the alert
+7b system: no response (network failure) (added)
+   -> alert in "Review": "We couldn't confirm the submission. Trying again is safe."
+   -> [Submit vendor]: label "Try again", same Idempotency-Key on retry
+   @ focus -> the alert
+*  user activates [Submit vendor] again during beat 6 -> ignored, no second request (added)
+END    confirmation shown, draft cleared, one vendor created

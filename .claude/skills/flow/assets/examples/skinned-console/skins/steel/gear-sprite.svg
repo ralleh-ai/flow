@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="32" viewBox="0 0 256 32">
+
+<defs>
+  <radialGradient id="m" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f1f4f7"/><stop offset=".55" stop-color="#9aa2aa"/><stop offset="1" stop-color="#4b5259"/></radialGradient>
+  <g id="gear"><path d="M10.68 -2.65L14.37 -1.93L14.37 1.93L10.68 2.65A11 11 0 0 1 9.42 5.67L9.42 5.67L11.53 8.80L8.80 11.53L5.67 9.42A11 11 0 0 1 2.65 10.68L2.65 10.68L1.93 14.37L-1.93 14.37L-2.65 10.68A11 11 0 0 1 -5.67 9.42L-5.67 9.42L-8.80 11.53L-11.53 8.80L-9.42 5.67A11 11 0 0 1 -10.68 2.65L-10.68 2.65L-14.37 1.93L-14.37 -1.93L-10.68 -2.65A11 11 0 0 1 -9.42 -5.67L-9.42 -5.67L-11.53 -8.80L-8.80 -11.53L-5.67 -9.42A11 11 0 0 1 -2.65 -10.68L-2.65 -10.68L-1.93 -14.37L1.93 -14.37L2.65 -10.68A11 11 0 0 1 5.67 -9.42L5.67 -9.42L8.80 -11.53L11.53 -8.80L9.42 -5.67A11 11 0 0 1 10.68 -2.65Z" fill="url(#m)" stroke="#2c3137" stroke-width="1"/><circle r="5" fill="#2c3137"/><circle r="2.4" fill="#c4cbd2"/></g>
+</defs>
+<use href="#gear" transform="translate(16 16) rotate(0.000)"/>
+<use href="#gear" transform="translate(48 16) rotate(5.625)"/>
+<use href="#gear" transform="translate(80 16) rotate(11.250)"/>
+<use href="#gear" transform="translate(112 16) rotate(16.875)"/>
+<use href="#gear" transform="translate(144 16) rotate(22.500)"/>
+<use href="#gear" transform="translate(176 16) rotate(28.125)"/>
+<use href="#gear" transform="translate(208 16) rotate(33.750)"/>
+<use href="#gear" transform="translate(240 16) rotate(39.375)"/>
+</svg>

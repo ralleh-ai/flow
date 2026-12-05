@@ -1,0 +1,26 @@
+FLOW   Run a backup from a console that looks the same in every skin's terms
+START  console "Nightly backup" idle: screen "Ready", [Run backup] available, [Stop] aria-disabled=true, log "No runs yet"
+1  user activates [Run backup]
+   -> [Run backup]: aria-disabled=true, label "Running…", width unchanged
+   -> [Stop]: available
+   -> screen: "Backing up… 0%", busy indicator (CSS spinner, or the skin's sprite), meter fills; screen height unchanged
+   @ announce "Backup started"
+2  system: progress reaches 100%
+   -> screen: "Done · 1.2 GB" with a check icon
+   -> log: new row at the top, the oldest of three leaves; log height unchanged
+   -> [Run backup]: available, label "Run backup"
+   @ announce "Quick backup done"
+2a system: the disk does not answer at 60% (added)
+   -> screen: "Failed at 60%" with an alert icon, reason under it
+   -> [Run backup]: label "Retry backup"
+   @ announce the reason
+2b user activates [Stop] mid-run (added)
+   -> screen: "Stopped at N%", "Nothing was overwritten."
+   -> log: new row "stopped at N%"
+   @ focus -> [Run backup]
+3  user switches the skin (a different data-skin on the stage)
+   -> console: same layout, sizes and behavior; only images, colors and type change
+   -> any slot the skin leaves unset: the default CSS look
+*  user activates [Run backup] again while running -> ignored, no second run (added)
+*  a skin image fails to load (added) -> that part: its CSS color and border instead; text stays readable
+END    log shows the run; console idle and ready for the next one

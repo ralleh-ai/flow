@@ -1,0 +1,405 @@
+<!doctype html>
+<!-- Worked example for the flow skill: implements vendor-wizard.flow and meets references/craft.md.
+     A four-step wizard for collecting data: each step validates in place, Back (the page's and the browser's) keeps every value,
+     the draft survives a reload, Review can send you to a step and bring you back, and submitting is safe to retry.
+     Synthetic data only. The page POSTs to "vendors"; tests answer it (201 with {"reference"}, 422 with {"message","step"}, or abort). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a vendor · flow example</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f4f5f8, #0d0f13); --surface: light-dark(#ffffff, #161920); --surface-2: light-dark(#f1f3f6, #1d212a);
+    --border: light-dark(#e4e7ec, #262b35); --border-strong: light-dark(#cdd2da, #353c49);
+    --text: light-dark(#151820, #e9ebf0); --muted: light-dark(#5b6472, #a0a8b6); --faint: light-dark(#8b93a1, #6f7787);
+    --accent: light-dark(#4f46e5, #8c86ff); --accent-hover: light-dark(#4338ca, #a29dff); --accent-ink: light-dark(#ffffff, #0d0f13);
+    --accent-soft: light-dark(#eef0ff, #24234a); --ring: light-dark(#4f46e533, #8c86ff40);
+    --danger: light-dark(#c4302b, #ff8080); --danger-soft: light-dark(#fdeceb, #3a1d1f); --danger-ring: light-dark(#c4302b2e, #ff808033);
+    --success: light-dark(#18794e, #5fd49a); --success-soft: light-dark(#e6f6ee, #15311f);
+    --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 12px 32px -8px rgb(16 24 40 / .10);
+    --control: 40px; --d-quick: 150ms; --d-move: 220ms; --ease-out: cubic-bezier(.2, 0, 0, 1);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --d-quick: 0ms; --d-move: 0ms } }
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); padding: 48px 16px; scrollbar-gutter: stable }
+  button, input, select { font: inherit; color: inherit }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  [tabindex="-1"]:focus { outline: none }
+  [hidden]:not(.panel) { display: none !important }   /* author display rules (flex, grid) would otherwise override the hidden attribute */
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  .i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+
+  .card { max-width: 600px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden }
+  header { padding: 24px 24px 0 }
+  h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 650; letter-spacing: -.01em }
+  .sub { margin: 2px 0 0; color: var(--muted); font-size: 14px }
+
+  /* ---------- stepper: done steps are links back, later steps explain why they are locked ---------- */
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 20px 0 0; padding: 0 }
+  .steps button { display: grid; gap: 6px; width: 100%; padding: 0 0 10px; border: 0; background: none; text-align: start; cursor: pointer; border-radius: 4px }
+  .steps .bar { height: 4px; border-radius: 2px; background: var(--border); transition: background var(--d-move) var(--ease-out) }
+  .steps .label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .steps .label .i { display: none; color: var(--accent) }
+  .steps [data-state=done] .bar, .steps [data-state=current] .bar { background: var(--accent) }
+  .steps [data-state=done] .label .i { display: block }
+  .steps [data-state=current] .label { color: var(--text) }
+  .steps button:hover:not([aria-disabled=true]) .label { color: var(--text) }
+  .steps button[aria-disabled=true] { cursor: not-allowed }
+  .steps button[aria-disabled=true] .label { color: var(--faint) }
+  .count { display: none; margin: 16px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums }
+
+  /* ---------- panels share one grid cell: the card is as tall as the tallest step and never jumps ---------- */
+  .stage { display: grid }
+  .panel { grid-area: 1 / 1; padding: 20px 24px 8px; opacity: 1; visibility: visible; transition: opacity var(--d-move) var(--ease-out), visibility 0s }
+  .panel[hidden] { display: block; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-move) var(--ease-out), visibility 0s var(--d-move) }
+  h2 { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 650 }
+  .lede { margin: 0 0 16px; color: var(--muted); font-size: 14px }
+  .notice { display: flex; align-items: center; gap: 8px; margin: 16px 24px 0; padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 13px }
+  .notice button { margin-inline-start: auto; border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 4px; border-radius: 4px }
+
+  /* ---------- fields ---------- */
+  .field label, .legend { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; font-size: 14px; font-weight: 550 }
+  .field label small { font-weight: 400; color: var(--muted); font-size: 13px }
+  .field input, .field select { display: block; width: 100%; height: var(--control); padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); outline: 0;
+                 transition: box-shadow var(--d-quick) var(--ease-out) }
+  .field select { appearance: none; padding-inline-end: 36px; cursor: pointer;
+                  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238b93a1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") no-repeat right 14px center }
+  .field input:hover, .field select:hover { box-shadow: inset 0 0 0 1px var(--faint) }
+  .field input:focus, .field select:focus { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--ring) }
+  .field [aria-invalid=true] { box-shadow: inset 0 0 0 1.5px var(--danger), 0 0 0 4px var(--danger-ring) }
+  .hint { display: flex; align-items: center; gap: 6px; min-height: 20px; margin: 6px 2px 10px; font-size: 13px; line-height: 20px; color: var(--muted) }
+  .hint .i { display: none }
+  .hint.error { color: var(--danger) } .hint.error .i { display: block }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
+  .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px }
+  .choice { position: relative; display: grid; gap: 2px; min-height: 56px; padding: 8px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border-strong); cursor: pointer;
+            transition: box-shadow var(--d-quick) var(--ease-out), background var(--d-quick) }
+  .choice:hover { background: var(--surface-2) }
+  .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer }
+  .choice strong { font-size: 14px; font-weight: 600 }
+  .choice span { font-size: 12px; color: var(--muted) }
+  .choice:has(input:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent) }
+  .choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; cursor: pointer; width: fit-content }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer }
+  /* The PO field keeps its space while hidden, so checking the box moves nothing else. */
+  .conditional { margin-top: 8px; transition: opacity var(--d-quick) var(--ease-out), visibility 0s }
+  .conditional[data-open=false] { opacity: 0; visibility: hidden; transition: opacity var(--d-quick) var(--ease-out), visibility 0s var(--d-quick) }
+
+  /* ---------- review ---------- */
+  .summary { margin: 0; border-top: 1px solid var(--border) }
+  .summary section { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--border) }
+  .summary h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted) }
+  .summary dl { grid-column: 1; margin: 0; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 2px 12px; font-size: 14px }
+  .summary dt { color: var(--muted) } .summary dd { margin: 0; overflow-wrap: anywhere }
+  .summary .edit { grid-column: 2; grid-row: 1 / span 2 }
+  .alert { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 12px 16px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: 14px }
+  .alert .i { margin-top: 2px }
+  .alert button { margin-inline-start: auto }   /* 16 px in from the card edge: clearly inset, never a near-miss with the footer buttons */
+
+  /* ---------- done ---------- */
+  .done { display: grid; align-content: start; justify-items: center; text-align: center; gap: 8px; padding: 40px 24px }
+  .stage:has(.done:not([hidden])) .panel[hidden] { display: none }   /* the wizard is over: the card fits the confirmation, no empty space */
+  .badge { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--success-soft); color: var(--success) }
+  .badge .i { width: 24px; height: 24px }
+  .ref { font: 600 14px/1.4 ui-monospace, Consolas, monospace; padding: 4px 10px; border-radius: 6px; background: var(--surface-2) }
+
+  /* ---------- footer: the status sits beside the action it reports on ---------- */
+  footer { display: flex; align-items: center; gap: 8px; padding: 16px 24px 24px }
+  .saved { flex: 1; display: flex; align-items: center; gap: 6px; min-height: 20px; font-size: 13px; color: var(--muted); opacity: 0; transition: opacity var(--d-quick) var(--ease-out) }
+  .saved.on { opacity: 1 }
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control); padding: 0 16px; border: 0; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+         transition: background var(--d-quick) var(--ease-out), opacity var(--d-quick), translate 60ms }
+  .btn:active { translate: 0 1px }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); min-width: 10rem }   /* fits "Submitting…" with its spinner: the width never changes */
+  .btn.primary:hover { background: var(--accent-hover) }
+  .btn.secondary { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong) }
+  .btn.secondary:hover { background: var(--surface-2) }
+  .btn.small { height: 32px; padding: 0 12px; font-size: 13px }
+  .btn[aria-disabled=true] { cursor: not-allowed; opacity: .6 }
+  .btn[aria-disabled=true]:active { translate: none }
+  .btn.primary[aria-busy=true] { cursor: progress; opacity: .85 }
+  #back[data-away=true] { visibility: hidden }   /* step 1 has nowhere to go back to; keeping its space keeps Continue still */
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 35%, transparent); border-top-color: currentColor; animation: rotate .8s linear infinite }
+  @keyframes rotate { to { rotate: 1turn } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s } }
+  @media (max-width: 480px) {
+    body { padding: 16px 12px } header, .panel { padding-inline: 16px } footer { padding: 12px 16px 16px; flex-wrap: wrap } .notice { margin-inline: 16px }
+    .steps { gap: 4px } .steps .label { display: none } .steps button { min-height: 24px; padding: 10px 0 } .count { display: block }
+    .row, .choices { grid-template-columns: minmax(0, 1fr) } .row { gap: 0 }
+    .saved { flex-basis: 100%; order: 1 } footer .btn { flex: 1 }
+    .summary dl { grid-template-columns: minmax(0, 1fr) } .summary dd { margin-bottom: 6px }
+  }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/></symbol>
+</svg>
+<main class="card" aria-labelledby="title">
+  <header>
+    <h1 id="title">Add a vendor</h1>
+    <p class="sub">Four short steps. Your answers are saved as you go, so you can leave and come back.</p>
+    <nav aria-label="Steps"><ol class="steps" id="steps"></ol></nav>
+    <p class="count" id="count" aria-hidden="true"></p>
+  </header>
+  <p class="notice" id="restored" hidden><svg class="i"><use href="#i-cloud"/></svg><span>Restored your draft.</span><button type="button" id="start-over">Start over</button></p>
+  <form id="form" novalidate>
+    <div class="stage">
+      <section class="panel" data-step="company" aria-labelledby="h-company">
+        <h2 id="h-company" tabindex="-1">Company</h2>
+        <p class="lede">Who are we paying?</p>
+        <div class="field">
+          <label for="company">Company name</label>
+          <input id="company" name="company" autocomplete="organization" maxlength="80" aria-describedby="company-hint">
+          <p class="hint" id="company-hint"><svg class="i"><use href="#i-alert"/></svg><span>As it appears on their invoices.</span></p>
+        </div>
+        <div class="field">
+          <label for="country">Country</label>
+          <select id="country" name="country" autocomplete="country-name" aria-describedby="country-hint">
+            <option value="">Choose a country</option><option>Canada</option><option>Germany</option><option>Japan</option><option>United Kingdom</option><option>United States</option>
+          </select>
+          <p class="hint" id="country-hint"><svg class="i"><use href="#i-alert"/></svg><span>Sets the tax forms we ask for later.</span></p>
+        </div>
+      </section>
+      <section class="panel" data-step="contact" aria-labelledby="h-contact" hidden>
+        <h2 id="h-contact" tabindex="-1">Contact</h2>
+        <p class="lede">Who should we email about payments?</p>
+        <div class="row">
+          <div class="field">
+            <label for="contact">Full name</label>
+            <input id="contact" name="contact" autocomplete="name" maxlength="80" aria-describedby="contact-hint">
+            <p class="hint" id="contact-hint"><svg class="i"><use href="#i-alert"/></svg><span>A person, not a team.</span></p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@company.com" aria-describedby="email-hint">
+            <p class="hint" id="email-hint"><svg class="i"><use href="#i-alert"/></svg><span>Remittance notices go here.</span></p>
+          </div>
+        </div>
+      </section>
+      <section class="panel" data-step="terms" aria-labelledby="h-terms" hidden>
+        <h2 id="h-terms" tabindex="-1">Payment terms</h2>
+        <p class="lede">When do invoices fall due?</p>
+        <fieldset>
+          <legend class="legend">Pay within</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="terms" value="15"><strong>15 days</strong><span>Small suppliers</span></label>
+            <label class="choice"><input type="radio" name="terms" value="30" checked><strong>30 days</strong><span>Our default</span></label>
+            <label class="choice"><input type="radio" name="terms" value="60"><strong>60 days</strong><span>Large contracts</span></label>
+          </div>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="needs-po" name="needsPo" aria-controls="po-field">Purchase orders required</label>
+        <div class="field conditional" id="po-field" data-open="false">
+          <label for="po">PO number</label>
+          <input id="po" name="po" maxlength="20" placeholder="PO-12345" aria-describedby="po-hint">
+          <p class="hint" id="po-hint"><svg class="i"><use href="#i-alert"/></svg><span>Starts with PO-, then at least four digits.</span></p>
+        </div>
+      </section>
+      <section class="panel" data-step="review" aria-labelledby="h-review" hidden>
+        <h2 id="h-review" tabindex="-1">Review</h2>
+        <p class="lede">Check the details, then submit. You can still change anything.</p>
+        <div class="summary" id="summary"></div>
+        <div class="alert" id="alert" role="alert" tabindex="-1" hidden><svg class="i"><use href="#i-alert"/></svg><span id="alert-text"></span><button type="button" class="btn secondary small" id="alert-fix" data-review="true" hidden>Fix it</button></div>
+      </section>
+      <section class="panel done" data-step="done" aria-labelledby="h-done" hidden>
+        <span class="badge" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+        <h2 id="h-done" tabindex="-1">Vendor added</h2>
+        <p class="lede">They'll appear in payment runs from tomorrow. Reference <span class="ref" id="reference"></span></p>
+        <button type="button" class="btn secondary" id="another">Add another vendor</button>
+      </section>
+    </div>
+    <footer id="footer">
+      <p class="saved" id="saved"><svg class="i"><use href="#i-check"/></svg>Draft saved</p>
+      <button type="button" class="btn secondary" id="back">Back</button>
+      <button type="submit" class="btn primary" id="next"><span id="next-label">Continue</span><span class="spin" id="spin" hidden aria-hidden="true"></span></button>
+    </footer>
+  </form>
+</main>
+<p class="visually-hidden" role="status" id="status"></p>
+<!-- A module script: its top-level names stay out of window. --><script type="module">
+const $ = id => document.getElementById(id)
+const form = $('form'), next = $('next'), nextLabel = $('next-label'), back = $('back'), status = $('status')
+const STEPS = [['company', 'Company'], ['contact', 'Contact'], ['terms', 'Terms'], ['review', 'Review']]
+const DRAFT = 'flow-example-vendor-draft-v1'
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')
+const blank = () => ({ values: { company: '', country: '', contact: '', email: '', terms: '30', needsPo: false, po: '' }, reached: 0, key: newKey() })
+const panel = name => form.querySelector(`[data-step="${name}"]`)
+const announce = text => { status.textContent = status.textContent === text ? text + ' ' : text }
+
+// Each step owns its rules. A rule returns the message to show, or nothing when the value is fine.
+const rules = {
+  company: { company: v => v.trim() ? '' : "Enter the company's legal name.", country: v => v ? '' : 'Choose the country they invoice from.' },
+  contact: { contact: v => v.trim() ? '' : 'Enter the name of the person we should email.',
+             email: v => !v.trim() ? 'Enter an email for remittance notices.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'That email looks incomplete, for example ada@example.com.' },
+  terms: { po: (v, values) => !values.needsPo || /^PO-\d{4,}$/i.test(v.trim()) ? '' : 'Enter the PO number, for example PO-12345.' }
+}
+const hints = Object.fromEntries([...form.querySelectorAll('.hint')].map(p => [p.id.slice(0, -5), p.querySelector('span').textContent]))
+
+// ---------- draft: every change is saved, so leaving mid-way never loses work ----------
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DRAFT))
+    if (saved?.values && Number.isInteger(saved.reached) && typeof saved.key === 'string') return { ...saved, values: { ...blank().values, ...saved.values }, restored: true }
+  } catch {}                                          // unreadable or blocked storage: start fresh
+  return blank()
+}
+let draft = load(), savedTimer = 0
+function persist() {
+  try { localStorage.setItem(DRAFT, JSON.stringify({ values: draft.values, reached: draft.reached, key: draft.key })) } catch { return }
+  $('saved').classList.add('on')
+  clearTimeout(savedTimer); savedTimer = setTimeout(() => $('saved').classList.remove('on'), 2000)
+}
+function forget() { try { localStorage.removeItem(DRAFT) } catch {} }
+
+function fill() {                                     // write the draft into the controls
+  for (const [name, value] of Object.entries(draft.values)) {
+    const control = form.elements[name]
+    if (control instanceof RadioNodeList) control.value = value
+    else if (control.type === 'checkbox') control.checked = value
+    else control.value = value
+  }
+  $('po-field').dataset.open = String(draft.values.needsPo)
+}
+form.addEventListener('input', event => {
+  const control = event.target
+  if (!(control.name in draft.values)) return
+  draft.values[control.name] = control.type === 'checkbox' ? control.checked : control.value
+  if (control.name === 'needsPo') { $('po-field').dataset.open = String(control.checked); if (!control.checked) showError('po', '') }
+  if (control.getAttribute('aria-invalid') === 'true') showError(control.name, rules[current][control.name]?.(control.value, draft.values) ?? '')
+  persist()
+})
+
+// ---------- validation: inline, under the field; the first problem gets focus ----------
+function showError(name, message) {
+  const control = form.elements[name], hint = $(name + '-hint')
+  control.setAttribute('aria-invalid', String(Boolean(message)))
+  hint.classList.toggle('error', Boolean(message))
+  hint.querySelector('span').textContent = message || hints[name]
+}
+function check(step) {
+  const failed = Object.entries(rules[step] || {}).map(([name, rule]) => [name, rule(draft.values[name], draft.values)])
+  for (const [name, message] of failed) showError(name, message)
+  return failed.filter(([, message]) => message)
+}
+
+// ---------- stepping: one current step, a URL per step, focus on the step's heading ----------
+let current = 'company', returnToReview = false, busy = false, submitted = false
+const index = name => STEPS.findIndex(([id]) => id === name)
+function drawSteps() {
+  $('steps').replaceChildren(...STEPS.map(([id, label], i) => {
+    const li = document.createElement('li'), button = document.createElement('button')
+    const state = id === current ? 'current' : i < draft.reached ? 'done' : 'todo'
+    button.type = 'button'; button.dataset.goto = id; button.dataset.state = state
+    button.innerHTML = '<span class="bar"></span><span class="label"><svg class="i"><use href="#i-check"/></svg><span></span></span>'
+    button.querySelector('.label span').textContent = (i + 1) + '. ' + label
+    button.setAttribute('aria-label', `Step ${i + 1}, ${label}` + (state === 'done' ? ', complete' : state === 'current' ? ', current' : ', locked until earlier steps are complete'))
+    if (state === 'current') button.setAttribute('aria-current', 'step')
+    if (i > draft.reached) button.setAttribute('aria-disabled', 'true')
+    li.append(button); return li
+  }))
+  $('count').textContent = `Step ${index(current) + 1} of ${STEPS.length} · ${STEPS[index(current)][1]}`
+}
+function drawReview() {
+  const v = draft.values
+  const sections = [['company', 'Company', [['Name', v.company], ['Country', v.country]]],
+    ['contact', 'Contact', [['Name', v.contact], ['Email', v.email]]],
+    ['terms', 'Payment terms', [['Pay within', v.terms + ' days'], ['Purchase orders', v.needsPo ? v.po : 'Not required']]]]
+  $('summary').replaceChildren(...sections.map(([step, title, rows]) => {
+    const section = document.createElement('section'), dl = document.createElement('dl'), h3 = document.createElement('h3'), edit = document.createElement('button')
+    h3.textContent = title
+    for (const [term, value] of rows) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = term; dd.textContent = value; dl.append(dt, dd) }
+    edit.type = 'button'; edit.className = 'btn secondary small edit'; edit.dataset.goto = step; edit.dataset.review = 'true'
+    edit.textContent = 'Edit'; edit.setAttribute('aria-label', 'Edit ' + title)
+    section.append(h3, edit, dl); return section
+  }))
+}
+function show(step, { push = false, focus = true } = {}) {
+  if (index(step) > draft.reached) step = STEPS[draft.reached][0]   // never past the furthest valid step
+  current = step
+  for (const p of form.querySelectorAll('.panel')) p.hidden = p.dataset.step !== step
+  if (step === 'review') drawReview()
+  if (step === 'review') returnToReview = false
+  const onReview = step === 'review'
+  nextLabel.textContent = onReview ? 'Submit vendor' : returnToReview ? 'Back to review' : 'Continue'
+  back.dataset.away = String(index(step) === 0)
+  drawSteps()
+  const url = '?step=' + step
+  const depth = history.state?.depth ?? 0
+  if (push) history.pushState({ step, depth: depth + 1 }, '', url); else history.replaceState({ step, depth }, '', url)
+  if (focus) $('h-' + step).focus()
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault()
+  if (busy) return                                    // a repeated press while submitting is ignored
+  if (current === 'review') { submit(); return }
+  const problems = check(current)
+  if (problems.length) { form.elements[problems[0][0]].focus(); announce(problems[0][1]); return }
+  draft.reached = Math.max(draft.reached, index(current) + 1); persist()
+  show(returnToReview ? 'review' : STEPS[index(current) + 1][0], { push: true })
+})
+back.addEventListener('click', () => {           // the page's Back and the browser's agree; after a reload there may be no step entry to go back to
+  if (busy || index(current) === 0) return
+  if (history.state?.depth > 0) history.back(); else show(STEPS[index(current) - 1][0])
+})
+form.addEventListener('click', event => {
+  const target = event.target.closest('[data-goto]')
+  if (!target || busy || target.getAttribute('aria-disabled') === 'true' || target.dataset.goto === current) return
+  returnToReview = target.dataset.review === 'true'
+  show(target.dataset.goto, { push: true })
+})
+addEventListener('popstate', event => {
+  if (submitted) { history.replaceState({ step: 'done' }, '', '?step=done'); return }   // Back after success cannot resubmit
+  if (busy) { history.pushState({ step: current, depth: (event.state?.depth ?? 0) + 1 }, '', '?step=' + current); return }     // stay put while a request is in flight
+  show(event.state?.step || STEPS[0][0])
+})
+
+// ---------- submit: busy on the button, safe to retry with the same key ----------
+function setAlert(message, fixStep) {
+  $('alert').hidden = !message
+  $('alert-text').textContent = message
+  $('alert-fix').hidden = !fixStep
+  $('alert-fix').dataset.goto = fixStep || ''
+}
+async function submit() {
+  busy = true; setAlert('')
+  next.setAttribute('aria-busy', 'true'); nextLabel.textContent = 'Submitting…'; $('spin').hidden = false
+  back.setAttribute('aria-disabled', 'true'); panel('review').inert = true; panel('review').setAttribute('aria-busy', 'true')
+  let response = null, body = {}
+  try {
+    response = await fetch('vendors', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': draft.key }, body: JSON.stringify(draft.values) })
+    body = await response.json().catch(() => ({}))
+  } catch {}                                          // no response at all: the outcome is unknown
+  busy = false; $('spin').hidden = true; next.removeAttribute('aria-busy')
+  back.removeAttribute('aria-disabled'); panel('review').inert = false; panel('review').removeAttribute('aria-busy')
+  if (response?.ok) {
+    submitted = true; forget()
+    $('reference').textContent = body.reference || draft.key.slice(0, 8).toUpperCase()
+    for (const p of form.querySelectorAll('.panel')) p.hidden = p.dataset.step !== 'done'
+    for (const id of ['footer', 'restored', 'count']) $(id).hidden = true
+    $('steps').closest('nav').hidden = true
+    history.replaceState({ step: 'done' }, '', '?step=done')
+    $('h-done').focus(); announce('Vendor added'); return
+  }
+  const fixStep = index(body.step) >= 0 && index(body.step) < index('review') ? body.step : ''
+  nextLabel.textContent = response ? 'Submit vendor' : 'Try again'
+  setAlert(response ? (body.message || 'The vendor service turned this down.') + (fixStep ? '' : ' Check the details and try again.')
+                    : "We couldn't confirm the submission. Trying again is safe: the vendor will only be added once.", fixStep)
+  $('alert').focus()
+}
+
+$('start-over').addEventListener('click', () => {
+  forget(); draft = blank(); fill(); for (const name of Object.keys(hints)) showError(name, '')
+  $('restored').hidden = true; returnToReview = false; show('company'); announce('Started over')
+})
+$('another').addEventListener('click', () => location.assign('?step=company'))
+
+// ---------- start: restore the draft and the step in the address, within what has been reached ----------
+fill()
+$('restored').hidden = !draft.restored
+const asked = new URLSearchParams(location.search).get('step')
+show(index(asked) >= 0 ? asked : STEPS[draft.reached][0], { focus: false })
+</script></body></html>

@@ -1,0 +1,69 @@
+/* Skin: "shiny chrome steel with rusted buttons".
+   A skin is only variables. The component reads each --skin-* slot and falls back to its CSS look when a slot is unset,
+   so this file never restyles a selector. It sits next to page.html on purpose: browsers have disagreed about whether a
+   url() inside a custom property resolves from the stylesheet that declares it or the one that uses it, and here both
+   are the same folder. To start a new skin, copy skins/steel/ and this file, then change "steel" in the names and paths.
+   The guide in page.html lists every slot, its file, size and how it is cut. */
+[data-skin="steel"] {
+  /* Surfaces */
+  --skin-panel: url("skins/steel/panel-texture.svg");                  /* tile */
+  --skin-sheen: url("skins/steel/sheen.svg");                          /* stretched over the panel */
+  --skin-frame: url("skins/steel/panel-frame.svg");                    /* 9-slice */
+  --skin-frame-slice: 24;
+  --skin-frame-width: 24px;
+  --skin-screen: url("skins/steel/screen.svg");                        /* 9-slice with a filled middle */
+  --skin-screen-slice: 18 fill;
+  --skin-screen-width: 18px;
+
+  /* Buttons: one image per state, all cut the same way */
+  --skin-button: url("skins/steel/button.svg");
+  --skin-button-hover: url("skins/steel/button-hover.svg");
+  --skin-button-pressed: url("skins/steel/button-pressed.svg");
+  --skin-button-disabled: url("skins/steel/button-disabled.svg");
+  --skin-button-slice: 16 fill;
+  --skin-button-width: 16px;
+
+  /* Meter */
+  --skin-meter-track: url("skins/steel/meter-track.svg");
+  --skin-meter-track-slice: 8 fill;
+  --skin-meter-track-width: 8px;
+  --skin-meter-fill: url("skins/steel/meter-fill.svg");                /* tiles sideways and slides while running */
+
+  /* Motion: an image replaces the CSS spinner */
+  --skin-busy: url("skins/steel/gear-sprite.svg");
+  --skin-busy-frames: 8;
+  --skin-busy-size: 32px;
+  --busy-css: none;                                        /* hide the CSS spinner */
+  --busy-image: block;                                     /* show the sprite */
+
+  /* Icons: images replace the vector icons */
+  --skin-icon-run: url("skins/steel/icon-run.svg");
+  --skin-icon-stop: url("skins/steel/icon-stop.svg");
+  --skin-icon-check: url("skins/steel/icon-check.svg");
+  --skin-icon-alert: url("skins/steel/icon-alert.svg");
+  --icon-vector: none;
+
+  /* Load every state image up front, so the first hover or press never flashes */
+  --skin-preload: url("skins/steel/button-hover.svg") url("skins/steel/button-pressed.svg") url("skins/steel/button-disabled.svg") url("skins/steel/gear-sprite.svg") url("skins/steel/icon-check.svg") url("skins/steel/icon-alert.svg");
+
+  /* Ink, edges and type that suit the materials. Colors stay readable if an image fails to load. */
+  --c-surface: #9ca3ab;
+  --c-ink: #15191d;
+  --c-ink-soft: #2b3238;
+  --c-engrave: 0 1px 0 rgb(255 255 255 / .55);
+  --c-screen: #10231b;
+  --c-screen-ink: #9af5bd;
+  --c-screen-soft: #6fbf8f;
+  --c-screen-danger: #ffb199;
+  --c-button: #8a4520;
+  --c-button-hover: #9a4f26;
+  --c-button-ink: #fff1e2;
+  --c-button-engrave: 0 1px 1px rgb(30 10 0 / .7);
+  --c-segment: #20262c;
+  --c-segment-ink: #dfe5ea;
+  --c-focus: #ffd34d;
+  --c-focus-halo: rgb(20 16 4 / .85);
+  --frame-border: 24px;
+  --font-display: "Bahnschrift", "DIN Alternate", "Arial Narrow", system-ui, sans-serif;
+  --font-screen: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}

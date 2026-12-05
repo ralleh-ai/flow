@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team members</title>
+<style>
+  :root {
+    --bg: #f7f7f8; --surface: #fff; --text: #1a1a1f; --muted: #62626d;
+    --border: #e3e3e8; --accent: #3b5bdb; --accent-hover: #3049b8;
+    --danger: #c92a2a; --danger-bg: #fff5f5; --success: #2b8a3e;
+    --radius: 8px; --focus: 0 0 0 3px rgba(59,91,219,.35);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111114; --surface:#1b1b20; --text:#ececf1; --muted:#a0a0ab; --border:#2e2e36;
+      --accent:#5c7cfa; --accent-hover:#748ffc; --danger:#ff6b6b; --danger-bg:#2a1719; --success:#69db7c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  h2 { font-size: 16px; margin: 0 0 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .invite { display: grid; grid-template-columns: 1fr 160px auto; gap: 12px; align-items: start; }
+  .invite .actions { padding-top: 25px; }
+  input, select, button { font: inherit; color: inherit; }
+  input, select { width: 100%; height: 40px; padding: 0 12px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: none; box-shadow: var(--focus); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--danger); }
+  .error { color: var(--danger); font-size: 13px; margin: 6px 0 0; min-height: 0; }
+  .error:empty { display: none; }
+  .btn { height: 40px; padding: 0 16px; border-radius: var(--radius); border: 1px solid transparent;
+    cursor: pointer; font-weight: 600; white-space: nowrap; transition: background-color .15s, border-color .15s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost { background: transparent; border-color: var(--border); }
+  .btn-ghost:hover { background: var(--bg); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+  .list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .list-head h2 { margin: 0; }
+  .count { color: var(--muted); font-weight: 400; }
+  .search { position: relative; width: 240px; max-width: 100%; }
+  .search svg { position: absolute; left: 11px; top: 12px; color: var(--muted); pointer-events: none; }
+  .search input { padding-left: 34px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 0; border-top: 1px solid var(--border); }
+  li.confirming { background: var(--danger-bg); margin: 0 -20px; padding: 10px 20px; }
+  .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 600; font-size: 14px; color: #fff; text-transform: uppercase; }
+  .who { flex: 1; min-width: 0; }
+  .email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .confirm-text { flex: 1; min-width: 0; font-size: 14px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .badge.Admin { color: var(--accent); border-color: currentColor; }
+  .icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius);
+    background: transparent; border: 1px solid transparent; color: var(--muted); cursor: pointer; }
+  .icon-btn:hover { color: var(--danger); background: var(--danger-bg); }
+  .empty { text-align: center; color: var(--muted); padding: 32px 0 16px; border-top: 1px solid var(--border); }
+  .empty p { margin: 0 0 12px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px); opacity: 0;
+    background: var(--text); color: var(--surface); padding: 10px 16px; border-radius: var(--radius);
+    font-size: 14px; transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100% - 40px); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    main { padding-top: 24px; }
+    .invite { grid-template-columns: 1fr; }
+    .invite .actions { padding-top: 0; }
+    .invite .btn { width: 100%; }
+    .search { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Team members</h1>
+  <p class="sub">Invite people to your workspace and manage their access.</p>
+
+  <section class="card" aria-labelledby="invite-title">
+    <h2 id="invite-title">Invite a member</h2>
+    <form id="invite" class="invite" novalidate>
+      <div>
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="off" placeholder="name@company.com" aria-describedby="email-error">
+        <p id="email-error" class="error"></p>
+      </div>
+      <div>
+        <label for="role">Role</label>
+        <select id="role">
+          <option>Viewer</option><option selected>Editor</option><option>Admin</option>
+        </select>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="submit">Send invite</button></div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="list-title">
+    <div class="list-head">
+      <h2 id="list-title">Members <span class="count" id="count"></span></h2>
+      <div class="search">
+        <label for="search" class="sr-only">Search members</label>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
+        <input id="search" type="search" placeholder="Search by email or role">
+      </div>
+    </div>
+    <ul id="rows"></ul>
+    <div id="empty" class="empty" hidden></div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+  let people = [
+    { email: 'ada@example.com', role: 'Admin' }, { email: 'grace@example.com', role: 'Editor' },
+    { email: 'linus@example.com', role: 'Viewer' }, { email: 'margaret@example.com', role: 'Editor' }
+  ]
+  let confirming = null
+  const $ = id => document.getElementById(id)
+  const rows = $('rows'), emailEl = $('email'), errEl = $('email-error'), searchEl = $('search')
+  const colors = ['#3b5bdb', '#0c8599', '#2b8a3e', '#e8590c', '#9c36b5', '#c2255c']
+  const colorFor = s => colors[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length]
+
+  function el(tag, props = {}, ...kids) {
+    const n = Object.assign(document.createElement(tag), props)
+    for (const k of kids) n.append(k)
+    return n
+  }
+  const trashIcon = () => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    s.setAttribute('width', '16'); s.setAttribute('height', '16'); s.setAttribute('viewBox', '0 0 16 16')
+    s.setAttribute('aria-hidden', 'true'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.6')
+    s.innerHTML = '<path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/>'
+    return s
+  }
+
+  function render(focusTarget) {
+    const q = searchEl.value.trim().toLowerCase()
+    const shown = people.filter(p => p.email.toLowerCase().includes(q) || p.role.toLowerCase().includes(q))
+    $('count').textContent = '(' + people.length + ')'
+    rows.replaceChildren()
+    for (const p of shown) {
+      const li = el('li')
+      if (confirming === p) {
+        li.className = 'confirming'
+        const cancel = el('button', { className: 'btn btn-ghost btn-sm', type: 'button', textContent: 'Cancel' })
+        const ok = el('button', { className: 'btn btn-danger btn-sm', type: 'button', textContent: 'Remove' })
+        cancel.onclick = () => { confirming = null; render(p) }
+        ok.onclick = () => remove(p)
+        li.onkeydown = e => { if (e.key === 'Escape') cancel.click() }
+        li.append(el('span', { className: 'confirm-text' }, 'Remove ', el('strong', { textContent: p.email }), '? They will lose access.'), cancel, ok)
+        rows.append(li)
+        if (focusTarget === 'confirm') cancel.focus()
+        continue
+      }
+      const btn = el('button', { className: 'icon-btn', type: 'button', title: 'Remove ' + p.email })
+      btn.setAttribute('aria-label', 'Remove ' + p.email)
+      btn.append(trashIcon())
+      btn.onclick = () => { confirming = p; render('confirm') }
+      const av = el('span', { className: 'avatar', textContent: p.email[0] })
+      av.style.background = colorFor(p.email); av.setAttribute('aria-hidden', 'true')
+      li.append(av, el('div', { className: 'who' }, el('div', { className: 'email', textContent: p.email })),
+        el('span', { className: 'badge ' + p.role, textContent: p.role }), btn)
+      rows.append(li)
+      if (focusTarget === p) btn.focus()
+    }
+    const empty = $('empty')
+    empty.hidden = shown.length > 0
+    empty.replaceChildren()
+    if (!shown.length) {
+      if (q) {
+        const clear = el('button', { className: 'btn btn-ghost btn-sm', type: 'button', textContent: 'Clear search' })
+        clear.onclick = () => { searchEl.value = ''; render(); searchEl.focus() }
+        empty.append(el('p', {}, 'No members match “', el('strong', { textContent: searchEl.value.trim() }), '”.'), clear)
+      } else {
+        empty.append(el('p', { textContent: 'No members yet. Invite someone above to get started.' }))
+      }
+    }
+  }
+
+  function remove(p) {
+    const idx = people.indexOf(p)
+    people = people.filter(x => x !== p)
+    confirming = null
+    render()
+    toast('Removed ' + p.email)
+    const btns = rows.querySelectorAll('.icon-btn')
+    ;(btns[Math.min(idx, btns.length - 1)] || searchEl).focus()
+  }
+
+  let toastTimer
+  function toast(text) {
+    const t = $('toast')
+    t.textContent = text; t.classList.add('show')
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3000)
+  }
+
+  function validate() {
+    const v = emailEl.value.trim().toLowerCase()
+    let msg = ''
+    if (!v) msg = 'Enter an email address.'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Enter a valid email, like name@company.com.'
+    else if (people.some(p => p.email.toLowerCase() === v)) msg = v + ' is already a member.'
+    errEl.textContent = msg
+    emailEl.setAttribute('aria-invalid', msg ? 'true' : 'false')
+    return msg ? null : v
+  }
+  emailEl.addEventListener('blur', () => { if (emailEl.value.trim()) validate() })
+  emailEl.addEventListener('input', () => { if (errEl.textContent) validate() })
+
+  $('invite').onsubmit = e => {
+    e.preventDefault()
+    const email = validate()
+    if (!email) { emailEl.focus(); return }
+    const role = $('role').value
+    people.unshift({ email, role })
+    emailEl.value = ''
+    searchEl.value = ''
+    render()
+    toast('Invited ' + email + ' as ' + role)
+    emailEl.focus()
+  }
+  searchEl.oninput = () => { confirming = null; render() }
+  render()
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+FLOW   Save a new contact
+START  "New contact" form, [Save contact] enabled, list hidden
+1  user clicks [Save contact]
+   -> [Save contact]: aria-disabled=true, label "Saving…", spinner shown, width unchanged
+   -> form "New contact": aria-busy=true
+   -> input "Name": readonly
+   ~> POST /contacts (one request)
+1a user clicks [Save contact] with "Name" empty (added)
+   -> input "Name": aria-invalid=true, message under it "Enter a name so you can find this contact later."
+   @ focus -> input "Name" · no request
+2  system: response 201
+   -> spinner: fades out (150 ms)
+   -> then [Save contact]: aria-disabled removed, label "Save contact"
+   -> then form "New contact": hidden (crossfade, 220 ms)
+   -> then list "Contacts": shown, new row added at the top with a "New" tag and a fading tint
+   @ focus -> new row · announce "Contact saved"
+2a system: response 422 (added)
+   -> [Save contact]: aria-disabled removed
+   -> form "New contact": aria-busy removed, values kept
+   -> input "Name": aria-invalid=true, message "Could not save: check the name and try again."
+   @ focus -> input "Name" · announce "Could not save"
+*  user clicks [Save contact] again during beat 1 -> request: ignored, no second request (added)
+END    list shown, form reset, one new row, focus on that row

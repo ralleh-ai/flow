@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Deliberately unstable list for testing the stability analyzer. Do not copy. -->
+<html lang="en"><head><meta charset="utf-8"><title>Unstable list</title>
+<style>body{font:16px system-ui;margin:2rem} li{height:3rem;display:flex;align-items:center;gap:.5rem;border-bottom:1px solid #ccc} #spin[hidden]{display:none}</style></head>
+<body>
+<h1>Tasks</h1>
+<form id="add-form"><input id="new-title" aria-label="New task"><button>Add</button></form>
+<button id="refresh" type="button">Refresh</button> <span id="spin" hidden>Loading…</span>
+<ul id="rows" aria-label="Tasks"><li>No tasks yet</li></ul>
+<p role="status" id="status"></p>
+<script>
+let server=[{id:'t1',title:'Draft the release notes'},{id:'t2',title:'Review the onboarding copy'},{id:'t3',title:'Book the usability session'}]
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+window.flowExample={serverRename:(id,title)=>{server=server.map(t=>t.id===id?{...t,title}:t)}}
+const rows=document.getElementById('rows'),spin=document.getElementById('spin')
+function paint(list){rows.innerHTML=list.map(t=>'<li>'+t.title+' <button aria-label="Delete '+t.title+'" data-id="'+t.id+'">✕</button></li>').join('')}
+async function load(){spin.hidden=false;rows.innerHTML='';await wait(120);paint(server);spin.hidden=true}
+rows.addEventListener('click',e=>{const id=e.target.dataset.id;if(!id)return;server=server.filter(t=>t.id!==id);e.target.closest('li').remove()})
+document.getElementById('add-form').addEventListener('submit',async e=>{e.preventDefault();const v=document.getElementById('new-title').value;server=[{id:'n'+Date.now(),title:v},...server];await load()})
+document.getElementById('refresh').onclick=load
+setTimeout(load,200)
+</script></body></html>

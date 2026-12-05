@@ -1,0 +1,30 @@
+[
+  {
+    "name": "dataviz",
+    "description": "Use whenever creating any chart, graph, plot, dashboard or data visualization in any medium; choosing chart colors, stat tiles, legends, axes or tooltips for charts."
+  },
+  {
+    "name": "e2e-tests",
+    "description": "Write and fix end-to-end browser tests with Playwright or Cypress: selectors, fixtures, flaky test diagnosis, CI configuration for test runs."
+  },
+  {
+    "name": "docs",
+    "description": "Create documents people share: reports, proposals, letters, cover letters, blog posts, handbooks, guides and other writing to keep, send or print."
+  },
+  {
+    "name": "frontend-perf",
+    "description": "Measure and improve web performance: Lighthouse, Core Web Vitals, bundle size, caching, image optimization, performance budgets in CI."
+  },
+  {
+    "name": "api-design",
+    "description": "Design and review HTTP and GraphQL APIs: resources, status codes, pagination, idempotency, versioning, error formats and OpenAPI specs."
+  },
+  {
+    "name": "brand-copy",
+    "description": "Write and polish marketing copy, product names, taglines, emails and landing page text in a consistent brand voice."
+  },
+  {
+    "name": "mobile-native",
+    "description": "Build and review native iOS and Android apps with SwiftUI, UIKit, Jetpack Compose or Kotlin, including navigation, gestures and platform conventions."
+  }
+]

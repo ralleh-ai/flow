@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team</title>
+<style>
+  body { font-family: sans-serif; margin: 20px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border-bottom: 1px solid #ccc; padding: 6px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Team members</h1>
+<form id="invite">
+  <input id="email" type="email" placeholder="Email" required>
+  <select id="role"><option>Viewer</option><option>Editor</option><option>Admin</option></select>
+  <button>Invite</button>
+</form>
+<input id="search" type="search" placeholder="Search">
+<table>
+  <thead><tr><th>Email</th><th>Role</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p id="result"></p>
+<script>
+  let people = [
+    { email: 'ada@example.com', role: 'Admin' }, { email: 'grace@example.com', role: 'Editor' },
+    { email: 'linus@example.com', role: 'Viewer' }, { email: 'margaret@example.com', role: 'Editor' }
+  ]
+  const rows = document.getElementById('rows')
+  function render() {
+    const q = document.getElementById('search').value.toLowerCase()
+    rows.innerHTML = ''
+    for (const p of people.filter(p => p.email.includes(q))) {
+      const tr = document.createElement('tr')
+      tr.innerHTML = '<td>' + p.email + '</td><td>' + p.role + '</td><td><button>✕</button></td>'
+      tr.querySelector('button').onclick = () => {
+        if (confirm('Remove ' + p.email + '?')) { people = people.filter(x => x !== p); render(); result('Removed') }
+      }
+      rows.appendChild(tr)
+    }
+  }
+  function result(text) { document.getElementById('result').textContent = text }
+  document.getElementById('invite').onsubmit = e => {
+    e.preventDefault()
+    const email = document.getElementById('email').value
+    people.push({ email, role: document.getElementById('role').value })
+    document.getElementById('email').value = ''
+    render(); result('Invited ' + email)
+  }
+  document.getElementById('search').oninput = render
+  render()
+</script>
+</body>
+</html>

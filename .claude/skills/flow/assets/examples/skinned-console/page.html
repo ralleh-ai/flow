@@ -1,0 +1,336 @@
+<!doctype html>
+<!-- Worked example for the flow skill: implements skinned-console.flow, meets references/craft.md and follows references/skinning.md.
+     One component, shown twice: its default CSS look, and a skin made of swappable images (skin-steel.css and skins/steel/). Below them, a guide
+     to every image slot, built from the same list the CSS uses. Synthetic data only. ?speed=N runs N times faster; ?fail fails at 60%.
+
+     Structure map (references/structure.md):
+       scene     page: header · compare · guide            owns the page grid, the theme, the one status region
+       module    stage (×2): label + console                owns the console's width; the console fills it
+       module    console                                    owns its skin variables, padding and the gaps between its parts
+       submodule plate · screen · controls · log            each fills the console's width; none sets its own outer margin
+       micro     button, segment, meter, icon, log row      sized by tokens (--control), never by an image -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skinned console · flow example</title>
+<link rel="stylesheet" href="skin-steel.css">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f4f5f8, #0d0f13); --surface: light-dark(#ffffff, #161920); --surface-2: light-dark(#f1f3f6, #1d212a);
+    --border: light-dark(#e4e7ec, #262b35); --border-strong: light-dark(#cdd2da, #353c49);
+    --text: light-dark(#151820, #e9ebf0); --muted: light-dark(#5b6472, #a0a8b6);
+    --accent: light-dark(#4f46e5, #8c86ff); --accent-hover: light-dark(#4338ca, #a29dff); --accent-ink: light-dark(#ffffff, #0d0f13);
+    --accent-soft: light-dark(#eef0ff, #24234a);
+    --danger: light-dark(#c4302b, #ff8080); --success: light-dark(#18794e, #5fd49a);
+    --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 12px 32px -8px rgb(16 24 40 / .10);
+    --control: 40px; --d-quick: 150ms; --d-move: 220ms; --ease-out: cubic-bezier(.2, 0, 0, 1);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --d-quick: 0ms; --d-move: 0ms } }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 40px 24px 64px; scrollbar-gutter: stable }
+  button, input { font: inherit; color: inherit }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  .page { max-width: 1120px; margin: 0 auto; display: grid; gap: 32px }
+  .page > header h1 { margin: 0; font-size: 22px; line-height: 30px; font-weight: 650; letter-spacing: -.01em }
+  .page > header p { margin: 4px 0 0; color: var(--muted); max-width: 70ch }
+  code { font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere }
+
+  /* ---------- compare: two stages side by side, stacked when narrow ---------- */
+  .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; align-items: start }   /* each console is as tall as its own content */
+  .stage { display: grid; gap: 10px; min-width: 0 }
+  .stage-label { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 14px; font-weight: 600 }
+  .stage-label small { font-weight: 400; color: var(--muted); font-size: 13px }
+
+  /* ---------- the console: every look comes from a token or a --skin-* slot; unset slots fall back to plain CSS ---------- */
+  /* The console's look in plain CSS. Set on the page, so a skin on any ancestor of a console overrides it. */
+  .page {
+    --c-surface: var(--surface); --c-ink: var(--text); --c-ink-soft: var(--muted); --c-engrave: none;
+    --c-screen: var(--surface-2); --c-screen-ink: var(--text); --c-screen-soft: var(--muted); --c-screen-danger: var(--danger);
+    --c-button: var(--accent); --c-button-hover: var(--accent-hover); --c-button-ink: var(--accent-ink); --c-button-engrave: none;
+    --c-segment: var(--surface-2); --c-segment-ink: var(--text);
+    --c-focus: var(--accent); --c-focus-halo: transparent;
+    --frame-border: 1px; --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-screen: var(--font-display);
+  }
+  .console {
+    position: relative; display: grid; gap: 16px; align-content: start; padding: 20px; min-width: 0; color: var(--c-ink); container-type: inline-size;
+    background-color: var(--c-surface);
+    background-image: var(--skin-sheen, none), var(--skin-panel, none);
+    background-size: 100% 100%, auto;
+    border: var(--frame-border) solid var(--border);
+    border-image-source: var(--skin-frame, none); border-image-slice: var(--skin-frame-slice, 0); border-image-width: var(--skin-frame-width, 0);
+    border-radius: 16px; box-shadow: var(--shadow);
+  }
+  /* Loads the state images of a skin before they are needed; empty when there is no skin. */
+  .console::after { content: var(--skin-preload, none); position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none }
+  .console :focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-focus-halo) }
+
+  .plate { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+  .plate h2 { margin: 0; font: 650 17px/24px var(--font-display); letter-spacing: .02em; text-shadow: var(--c-engrave) }
+  .plate span { font-size: 13px; color: var(--c-ink-soft); text-shadow: var(--c-engrave) }
+
+  /* screen: status, busy slot and meter. Its size is fixed, so changing text never moves the controls below. */
+  .screen, .log {
+    background: var(--c-screen); color: var(--c-screen-ink); border-radius: 10px;
+    border: 1px solid var(--border);
+    border-image-source: var(--skin-screen, none); border-image-slice: var(--skin-screen-slice, 0); border-image-width: var(--skin-screen-width, 0);
+    font-family: var(--font-screen);
+  }
+  .screen { display: grid; grid-template-columns: minmax(0, 1fr) 32px; grid-template-rows: auto auto; gap: 10px 12px; align-items: center; padding: 14px 16px }
+  .busy { grid-area: 1 / 2; width: 32px; height: 32px; display: grid; place-items: center }
+  .busy > * { grid-area: 1 / 1 }
+  .spin { display: none; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; animation: rotate .8s linear infinite }
+  .sprite { display: none; width: var(--skin-busy-size, 32px); height: var(--skin-busy-size, 32px); background: var(--skin-busy, none) 0 0 / auto 100% no-repeat;
+            animation: frames .7s steps(var(--skin-busy-frames, 1)) infinite }
+  .console[data-phase=running] .spin { display: var(--busy-css, block) }
+  .console[data-phase=running] .sprite { display: var(--busy-image, none) }
+  @keyframes rotate { to { rotate: 1turn } }
+  @keyframes frames { to { background-position-x: calc(var(--skin-busy-frames, 1) * var(--skin-busy-size, 32px) * -1) } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s } .sprite { animation-duration: 2.8s } }
+  .state-icon { visibility: hidden } .state-icon.on { visibility: visible }
+  .state-icon[data-icon=check] { color: var(--success) } .state-icon[data-icon=alert] { color: var(--c-screen-danger) }
+  .readout { grid-area: 1 / 1; margin: 0; display: grid; min-width: 0 }
+  .readout strong { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums }
+  .readout span { font-size: 13px; color: var(--c-screen-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .console[data-phase=failed] .readout strong { color: var(--c-screen-danger) }
+  /* A narrow console wraps the detail line into two reserved lines instead of cutting it off; the screen keeps one height in every state. */
+  @container (max-width: 400px) { .readout span { white-space: normal; min-height: 2lh } }
+  .meter { grid-column: 1 / -1; height: 12px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--c-screen-ink) 14%, transparent);
+           border: 0 solid transparent; border-image-source: var(--skin-meter-track, none); border-image-slice: var(--skin-meter-track-slice, 0); border-image-width: var(--skin-meter-track-width, 0) }
+  .meter-fill { display: block; height: 100%; transform-origin: left; scale: var(--progress, 0) 1; transition: scale var(--d-quick) linear;
+                background: var(--skin-meter-fill, none) 0 0 / auto 100% repeat-x, var(--c-button) }
+  .console[data-phase=running] .meter-fill { animation: slide 1s linear infinite }
+  @keyframes slide { to { background-position-x: 20px, 0 } }
+  @media (prefers-reduced-motion: reduce) { .console[data-phase=running] .meter-fill { animation: none } }
+
+  /* controls: the type choice and the two actions. They wrap on purpose when the console is narrow. */
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
+  .mode { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 3px; border: 0; border-radius: 10px; min-width: 0; background: var(--c-segment); height: var(--control);
+          border-image-source: var(--skin-meter-track, none); border-image-slice: var(--skin-meter-track-slice, 0); border-image-width: var(--skin-meter-track-width, 0) }
+  .mode label { position: relative; display: grid; place-items: center; padding: 0 14px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--c-segment-ink); cursor: pointer; transition: background var(--d-quick) }
+  .mode input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer }
+  .mode label:has(input:checked) { background: var(--surface); color: var(--c-ink); box-shadow: 0 1px 2px rgb(16 24 40 / .12) }
+  .mode label:has(input:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 1px }
+  [data-skin] .mode label:has(input:checked) { background: var(--c-button); color: var(--c-button-ink); text-shadow: var(--c-button-engrave); box-shadow: none;
+           border: 0 solid transparent; border-image-source: var(--skin-button, none); border-image-slice: var(--skin-button-slice, 0); border-image-width: calc(var(--skin-button-width, 0px) * .6) }
+  .actions { display: flex; gap: 8px; margin-inline-start: auto }
+
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control); padding: 0 16px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+         font: 600 14px/1 var(--font-display); letter-spacing: .01em;
+         border: 1px solid transparent; border-image-slice: var(--skin-button-slice, 0); border-image-width: var(--skin-button-width, 0);
+         transition: background-color var(--d-quick) var(--ease-out), translate 60ms }
+  .btn.primary { min-width: 9.5rem; background-color: var(--c-button); color: var(--c-button-ink); text-shadow: var(--c-button-engrave); border-image-source: var(--skin-button, none) }   /* fits "Retry backup" and "Running…" */
+  .btn.primary:hover { background-color: var(--c-button-hover); border-image-source: var(--skin-button-hover, var(--skin-button, none)) }
+  .btn.primary:active { border-image-source: var(--skin-button-pressed, var(--skin-button, none)) }
+  .btn.secondary { background-color: var(--surface); color: var(--text); border-color: var(--border-strong) }
+  .btn.secondary:hover { background-color: var(--surface-2) }
+  [data-skin] .btn.secondary { background-color: var(--c-button); color: var(--c-button-ink); text-shadow: var(--c-button-engrave); border-image-source: var(--skin-button, none) }
+  [data-skin] .btn.secondary:hover { border-image-source: var(--skin-button-hover, var(--skin-button, none)) }
+  [data-skin] .btn.secondary:active { border-image-source: var(--skin-button-pressed, var(--skin-button, none)) }
+  .btn:active { translate: 0 1px }
+  .btn[aria-disabled=true] { cursor: not-allowed; opacity: .55; translate: none }
+  [data-skin] .btn[aria-disabled=true] { opacity: 1; color: color-mix(in srgb, var(--c-button-ink) 70%, transparent); border-image-source: var(--skin-button-disabled, var(--skin-button, none)) }
+
+  /* icons: vector by default; a skin that names an image hides the vector and shows the image in the same box */
+  .icon { display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; background: var(--img, none) center / contain no-repeat }
+  .icon svg { display: var(--icon-vector, block); width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  .screen .icon, .screen .icon svg { width: 22px; height: 22px }
+  .icon[data-icon=run] { --img: var(--skin-icon-run, none) } .icon[data-icon=stop] { --img: var(--skin-icon-stop, none) }
+  .icon[data-icon=check] { --img: var(--skin-icon-check, none) } .icon[data-icon=alert] { --img: var(--skin-icon-alert, none) }
+
+  /* log: three fixed rows, newest first; the region never changes height */
+  .log { list-style: none; margin: 0; padding: 6px 14px; display: grid; grid-template-rows: repeat(3, 34px); font-size: 13px }
+  .log li { display: flex; align-items: center; gap: 10px; min-width: 0; border-top: 1px solid color-mix(in srgb, var(--c-screen-ink) 14%, transparent) }
+  .log li:first-child { border-top: 0 }
+  .log li > span:first-child { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .log time { color: var(--c-screen-soft); font-variant-numeric: tabular-nums }
+  .log .empty { color: var(--c-screen-soft) }
+  .log .fresh { animation: enter var(--d-move) var(--ease-out) }
+  @keyframes enter { from { opacity: 0; translate: 0 -4px } }
+
+  /* ---------- guide: one card per image slot, generated from SLOTS ---------- */
+  .guide { display: grid; gap: 16px }
+  .guide h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 650 }
+  .guide > p { margin: 0; color: var(--muted); max-width: 75ch }
+  .recipe { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); display: grid; gap: 4px; font-size: 14px }
+  .recipe strong { font-weight: 600 }
+  .slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px }
+  .slot { display: grid; gap: 10px; align-content: start; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface) }
+  .slot h3 { margin: 0; font-size: 15px; font-weight: 600 }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px }
+  .thumb { display: grid; gap: 4px; justify-items: start; margin: 0; font-size: 12px; color: var(--muted) }
+  .frame { position: relative; display: grid; place-items: center; width: 132px; height: 80px; border-radius: 8px; border: 1px solid var(--border);
+           background: repeating-conic-gradient(var(--surface-2) 0 25%, var(--surface) 0 50%) 0 0 / 16px 16px }
+  .frame img { display: block; image-rendering: auto }
+  .cut { position: absolute; inset: 0; margin: auto; pointer-events: none }
+  .cut i { position: absolute; border: 0 dashed #e5484d }
+  .cut .v { top: 0; bottom: 0; border-left-width: 1px } .cut .h { left: 0; right: 0; border-top-width: 1px }
+  .slot dl { margin: 0; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 4px 12px; font-size: 13px }
+  .slot dt { color: var(--muted) } .slot dd { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px }
+  .slot dd code { white-space: nowrap }
+  @media (max-width: 480px) { body { padding: 20px 12px 40px } .console { padding: 16px } .actions { margin-inline-start: 0; width: 100% } .actions .btn { flex: 1 } .mode { width: 100% } }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-run" viewBox="0 0 24 24"><path d="M8 5.5 19 12 8 18.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5h.01"/></symbol>
+</svg>
+<div class="page">
+  <header>
+    <h1>Skin a component with images</h1>
+    <p>The same console twice: its default CSS look, and a skin built from images you can swap. Run either one. The guide below lists every image the skin uses and how each is cut.</p>
+  </header>
+  <section class="compare" aria-label="Default and skinned console">
+    <div class="stage" data-stage><p class="stage-label">Default <small>CSS only, follows light and dark</small></p></div>
+    <div class="stage" data-stage data-skin="steel"><p class="stage-label">Skinned <small>Chrome steel with rusted buttons · <code>skins/steel/</code></small></p></div>
+  </section>
+  <section class="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Image guide</h2>
+    <p>To swap an image, replace its file in <code>skins/steel/</code> with one of the same name and size, then reload. To start a new skin, copy the folder and <code>skin-steel.css</code>, rename both, and point the variables at your images. A slot you leave out keeps the default CSS look.</p>
+    <div class="recipe">
+      <span><strong>How the brief became images.</strong> "Shiny chrome steel with rusted buttons":</span>
+      <span>Chrome: a banded gradient that turns light, dark, light again, with sharp highlights on the rivets. Brushed steel: fine noise stretched sideways, tiled. Rust: a brown-orange base, noise at two scales for mottling and flaking, a darker edge and steel bolts.</span>
+    </div>
+    <ul class="slots" id="slots"></ul>
+  </section>
+</div>
+<p class="visually-hidden" role="status" id="status"></p>
+
+<template id="console">
+  <section class="console" data-phase="idle">
+    <header class="plate"><h2>Nightly backup</h2><span>Server room · rack 2</span></header>
+    <div class="screen">
+      <span class="busy" aria-hidden="true">
+        <span class="spin"></span><span class="sprite"></span>
+        <span class="icon state-icon" data-icon="check"><svg><use href="#i-check"/></svg></span>
+      </span>
+      <p class="readout"><strong>Ready</strong><span>Quick backup · not run yet</span></p>
+      <div class="meter" role="progressbar" aria-label="Backup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="meter-fill"></span></div>
+    </div>
+    <div class="controls">
+      <fieldset class="mode"><legend class="visually-hidden">Backup type</legend>
+        <label><input type="radio" value="quick" checked>Quick</label>
+        <label><input type="radio" value="full">Full</label>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="btn secondary stop" aria-disabled="true"><span class="icon" data-icon="stop"><svg><use href="#i-stop"/></svg></span>Stop</button>
+        <button type="button" class="btn primary run"><span class="icon" data-icon="run"><svg><use href="#i-run"/></svg></span><span class="label">Run backup</span></button>
+      </div>
+    </div>
+    <ol class="log" aria-label="Recent runs"><li class="empty"><span>No runs yet. Press Run backup.</span></li></ol>
+  </section>
+</template>
+
+<!-- A module script: its top-level names stay out of window. --><script type="module">
+const $ = id => document.getElementById(id)
+const params = new URLSearchParams(location.search)
+const speed = Math.max(1, Number(params.get('speed')) || 1)
+const failAt = params.has('fail') ? 60 : null
+const status = $('status')
+const announce = text => { status.textContent = status.textContent === text ? text + ' ' : text }
+const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
+// ---------- the console: one function, mounted once per stage ----------
+function mountConsole(stage, n) {
+  const root = $('console').content.firstElementChild.cloneNode(true)
+  const q = s => root.querySelector(s)
+  const run = q('.run'), stop = q('.stop'), label = q('.run .label'), meter = q('.meter'), stateIcon = q('.state-icon'), log = q('.log')
+  const [title, detail] = q('.readout').children
+  root.setAttribute('aria-labelledby', 'console-title-' + n); q('.plate h2').id = 'console-title-' + n
+  for (const input of root.querySelectorAll('.mode input')) input.name = 'mode-' + n
+  const mode = () => root.querySelector('.mode input:checked').value
+  const named = { quick: 'Quick backup', full: 'Full backup' }
+  let timer = 0, progress = 0
+
+  function phase(name, heading, line, icon) {
+    root.dataset.phase = name
+    title.textContent = heading; detail.textContent = line
+    stateIcon.classList.toggle('on', Boolean(icon))
+    if (icon) { stateIcon.dataset.icon = icon; stateIcon.querySelector('use').setAttribute('href', '#i-' + icon) }
+    const running = name === 'running'
+    run.setAttribute('aria-disabled', String(running)); stop.setAttribute('aria-disabled', String(!running))
+    label.textContent = running ? 'Running…' : name === 'failed' ? 'Retry backup' : 'Run backup'
+  }
+  function setProgress(value) {
+    progress = value
+    meter.style.setProperty('--progress', value / 100)
+    meter.setAttribute('aria-valuenow', String(Math.round(value)))
+  }
+  function record(text) {                      // newest first; the oldest of three leaves, so the log keeps its height
+    log.querySelector('.empty')?.remove()
+    const li = document.createElement('li'), what = document.createElement('span'), when = document.createElement('time')
+    what.textContent = text; when.textContent = clock(); li.className = 'fresh'
+    li.append(what, when); log.prepend(li)
+    while (log.children.length > 3) log.lastElementChild.remove()
+  }
+  function finish(kind) {
+    clearInterval(timer)
+    const type = named[mode()], short = mode() === 'full' ? 'Full' : 'Quick'
+    if (kind === 'done') { phase('done', 'Done · 1.2 GB', type + ' finished in ' + (mode() === 'full' ? '3.2' : '2.0') + ' s', 'check'); record(short + ' · 1.2 GB'); announce(type + ' done') }
+    if (kind === 'stopped') { phase('stopped', 'Stopped at ' + Math.round(progress) + '%', 'Nothing was overwritten.', null); record(short + ' · stopped at ' + Math.round(progress) + '%'); announce('Backup stopped') }
+    if (kind === 'failed') { phase('failed', 'Failed at ' + failAt + '%', 'The backup disk did not answer.', 'alert'); record(short + ' · failed at ' + failAt + '%'); announce('Backup failed: the backup disk did not answer') }
+  }
+  run.addEventListener('click', () => {
+    if (run.getAttribute('aria-disabled') === 'true') return     // a press while running is ignored
+    setProgress(0); phase('running', 'Backing up… 0%', named[mode()] + ' · runs on its own', null)
+    announce('Backup started')
+    const total = (mode() === 'full' ? 3200 : 2000) / speed, started = performance.now()
+    timer = setInterval(() => {
+      const value = Math.min(100, (performance.now() - started) / total * 100)
+      if (failAt !== null && value >= failAt) { setProgress(failAt); finish('failed'); return }
+      setProgress(value); title.textContent = 'Backing up… ' + Math.round(value) + '%'
+      if (value >= 100) finish('done')
+    }, 50)
+  })
+  stop.addEventListener('click', () => {
+    if (stop.getAttribute('aria-disabled') === 'true') return
+    finish('stopped'); run.focus()                               // Stop is now unavailable: focus goes to the next useful action
+  })
+  stage.append(root)
+}
+document.querySelectorAll('[data-stage]').forEach(mountConsole)
+
+// ---------- the guide: every slot the skin fills, from one list ----------
+const SLOTS = [
+  { name: 'Panel texture', variables: ['--skin-panel'], files: ['panel-texture.svg'], size: [240, 240], used: 'Tile, repeats both ways behind everything', tip: 'Make the edges seamless: generate stitched noise, or offset the image by half and paint out the seam.' },
+  { name: 'Sheen', variables: ['--skin-sheen'], files: ['sheen.svg'], size: [400, 300], used: 'Stretched over the panel, never tiled', tip: 'Keep highlights soft (under about 35% white): text sits on top and must stay readable.' },
+  { name: 'Frame', variables: ['--skin-frame', '--skin-frame-slice', '--skin-frame-width'], files: ['panel-frame.svg'], size: [96, 96], slice: 24, used: '9-slice: corners stay, edges stretch, middle is empty', tip: 'Put rivets and rounded corners inside the 24 px corners. Anything on an edge gets stretched.' },
+  { name: 'Button', variables: ['--skin-button', '--skin-button-hover', '--skin-button-pressed', '--skin-button-disabled', '--skin-button-slice'], files: ['button.svg', 'button-hover.svg', 'button-pressed.svg', 'button-disabled.svg'], states: ['rest', 'hover', 'pressed', 'disabled'], size: [120, 48], slice: 16, used: '9-slice with a filled middle; one file per state', tip: 'Give every state the same size and cut, so the label never shifts. Never paint the label into the image.' },
+  { name: 'Screen', variables: ['--skin-screen', '--skin-screen-slice'], files: ['screen.svg'], size: [96, 72], slice: 18, used: '9-slice with a filled middle; status and log', tip: 'Keep the middle plain and dark: text sits on it and needs 4.5:1 contrast.' },
+  { name: 'Meter', variables: ['--skin-meter-track', '--skin-meter-fill'], files: ['meter-track.svg', 'meter-fill.svg'], states: ['track', 'fill'], size: [48, 20], slice: 8, used: 'Track: 9-slice. Fill: tiles sideways and slides while running', tip: 'The fill must tile seamlessly sideways. Under reduced motion it stops sliding.' },
+  { name: 'Busy animation', variables: ['--skin-busy', '--skin-busy-frames', '--skin-busy-size'], files: ['gear-sprite.svg'], size: [256, 32], used: 'Sprite sheet: 8 frames of 32 px, played with steps(8)', tip: 'Replaces the CSS spinner. Set the frame count and size in the skin file; the last frame must lead back into the first.' },
+  { name: 'Icons', variables: ['--skin-icon-run', '--skin-icon-stop', '--skin-icon-check', '--skin-icon-alert'], files: ['icon-run.svg', 'icon-stop.svg', 'icon-check.svg', 'icon-alert.svg'], states: ['run', 'stop', 'check', 'alert'], size: [24, 24], used: 'Shown in the icon box; the vector icon hides', tip: 'Draw at 24 px on a transparent background. An icon that carries meaning keeps its text label.' }
+]
+function thumb(file, [w, h], slice, caption) {
+  const figure = document.createElement('figure'), frame = document.createElement('span'), img = document.createElement('img')
+  const scale = Math.min(120 / w, 68 / h, 2.5)
+  figure.className = 'thumb'; frame.className = 'frame'
+  img.src = 'skins/steel/' + file; img.alt = ''; img.width = Math.round(w * scale); img.height = Math.round(h * scale)
+  frame.append(img)
+  if (slice) {                                 // dashed lines where the image is cut
+    const cut = document.createElement('span'); cut.className = 'cut'; cut.style.width = img.width + 'px'; cut.style.height = img.height + 'px'
+    for (const [cls, prop, at] of [['v', 'left', slice * scale], ['v', 'right', slice * scale], ['h', 'top', slice * scale], ['h', 'bottom', slice * scale]]) {
+      const line = document.createElement('i'); line.className = cls; line.style[prop] = at + 'px'; cut.append(line)
+    }
+    frame.append(cut)
+  }
+  const label = document.createElement('figcaption'); label.textContent = caption
+  figure.append(frame, label); return figure
+}
+$('slots').replaceChildren(...SLOTS.map(slot => {
+  const li = document.createElement('li'), h3 = document.createElement('h3'), thumbs = document.createElement('div'), dl = document.createElement('dl')
+  li.className = 'slot'; h3.textContent = slot.name; thumbs.className = 'thumbs'
+  slot.files.forEach((file, i) => thumbs.append(thumb(file, slot.name === 'Meter' && i === 1 ? [20, 20] : slot.size, slot.name === 'Meter' && i === 1 ? 0 : slot.slice, slot.states?.[i] ?? file)))
+  const rows = [['Variables', slot.variables, true], ['Files', slot.files, true], ['Size', slot.size.join(' × ') + ' px' + (slot.slice ? ', cut ' + slot.slice + ' px from each edge' : '')], ['Used as', slot.used], ['Tip', slot.tip]]
+  for (const [term, value, isCode] of rows) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd')
+    dt.textContent = term
+    if (isCode) for (const name of value) { const code = document.createElement('code'); code.textContent = name; dd.append(code) }
+    else dd.textContent = value
+    dl.append(dt, dd)
+  }
+  li.append(h3, thumbs, dl); return li
+}))
+</script></body></html>

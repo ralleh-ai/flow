@@ -1,0 +1,70 @@
+FLOW   Keep a task list calm while it loads, changes, pages and empties
+START  page opened, list "Tasks" not yet loaded
+1  system: page loads
+   -> skeleton: shown (6 rows at real row height)
+   -> region "Tasks": aria-busy=true, fixed height of 6 rows
+   -> filter "Show": disabled, counts blank (not "0")
+   ~> GET /tasks (one request)
+2  system: response 200 with tasks
+   -> then skeleton: fades out
+   -> list "Tasks": first 6 rows fade in, keyed by id
+   -> range: "1–6 of 12"; [Next page]: enabled
+   -> sync: "Up to date"
+2a system: response 200 with no tasks (added)
+   -> empty state "No tasks yet": fades in with [Write the first task]
+   -> filter "Show": stays disabled, search disabled
+   @ no "No tasks" before the response
+2b system: response fails (added)
+   -> state "Couldn't load tasks": shown with [Try again]
+   -> sync: "Offline"
+3  user submits "New task" empty
+   -> field "New task": aria-invalid=true, red outline
+   -> hint: "Type a task name, then press Enter."
+   @ focus stays in "New task" · announce the hint
+3a user submits a title already on the list (added)
+   -> hint: "“<title>” is already on your list."
+4  user submits "<title>"
+   -> row "<title>": collapses open at the top of page 1, pending
+   -> input "New task": cleared, stays focused
+   ~> POST /tasks (one request)
+5  system: response 201
+   -> row "<title>": pending removed, same element, brief tint fades
+   -> hint: "Added “<title>”", then back to "Press Enter to add." after 2.5 s
+   @ announce "Added “<title>”"
+5a system: response fails (added)
+   -> row "<title>": fades, collapses, removed
+   -> input "New task": value restored, aria-invalid=true
+   -> hint: "Couldn't add “<title>”…"
+6  user clicks [Delete <title>]
+   -> row "<title>": becomes an undo row in the same slot, same height, countdown bar
+   @ focus -> [Undo] in that row · announce "Deleted “<title>”. Undo is available for 5 seconds."
+6a user clicks [Undo] (added)
+   -> row "<title>": restored in place
+   @ focus -> [Delete <title>] · announce "Restored “<title>”"
+6b system: 5 s pass without hover or focus on the row
+   @ focus -> next row's [Delete], or previous, or input "New task" (if focus was in the row)
+   -> row: fades then collapses then removed; the first row of the next page collapses in at the bottom
+   ~> DELETE /tasks/<id>
+7  user clicks [Refresh]
+   ~> GET /tasks
+   -> sync: "Syncing…" and the icon turns, only if the answer takes over 300 ms, held 500 ms
+8  system: response 200 with a renamed task
+   -> row "<new title>": text updated in place, same element, no remove and re-add
+   -> sync: "Up to date"
+9  user chooses "Open" in "Show"
+   -> list "Tasks": crossfades to open tasks, page 1, region height unchanged
+10 user ticks [Done: <title>]
+   -> row "<title>": checked, struck through, stays 1.2 s, then collapses out
+   -> counts: updated at once
+   ~> PATCH /tasks/<id>
+11 user types "zzz" in "Search tasks"
+   -> rows: none match; counts show matches per filter
+   -> state "No tasks match “zzz”": fades in with [Show all tasks]
+12 user clicks [Next page]
+   -> list "Tasks": crossfades to rows 7–12; range: "7–12 of 12"
+   @ announce "Page 2 of 2"
+*  user clicks [Show all tasks] -> filter "Show": All, search emptied, focus -> "Search tasks"
+*  user hovers or focuses an icon button -> tooltip: its name and shortcut, after 500 ms on hover, at once on focus, Esc hides
+*  user presses ? -> popover "How Tasks works": opens under [Help], lists actions and shortcuts with a switch to turn them off
+*  system: prefers-reduced-motion -> fades and collapses: instant, same order and focus
+END    the list matches the server, no row rebuilt, no jump, the region never changes height, focus never on <body>

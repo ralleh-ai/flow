@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team members</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f7f9, #111317);
+    --surface: light-dark(#fff, #1a1d23);
+    --raised: light-dark(#f1f3f6, #22262e);
+    --border: light-dark(#dde1e7, #2f343d);
+    --text: light-dark(#1a1d23, #e8eaee);
+    --muted: light-dark(#5b6472, #9aa3b2);
+    --accent: light-dark(#2f5bd3, #6d93ff);
+    --accent-text: light-dark(#fff, #0d1220);
+    --accent-tint: light-dark(#e8eefc, #1e2a48);
+    --danger: light-dark(#c4322b, #ff7a72);
+    --danger-tint: light-dark(#fdecea, #3a1f1f);
+    --success: light-dark(#1d7a46, #5fd394);
+    --mark: light-dark(#fff1a8, #5a4b00);
+    --radius: 8px;
+    --shadow: 0 1px 2px rgb(0 0 0 / .06), 0 4px 16px rgb(0 0 0 / .06);
+    --h: 40px; --h-sm: 32px;
+    --dur: 180ms; --ease: cubic-bezier(.2,.7,.2,1);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  header div { flex: 1; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0; }
+  .sub { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* invite form */
+  .invite { display: grid; grid-template-columns: 1fr 140px auto; gap: 12px; align-items: start; }
+  .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .hint { min-height: 20px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .hint.err { color: var(--danger); }
+  .hint.ok { color: var(--success); }
+  input, select, button { font: inherit; color: inherit; }
+  input, select {
+    width: 100%; height: var(--h); padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); transition: border-color var(--dur) var(--ease);
+  }
+  input:hover, select:hover { border-color: var(--muted); }
+  input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--danger); }
+  select { appearance: none; padding-right: 32px; cursor: pointer;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808896' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center; }
+  .btn {
+    height: var(--h); padding: 0 16px; border-radius: var(--radius); border: 1px solid transparent; cursor: pointer;
+    font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .btn:focus-visible, .icon:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .primary { background: var(--accent); color: var(--accent-text); margin-top: 24px; min-width: 96px; justify-content: center; }
+  .primary:hover { filter: brightness(1.08); }
+  .primary:active { transform: translateY(1px); }
+  .icon {
+    width: var(--h-sm); height: var(--h-sm); display: inline-grid; place-items: center; border: 0; border-radius: 6px;
+    background: transparent; color: var(--muted); cursor: pointer; transition: background var(--dur), color var(--dur);
+  }
+  .icon:hover { background: var(--raised); color: var(--text); }
+  .icon.danger:hover, .icon.danger:focus-visible { background: var(--danger-tint); color: var(--danger); }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* list */
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .toolbar h2 { margin: 0; flex: 1; }
+  .count { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .search { position: relative; width: 260px; }
+  .search svg { position: absolute; left: 11px; top: 11px; color: var(--muted); pointer-events: none; }
+  .search input { padding-left: 36px; padding-right: 40px; }
+  .search .icon { position: absolute; right: 4px; top: 4px; }
+  .search input:placeholder-shown + .icon { visibility: hidden; }
+  input[type=search]::-webkit-search-cancel-button { display: none; }
+  kbd { font: 12px/1 ui-monospace, monospace; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; background: var(--raised); }
+
+  ul.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+  .row {
+    display: grid; grid-template-columns: 36px 1fr 120px var(--h-sm); align-items: center; gap: 12px;
+    height: 56px; padding: 0 8px; border-bottom: 1px solid var(--border); overflow: hidden;
+    transition: background 1.2s var(--ease), height var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  }
+  .row:hover { background: var(--raised); }
+  .row.new { background: var(--accent-tint); transition: none; }
+  .row.leaving { height: 0; opacity: 0; border-bottom-width: 0; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--accent-tint); color: var(--accent); }
+  .email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  mark { background: var(--mark); color: inherit; border-radius: 2px; }
+  .badge { justify-self: start; font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .badge.Admin { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .row .icon { opacity: .55; }
+  .row:hover .icon, .row:focus-within .icon { opacity: 1; }
+  @media (hover: none) { .row .icon { opacity: 1; } }
+  .undo { grid-template-columns: 1fr auto auto; background: var(--raised); color: var(--muted); }
+  .undo .timer { font-variant-numeric: tabular-nums; font-size: 13px; }
+  .link { background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; height: var(--h-sm); padding: 0 8px; border-radius: 6px; }
+  .link:hover { background: var(--accent-tint); }
+
+  .empty { text-align: center; padding: 32px 16px; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .empty p { margin: 0 0 12px; }
+  .empty strong { color: var(--text); }
+  .secondary { background: var(--surface); border-color: var(--border); }
+  .secondary:hover { background: var(--raised); }
+
+  /* tooltip + help */
+  .tip { position: fixed; z-index: 10; pointer-events: none; background: var(--text); color: var(--surface); font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; opacity: 0; transition: opacity 120ms; }
+  .tip.show { opacity: 1; }
+  .tip kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--surface) 40%, transparent); margin-left: 6px; }
+  #help { border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); max-width: 340px; margin: 72px 16px auto auto; }
+  #help h2 { margin-bottom: 8px; }
+  #help ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  #help li { margin: 4px 0; }
+
+  @media (max-width: 600px) {
+    main { padding-top: 20px; }
+    .card { padding: 16px; }
+    .invite { grid-template-columns: 1fr 1fr; }
+    .invite .field:first-child { grid-column: 1 / -1; }
+    .primary { margin-top: 24px; width: 100%; }
+    .toolbar { flex-wrap: wrap; }
+    .search { width: 100%; }
+    .row { grid-template-columns: 32px 1fr auto var(--h-sm); gap: 8px; }
+  }
+  .row[hidden], .empty[hidden] { display: none; }
+  .row.undo { grid-template-columns: minmax(0,1fr) auto auto; }
+  .row.undo > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Team members</h1>
+      <p class="sub">Invite people to your workspace and choose what they can do.</p>
+    </div>
+    <button class="icon" popovertarget="help" aria-label="Help" data-tip="Help" data-key="?">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01"/></svg>
+    </button>
+  </header>
+
+  <section class="card" aria-labelledby="inv-h">
+    <h2 id="inv-h">Invite a member</h2>
+    <form id="invite" class="invite" novalidate>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="off" placeholder="name@company.com" aria-describedby="email-hint">
+        <div id="email-hint" class="hint">They'll get an email with a link to join.</div>
+      </div>
+      <div class="field">
+        <label for="role">Role</label>
+        <select id="role" aria-describedby="role-hint">
+          <option>Viewer</option><option>Editor</option><option>Admin</option>
+        </select>
+        <div id="role-hint" class="hint">Can view only</div>
+      </div>
+      <button class="btn primary" type="submit">Send invite</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="list-h">
+    <div class="toolbar">
+      <h2 id="list-h">Members <span class="count" id="count"></span></h2>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label for="search" class="vh">Search members</label>
+        <input id="search" type="search" placeholder="Search by email" aria-keyshortcuts="/" aria-controls="rows">
+        <button type="button" class="icon" id="clear" aria-label="Clear search" data-tip="Clear search" data-key="Esc">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <ul class="list" id="rows" aria-labelledby="list-h"></ul>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+</main>
+
+<div id="help" popover>
+  <h2>Managing your team</h2>
+  <ul>
+    <li><strong>Viewer</strong> can view; <strong>Editor</strong> can edit; <strong>Admin</strong> can also manage members.</li>
+    <li>Removing someone can be undone for 5 seconds.</li>
+    <li><kbd>/</kbd> search &nbsp; <kbd>Esc</kbd> clear search &nbsp; <kbd>?</kbd> this help</li>
+  </ul>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="vh" role="status" id="status"></div>
+
+<script>
+const $ = id => document.getElementById(id)
+const roleHints = { Viewer: 'Can view only', Editor: 'Can view and edit', Admin: 'Can edit and manage members' }
+let people = [
+  { email: 'ada@example.com', role: 'Admin' }, { email: 'grace@example.com', role: 'Editor' },
+  { email: 'linus@example.com', role: 'Viewer' }, { email: 'margaret@example.com', role: 'Editor' }
+]
+const rowEls = new Map()  // keyed rows: never rebuild the list
+const announce = t => { $('status').textContent = ''; requestAnimationFrame(() => $('status').textContent = t) }
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`
+const TRASH = icon('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>')
+
+function highlight(el, text, q) {
+  el.textContent = ''
+  const i = q ? text.toLowerCase().indexOf(q) : -1
+  if (i < 0) { el.textContent = text; return }
+  el.append(text.slice(0, i))
+  const m = document.createElement('mark'); m.textContent = text.slice(i, i + q.length); el.append(m)
+  el.append(text.slice(i + q.length))
+}
+
+function makeRow(p) {
+  const li = document.createElement('li')
+  li.className = 'row'
+  li.innerHTML = `<span class="avatar" aria-hidden="true"></span><span class="email"></span><span class="badge"></span>
+    <button type="button" class="icon danger" data-key="">${TRASH}</button>`
+  li.querySelector('.avatar').textContent = p.email[0].toUpperCase()
+  li.querySelector('.email').title = p.email
+  const b = li.querySelector('.badge'); b.textContent = p.role; b.classList.add(p.role)
+  const btn = li.querySelector('button')
+  btn.setAttribute('aria-label', 'Remove ' + p.email)
+  btn.dataset.tip = 'Remove member'
+  btn.onclick = () => remove(p, li)
+  rowEls.set(p, li)
+  return li
+}
+
+function render() {
+  const q = $('search').value.trim().toLowerCase()
+  let shown = 0
+  for (const p of people) {
+    const li = rowEls.get(p) || makeRow(p)
+    if (!li.isConnected) $('rows').append(li)
+    if (li.classList.contains('undo')) continue
+    const match = p.email.toLowerCase().includes(q)
+    li.hidden = !match
+    if (match) { shown++; highlight(li.querySelector('.email'), p.email, q) }
+  }
+  const total = people.length
+  $('count').textContent = q ? `· ${shown} of ${total}` : `· ${total}`
+  const empty = $('empty')
+  if (shown === 0 && !document.querySelector('.row.undo')) {
+    empty.hidden = false
+    if (q) {
+      empty.innerHTML = '<p>No members match <strong></strong>.</p><button type="button" class="btn secondary">Clear search</button>'
+      empty.querySelector('strong').textContent = '“' + $('search').value.trim() + '”'
+      empty.querySelector('button').onclick = clearSearch
+    } else {
+      empty.innerHTML = '<p>No one here yet. Invite your first teammate above.</p><button type="button" class="btn secondary">Invite someone</button>'
+      empty.querySelector('button').onclick = () => $('email').focus()
+    }
+  } else empty.hidden = true
+}
+
+function remove(p, li) {
+  const idx = [...$('rows').children].indexOf(li)
+  const saved = li.innerHTML
+  li.classList.add('undo')
+  let n = 5
+  li.innerHTML = '<span>Removed <strong></strong></span><span class="timer"></span><button type="button" class="link">Undo</button>'
+  li.querySelector('strong').textContent = p.email
+  const timer = li.querySelector('.timer'); timer.textContent = n + 's'
+  const tick = setInterval(() => { n--; timer.textContent = n + 's'; if (n <= 0) finish() }, 1000)
+  const undoBtn = li.querySelector('.link')
+  undoBtn.focus()
+  announce(`Removed ${p.email}. Undo available for 5 seconds.`)
+  function finish() {
+    clearInterval(tick)
+    const next = li.nextElementSibling?.querySelector('button') || li.previousElementSibling?.querySelector('button') || $('search')
+    const hadFocus = li.contains(document.activeElement)
+    li.classList.add('leaving')
+    setTimeout(() => {
+      li.remove(); rowEls.delete(p); people = people.filter(x => x !== p); render()
+      if (hadFocus) (next.isConnected ? next : $('email')).focus()
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200)
+  }
+  undoBtn.onclick = () => {
+    clearInterval(tick)
+    li.classList.remove('undo'); li.innerHTML = saved
+    const btn = li.querySelector('button'); btn.onclick = () => remove(p, li); btn.focus()
+    render(); announce(`Restored ${p.email}`)
+  }
+  render()
+}
+
+/* invite */
+const email = $('email'), hint = $('email-hint'), defaultHint = hint.textContent
+function validate() {
+  const v = email.value.trim().toLowerCase()
+  let msg = ''
+  if (!v) msg = 'Enter an email address to send an invite.'
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Use a full address, like name@company.com.'
+  else if (people.some(p => p.email === v)) msg = v + ' is already on the team.'
+  email.setAttribute('aria-invalid', msg ? 'true' : 'false')
+  hint.className = 'hint' + (msg ? ' err' : '')
+  hint.textContent = msg || defaultHint
+  return msg ? null : v
+}
+email.addEventListener('input', () => { if (email.getAttribute('aria-invalid') === 'true') validate() })
+$('role').onchange = () => $('role-hint').textContent = roleHints[$('role').value]
+$('invite').onsubmit = e => {
+  e.preventDefault()
+  const v = validate()
+  if (!v) { email.focus(); return }
+  const p = { email: v, role: $('role').value }
+  people.unshift(p)
+  const li = makeRow(p)
+  $('rows').prepend(li)
+  if ($('search').value) $('search').value = ''
+  render()
+  li.classList.add('new'); requestAnimationFrame(() => requestAnimationFrame(() => li.classList.remove('new')))
+  email.value = ''; email.setAttribute('aria-invalid', 'false')
+  hint.className = 'hint ok'; hint.textContent = 'Invite sent to ' + v + '.'
+  setTimeout(() => { if (hint.classList.contains('ok')) { hint.className = 'hint'; hint.textContent = defaultHint } }, 4000)
+  announce(`Invited ${v} as ${p.role}`)
+  email.focus()
+}
+
+/* search */
+function clearSearch() { $('search').value = ''; render(); $('search').focus() }
+$('search').oninput = render
+$('clear').onclick = clearSearch
+$('search').onkeydown = e => { if (e.key === 'Escape' && $('search').value) { e.preventDefault(); clearSearch() } }
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, select, textarea') || e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.key === '/') { e.preventDefault(); $('search').focus() }
+  if (e.key === '?') { e.preventDefault(); $('help').togglePopover() }
+})
+
+/* tooltips: delayed on hover, immediate on keyboard focus */
+const tip = $('tip'); let tipTimer
+function showTip(el) {
+  tip.innerHTML = ''; tip.append(el.dataset.tip)
+  if (el.dataset.key) { const k = document.createElement('kbd'); k.textContent = el.dataset.key; tip.append(k) }
+  const r = el.getBoundingClientRect(); tip.classList.add('show')
+  const w = tip.offsetWidth
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'
+  tip.style.top = (r.top - tip.offsetHeight - 6 < 0 ? r.bottom + 6 : r.top - tip.offsetHeight - 6) + 'px'
+}
+const hideTip = () => { clearTimeout(tipTimer); tip.classList.remove('show') }
+document.addEventListener('pointerover', e => { const el = e.target.closest('[data-tip]'); if (!el) return; clearTimeout(tipTimer); tipTimer = setTimeout(() => showTip(el), tip.classList.contains('show') ? 0 : 500) })
+document.addEventListener('pointerout', e => { if (e.target.closest('[data-tip]')) hideTip() })
+document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); el && el.matches(':focus-visible') ? showTip(el) : hideTip() })
+document.addEventListener('focusout', hideTip)
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip() }, true)
+addEventListener('scroll', hideTip, true)
+
+render()
+</script>
+</body>
+</html>

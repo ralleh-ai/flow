@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Scene workbench</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="3.5" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5.5" width="3.5" height="13" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4.3h4.3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.3" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5 6 5.5h12l2.5 8v5h-17z"/><path d="M3.5 13.5H9l1 2h4l1-2h5.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 2.5-2.5L20 19"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7.5v9M18 11c0 4-6 3.5-11 6"/></symbol>
+  </svg>
+  <a href="#main" class="skip">Skip to scene</a>
+  <div class="page">
+    <header class="top">
+      <h1><span class="mark" aria-hidden="true"></span>Scene workbench</h1>
+      <div class="utilities">
+        <span class="local"><span class="dot" aria-hidden="true"></span>Local fixtures</span>
+        <button id="help-button" class="icon-button" popovertarget="help" aria-label="Help" data-tip="Help and keyboard"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+        <button id="theme" class="icon-button" aria-pressed="false" aria-label="Dark theme" data-tip="Dark theme"><svg class="when-light" aria-hidden="true"><use href="#i-moon"/></svg><svg class="when-dark" aria-hidden="true"><use href="#i-sun"/></svg></button>
+      </div>
+    </header>
+    <div id="help" popover class="help" aria-labelledby="help-title">
+      <h2 id="help-title">How to use the workbench</h2>
+      <p>Each tab is a scene with fixed starting states. Work the scene on the left, and drive events it cannot cause itself from the Rehearsal panel.</p>
+      <dl class="keys">
+        <div><dt><kbd>Tab</kbd></dt><dd>Move between controls</dd></div>
+        <div><dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>Press the focused control; on a track handle, choose a position</dd></div>
+        <div><dt><kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd></dt><dd>On the playback position: step through the track, or go back to the start</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Close a tooltip, the reorder tools, the rule editor or this help</dd></div>
+      </dl>
+      <p class="fine">There are no single-key shortcuts, so typing never triggers an action. Every state has its own address: copy the link to share it.</p>
+    </div>
+    <nav class="scene-nav" aria-label="Prototype scenes">
+      <a href="?scene=audio" data-scene="audio" aria-current="page">Shared player</a>
+      <a href="?scene=stack" data-scene="stack">Review stack</a>
+      <a href="?scene=upload" data-scene="upload">Upload control</a>
+      <a href="?scene=flow" data-scene="flow">Branch editor</a>
+    </nav>
+    <main id="main" tabindex="-1">
+      <div class="intro">
+        <div><h2 id="scene-title" tabindex="-1">Listening room</h2><p class="deck" id="scene-intro">Play a study, then open its cue notes.</p></div>
+        <div class="fixture-picker"><label for="moment">Starting state</label><div class="tools">
+          <select id="moment"><option value="library" selected>Track library</option><option value="notes">Cue notes</option></select>
+          <button id="reset" class="with-icon"><svg aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
+        </div></div>
+      </div>
+      <div class="bench">
+        <div class="stage">
+          <section id="scene-audio" aria-label="Listening room">
+            <div class="transport-slot">
+              <div class="transport" aria-label="Shared playback controls" role="group">
+                <button id="play" class="transport-button" aria-label="Play track" data-tip="Play"><svg aria-hidden="true"><use id="play-glyph" href="#i-play"/></svg></button>
+                <div class="track-readout"><strong id="track-name">Glass bell</strong><span id="track-time">0:00 / 0:12</span><input id="track-seek" type="range" aria-label="Playback position" min="0" max="12" step="0.1" value="0" aria-valuetext="0:00 of 0:12"></div>
+              </div>
+              <audio id="media" preload="metadata"></audio>
+              <p id="playback-status" class="status" role="status"><span class="pulse" aria-hidden="true"></span><span id="playback-text">Ready</span></p>
+            </div>
+            <div class="segmented" role="group" aria-label="Listening view">
+              <button id="library-view" aria-pressed="true">Track library</button><button id="notes-view" aria-pressed="false">Cue notes</button>
+            </div>
+            <div class="panel-slot">
+              <div id="track-list" class="track-list">
+                <div class="track-row" data-row="bell"><button class="track" data-track="bell" id="pick-bell"><span class="track-label">Glass bell</span><span class="dur">0:12</span></button><button class="grip icon-button" id="move-bell" data-grip="bell" aria-label="Reorder Glass bell" data-tip="Drag to reorder, or press to choose a position" aria-controls="order-tools" aria-expanded="false"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div>
+                <div class="track-row" data-row="reed"><button class="track" data-track="reed" id="pick-reed"><span class="track-label">Reed study</span><span class="dur">0:16</span></button><button class="grip icon-button" id="move-reed" data-grip="reed" aria-label="Reorder Reed study" data-tip="Drag to reorder, or press to choose a position" aria-controls="order-tools" aria-expanded="false"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div>
+              </div>
+              <div id="order-tools" class="order-tools" role="group" aria-labelledby="order-title" hidden><span class="order-label">Move <strong id="order-title"></strong></span><span class="order-buttons"><button id="earlier">Move earlier</button><button id="later">Move later</button><button id="order-done" class="quiet">Done</button></span></div>
+              <div id="cue" class="cue" hidden><span class="eyebrow">Cue notes</span><h3 id="cue-title"></h3><p id="cue-text"></p></div>
+              <p class="note" data-note="audio"></p>
+            </div>
+          </section>
+          <section id="scene-stack" aria-label="Review stack" hidden>
+            <div class="stack-head"><span id="queue-size"></span><button id="release-arrivals" class="tonal"></button></div>
+            <div class="stack-slot">
+              <article class="paper" id="review-paper">
+                <span id="record-id" class="mono"></span><h3 id="record-title"></h3>
+                <label for="review-note">Review note</label><textarea id="review-note" rows="2" maxlength="280" aria-describedby="note-hint"></textarea>
+                <p id="note-hint" class="field-hint">Optional. Your note stays with the item if you undo.</p>
+              </article>
+              <div id="empty-stack" class="empty" hidden>
+                <span class="empty-icon" aria-hidden="true"><svg><use href="#i-inbox"/></svg></span>
+                <h3>Queue clear</h3>
+                <p>New items wait here as they arrive. Receive one from the Rehearsal panel, or undo your last decision.</p>
+              </div>
+            </div>
+            <div class="actions"><button class="primary" id="accept">Accept item</button><button id="undo">Undo last</button><p class="note" data-note="stack"></p></div>
+          </section>
+          <section id="scene-upload" aria-label="Upload control" hidden>
+            <div class="upload-head"><span class="tile" aria-hidden="true"><svg><use href="#i-image"/></svg></span><div><h3>Attach artwork</h3><p class="hint">Try a sample, or select an image from this device. File contents stay on your device.</p></div></div>
+            <input id="file-input" type="file" accept="image/*" hidden>
+            <div class="upload-line">
+              <div class="upload-wrap"><button id="upload-button" class="primary">Choose image</button><progress id="upload-progress" aria-label="File transfer" max="100" value="0" hidden></progress></div>
+              <button id="upload-cancel" hidden>Cancel</button>
+            </div>
+            <p id="upload-hint" class="field-hint" data-tone="neutral"><svg aria-hidden="true"><use href="#i-image"/></svg><span id="upload-hint-text">PNG, JPG or WebP.</span></p>
+            <dl class="facts"><div><dt>Selected file</dt><dd id="upload-name">None</dd></div><div><dt>Last added</dt><dd id="upload-evidence">None</dd></div></dl>
+          </section>
+          <section id="scene-flow" aria-label="Branch editor" hidden>
+            <div class="flow-layout">
+              <div><h3 class="section-title"><svg aria-hidden="true"><use href="#i-branch"/></svg>Print rules</h3>
+                <ol class="rules">
+                  <li id="exception-node"><button id="edit-rule" class="rule" aria-expanded="false" aria-controls="rule-editor"><span class="rule-when">When ink is <strong id="ink-label"></strong></span><span id="reply-label"></span><span class="rule-edit">Edit</span></button></li>
+                  <li id="lookup-node"><div class="rule fixed"><span class="rule-when"><strong>Otherwise</strong></span><span>Look up the press profile</span></div></li>
+                </ol>
+                <form id="rule-editor" hidden novalidate>
+                  <label for="rule-ink">Ink condition</label>
+                  <select id="rule-ink"><option value="spot">Spot</option><option value="process">Process</option><option value="mono">Mono</option></select>
+                  <label for="rule-reply">Instruction</label><input id="rule-reply" maxlength="100" aria-describedby="rule-error">
+                  <span id="rule-error" class="error" role="status"></span>
+                  <div class="actions"><button class="primary" type="submit">Save rule</button><button type="button" id="cancel-rule">Cancel</button></div>
+                </form>
+              </div>
+              <div class="run"><label for="job">Sample job</label><div class="run-tools"><select id="job"></select><button id="replay" class="primary">Replay sample</button></div>
+                <div class="trace" id="trace">
+                  <p class="trace-head"><span id="trace-phase" class="pill" data-phase="success"><svg aria-hidden="true"><use id="trace-icon" href="#i-check"/></svg><span id="trace-phase-text">Resolved</span></span><span id="trace-meta" class="mono"></span></p>
+                  <p id="trace-reason"></p><output id="trace-result" class="result"></output>
+                </div>
+                <p class="hint" id="previous"></p>
+                <p class="note" data-note="flow"></p>
+              </div>
+            </div>
+          </section>
+        </div>
+        <aside class="fixture-rail" aria-labelledby="fixtures-heading">
+          <h3 id="fixtures-heading">Rehearsal</h3>
+          <ol id="rehearse-tip" class="steps"><li>Press Play.</li><li>Drag a track handle or tap it to move the track.</li><li>Open Cue notes, then pause from the same control.</li></ol>
+          <div class="fixture-buttons" id="fixture-stack" hidden><button id="arrive">Receive one arrival</button></div>
+          <div class="fixture-buttons" id="fixture-upload" hidden><button id="sample-file">Use sample image</button><button id="advance">Advance one step</button><button id="fail-upload">Fail current step</button></div>
+          <div class="fixture-buttons" id="fixture-flow" hidden><button id="resolve">Release lookup</button><button id="fail-run">Fail lookup</button><button id="uncertain">Return unknown</button><button id="late">Deliver older result</button></div>
+          <div class="observe"><h3>Observe</h3><p id="observe">One audio session owns playback. The transport stays in place as the content changes.</p></div>
+        </aside>
+      </div>
+      <p class="visually-hidden" id="feedback" role="status"></p>
+    </main>
+  </div>
+  <div id="tip" class="tip" role="tooltip" popover="manual"></div>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

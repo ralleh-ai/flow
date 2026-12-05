@@ -1,0 +1,183 @@
+<!doctype html>
+<!-- Worked example for the flow skill: implements save-contact.flow and meets references/craft.md.
+     The person clicks Save: the button becomes inactive and shows a spinner, the form locks, the response returns,
+     the spinner stops and fades, and the view crossfades to the contact list with the new row focused.
+     Synthetic data only. The page POSTs to "contacts"; tests answer it (201 saves, 422 is a rejected name). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New contact · flow example</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f4f5f8, #0d0f13); --surface: light-dark(#ffffff, #161920); --surface-2: light-dark(#f1f3f6, #1d212a);
+    --border: light-dark(#e4e7ec, #262b35); --border-strong: light-dark(#cdd2da, #353c49);
+    --text: light-dark(#151820, #e9ebf0); --muted: light-dark(#5b6472, #a0a8b6); --faint: light-dark(#8b93a1, #6f7787);
+    --accent: light-dark(#4f46e5, #8c86ff); --accent-hover: light-dark(#4338ca, #a29dff); --accent-ink: light-dark(#ffffff, #0d0f13);
+    --accent-soft: light-dark(#eef0ff, #24234a); --ring: light-dark(#4f46e533, #8c86ff40);
+    --danger: light-dark(#c4302b, #ff8080); --danger-ring: light-dark(#c4302b2e, #ff808033);
+    --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 12px 32px -8px rgb(16 24 40 / .10);
+    --control: 40px; --d-quick: 150ms; --d-move: 220ms; --ease-out: cubic-bezier(.2, 0, 0, 1);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --d-quick: 0ms; --d-move: 0ms } }
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); padding: 48px 16px; scrollbar-gutter: stable }
+  button, input { font: inherit; color: inherit }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  .i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+
+  .card { max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden }
+  .stage { display: grid }                                   /* both views share one cell: the card never jumps */
+  /* Visibility switches on at once when a view enters (so focus can move into it) and off only after the fade when it leaves. */
+  .view { grid-area: 1 / 1; padding: 24px; opacity: 1; visibility: visible; transition: opacity var(--d-move) var(--ease-out), visibility 0s }
+  .view[hidden] { display: block; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-move) var(--ease-out), visibility 0s var(--d-move) }
+  h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 650; letter-spacing: -.01em }
+  .sub { margin: 2px 0 20px; color: var(--muted); font-size: 14px }
+
+  /* ---------- form ---------- */
+  .field { margin-bottom: 4px }
+  .field label { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; font-size: 14px; font-weight: 550 }
+  .field label small { font-weight: 400; color: var(--muted); font-size: 13px }
+  .field input { display: block; width: 100%; height: var(--control); padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); outline: 0;
+                 transition: box-shadow var(--d-quick) var(--ease-out), background var(--d-quick) }
+  .field input:hover { box-shadow: inset 0 0 0 1px var(--faint) }
+  .field input:focus { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--ring) }
+  .field input[aria-invalid=true] { box-shadow: inset 0 0 0 1.5px var(--danger), 0 0 0 4px var(--danger-ring) }
+  .field input[readonly] { background: var(--surface-2); color: var(--muted); cursor: progress }
+  .field input::placeholder { color: var(--faint); opacity: 1 }
+  .hint { display: flex; align-items: center; gap: 6px; min-height: 20px; margin: 6px 2px 10px; font-size: 13px; line-height: 20px; color: var(--muted) }
+  .hint .i { display: none }
+  .hint.error { color: var(--danger) } .hint.error .i { display: block }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px }
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control); padding: 0 16px; border: 0; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+         transition: background var(--d-quick) var(--ease-out), box-shadow var(--d-quick) var(--ease-out), opacity var(--d-quick), translate 60ms }
+  .btn:active { translate: 0 1px }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); min-width: 9.5rem }   /* fits "Saving…" with its spinner: the width never changes */
+  .btn.primary:hover { background: var(--accent-hover) }
+  .btn.secondary { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong) }
+  .btn.secondary:hover { background: var(--surface-2) }
+  .btn[aria-disabled=true] { cursor: progress; opacity: .85 }
+  .btn[aria-disabled=true]:active { translate: none }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 35%, transparent); border-top-color: currentColor;
+          animation: rotate .8s linear infinite; transition: opacity var(--d-quick) var(--ease-out) }
+  .spin.out { opacity: 0 }
+  @keyframes rotate { to { rotate: 1turn } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s } }
+
+  /* ---------- list ---------- */
+  .list-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px }
+  .count { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums }
+  .contacts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border) }
+  .contacts li { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 8px; border-bottom: 1px solid var(--border); border-radius: 0; outline-offset: -2px }
+  .contacts li:last-child { border-bottom-color: transparent }
+  .contacts li.fresh { animation: fresh 1.8s var(--ease-out) }
+  @keyframes fresh { from { background: var(--accent-soft) } }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 13px; font-weight: 650; color: var(--accent); background: var(--accent-soft) }
+  .who { min-width: 0; flex: 1 }
+  .who strong { display: block; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .who span { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .tag { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px }
+  @media (max-width: 480px) { body { padding: 16px 12px } .view { padding: 18px 16px } .actions .btn { flex: 1 } }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.5h.01"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+<main class="card">
+  <div class="stage">
+    <section class="view" id="form-view" aria-labelledby="form-title">
+      <h1 id="form-title">New contact</h1>
+      <p class="sub">Saved contacts appear in your team's address book.</p>
+      <form aria-label="New contact" id="form" novalidate>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" aria-describedby="name-hint" required>
+          <p class="hint" id="name-hint"><svg class="i"><use href="#i-alert"/></svg><span id="name-msg">As it should appear on invoices.</span></p>
+        </div>
+        <div class="field">
+          <label for="email">Email <small>optional</small></label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="name@company.com" aria-describedby="email-hint" inputmode="email">
+          <p class="hint" id="email-hint"><svg class="i"><use href="#i-alert"/></svg><span id="email-msg">Used for receipts only.</span></p>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" type="button" id="cancel">Cancel</button>
+          <button class="btn primary" id="save" type="submit"><span id="save-label">Save contact</span><span class="spin" id="spin" hidden aria-hidden="true"></span></button>
+        </div>
+      </form>
+    </section>
+    <section class="view" id="list-view" aria-labelledby="list-title" hidden>
+      <div class="list-head">
+        <div><h1 id="list-title">Contacts <span class="count" id="count"></span></h1><p class="sub">Your team's address book.</p></div>
+        <button class="btn secondary" type="button" id="add-another"><svg class="i"><use href="#i-plus"/></svg>Add contact</button>
+      </div>
+      <ul class="contacts" id="list" aria-label="Contacts"></ul>
+    </section>
+  </div>
+</main>
+<p class="visually-hidden" role="status" id="status"></p>
+<!-- A module script: its top-level names stay out of window. --><script type="module">
+const $ = id => document.getElementById(id)
+const form = $('form'), save = $('save'), saveLabel = $('save-label'), spin = $('spin'), name = $('name'), email = $('email'), list = $('list'), status = $('status')
+const pause = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms))
+const announce = text => { status.textContent = status.textContent === text ? text + ' ' : text }
+const initials = text => text.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
+const hints = { name: 'As it should appear on invoices.', email: 'Used for receipts only.' }
+const contacts = [{ name: 'Grace Hopper', email: 'grace@example.test' }, { name: 'Katherine Johnson', email: 'katherine@example.test' }]
+function row(contact, fresh) {
+  const li = document.createElement('li'); li.tabIndex = -1
+  li.innerHTML = '<span class="avatar" aria-hidden="true"></span><span class="who"><strong></strong><span></span></span>'
+  li.querySelector('.avatar').textContent = initials(contact.name)
+  li.querySelector('strong').textContent = contact.name
+  li.querySelector('.who span').textContent = contact.email || 'No email'
+  if (fresh) { li.classList.add('fresh'); const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'New'; li.append(tag) }
+  return li
+}
+for (const c of contacts) list.append(row(c))
+$('count').textContent = contacts.length
+
+function setError(input, message) {                 // inline, under the field; focus stays where the fix is
+  const hint = $(input.id + '-hint')
+  input.setAttribute('aria-invalid', String(Boolean(message)))
+  hint.classList.toggle('error', Boolean(message))
+  $(input.id + '-msg').textContent = message || hints[input.id]
+}
+function validate() {
+  const problems = []
+  if (!name.value.trim()) problems.push([name, 'Enter a name so you can find this contact later.'])
+  if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) problems.push([email, 'That email looks incomplete, for example ada@example.com.'])
+  setError(name, problems.find(p => p[0] === name)?.[1]); setError(email, problems.find(p => p[0] === email)?.[1])
+  return problems
+}
+for (const input of [name, email]) input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') validate() })
+
+let busy = false
+form.addEventListener('submit', async event => {
+  event.preventDefault()
+  if (busy) return                                   // beat *: a repeated trigger is ignored
+  const problems = validate()
+  if (problems.length) { problems[0][0].focus(); announce(problems[0][1]); return }
+  busy = true                                        // beat 1: inactive, spinner, the form locks
+  save.setAttribute('aria-disabled', 'true'); saveLabel.textContent = 'Saving…'; spin.hidden = false
+  form.setAttribute('aria-busy', 'true'); name.readOnly = true; email.readOnly = true
+  let response
+  try { response = await fetch('contacts', { method: 'POST', body: JSON.stringify({ name: name.value.trim(), email: email.value.trim() }) }) } catch { response = null }
+  spin.classList.add('out'); await pause(150)        // then: the spinner stops and fades
+  spin.hidden = true; spin.classList.remove('out'); saveLabel.textContent = 'Save contact'
+  save.removeAttribute('aria-disabled'); form.removeAttribute('aria-busy'); name.readOnly = false; email.readOnly = false; busy = false
+  if (!response || !response.ok) {                   // beat 2a / 2b: values kept, the reason under the field
+    const message = response?.status === 422 ? 'Could not save: check the name and try again.'   // only a 422 means the name itself was refused
+      : response ? 'Could not save right now. Your entry is still here; try again.' : 'Could not confirm the save. Your entry is still here; try again.'
+    setError(name, message); name.focus(); announce(message); return
+  }
+  const contact = { name: name.value.trim(), email: email.value.trim() }
+  form.reset(); setError(name); setError(email)      // beat 2: inputs cleared, then crossfade to the list
+  $('form-view').hidden = true; $('list-view').hidden = false
+  const li = row(contact, true)
+  list.prepend(li); $('count').textContent = list.children.length
+  li.focus(); announce('Contact saved')
+})
+$('add-another').addEventListener('click', () => { $('list-view').hidden = true; $('form-view').hidden = false; name.focus() })
+$('cancel').addEventListener('click', () => { form.reset(); setError(name); setError(email); $('form-view').hidden = true; $('list-view').hidden = false; $('add-another').focus() })
+name.focus()
+</script></body></html>
