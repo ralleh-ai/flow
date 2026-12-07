@@ -7,13 +7,37 @@ A calm interface changes in place. Each element that stays keeps its identity an
 1. **Update, don't replace.** Patch the existing element by a stable key. Never clear a container and rebuild it, never remount on refresh, and never remove a row and add it again to change its text. Focus, scroll, selection, text selection and animations all survive an update; none survive a replace.
 2. **Keep the old content until the new content is ready.** During a refresh, show the current data with a quiet indicator. Do not blank the view, swap in a spinner or show "No results" while waiting.
 3. **Reserve space before content arrives.** Skeletons match the real row height, image boxes set `aspect-ratio` or `width`/`height`, regions that swap states have a `min-height`, status lines reserve one line, and numbers use `font-variant-numeric: tabular-nums`. Use `scrollbar-gutter: stable` so a scrollbar appearing does not shift the page.
-4. **Leave in two steps.** Fade the leaving element (about 120 ms, accelerating), then collapse its space (about 220 ms), then remove it from the DOM. Neighbors glide into place; nothing snaps.
-5. **Enter in two steps.** Open the space (collapse in), then fade the content in. Insert at the position the item will keep; do not insert at the end and then sort.
+4. **Give departures an exit.** Keep the outgoing visual until its exit completes. For a row deletion, fade and reclaim its space while guiding the neighboring rows into place. Keep the shared frame in place for a replacement in the same slot.
+5. **Give arrivals an entry.** Reveal new content at its resting position or animate into that position. For a true insertion, open the space around the new item and coordinate its reveal with the movement of its neighbors.
 6. **Move focus before removing.** If the focused element is leaving, focus its successor, its predecessor or the opener first. Focus must never fall to `<body>`.
 7. **Delay and hold indicators.** Show a spinner or "Refreshing…" only if the work takes longer than about 300 ms, and once shown keep it for about 500 ms. A fast answer shows no indicator at all.
-8. **One motion language.** Use the same durations and easing tokens everywhere. Small, frequent changes are fast; larger spatial changes are slightly slower; nothing routine exceeds about 500 ms.
+8. **One motion language.** Reuse role-based timing tokens. Choose a curve and duration for the action, distance and frequency. Treat example values as comparison points. Give immediate input feedback and keep routine changes short.
 9. **Interruptible.** A transition reversed halfway starts from its current value. The DOM and the accessibility tree reflect the destination state immediately; only the visual catches up.
 10. **Reduced motion keeps meaning.** Under `prefers-reduced-motion: reduce`, replace movement with an instant change or a short fade. Order, focus and announcements are unchanged.
+
+## Choose the easing
+
+Easing maps elapsed time to progress. At elapsed time `t` in a segment of duration `T`, use `u = t / T` on `[0, 1]`. For one property, `value(t) = from + (to - from) × ease(u)`. Its instantaneous speed is `(to - from) × ease′(u) / T`. Compare curves at the same distance and duration first. CSS `cubic-bezier()` uses the curve's x coordinate for time and y coordinate for progress. [W3C CSS Easing Functions](https://www.w3.org/TR/css-easing-1/)
+
+| Job | Quadratic option | At 25%, 50%, 75% of time |
+| --- | --- | --- |
+| Accelerate a departure that is leaving view | Ease-in, `u²` | 6.25%, 25%, 56.25% |
+| Bring an arrival to rest | Ease-out, `1 - (1 - u)²` | 43.75%, 75%, 93.75% |
+| Move an existing object between visible resting positions | Ease-in-out, `2u²` up to `u = 0.5`, then `1 - 2(1 - u)²` | 12.5%, 50%, 87.5% |
+
+Exact Bézier control points for quadratic in are `(1/3, 0, 2/3, 1/3)`. Quadratic out uses `(1/3, 2/3, 2/3, 1)`. Use decimal approximations in CSS. For quadratic in-out, use two equal-time keyframe segments with an actual halfway value and quadratic in and out on their respective segments. A single ease-in-out Bézier can be a candidate with a similar role. Prefer a tested host token when it fits. Choose an in-out curve for a panel that slides aside and comes to rest nearby. Match continuous direct manipulation to the input and choose the easing when the user releases it. [Carbon motion guidance](https://www.carbondesignsystem.com/building-blocks/foundations/motion/overview)
+
+**Join at the same value.** If one property on the same object must continue through a handoff at speed, match its slope too. For example, quadratic in over 24 px in 80 ms ends at 600 px/s, and quadratic out over the next 36 px in 120 ms starts at 600 px/s. The two segments meet at 24 px without a speed jump. Two distinct elements in a content swap need coordinated timing and an unambiguous focal point. Their speeds can differ.
+
+## Choreograph the handoff
+
+1. **Name what stays.** Keep the container, scroll anchor, focus target and unchanged items stable. Identify the part that exits and the part that enters by key. Keep the old content readable until the accepted replacement is ready. Show useful pending feedback independently of the visual swap.
+2. **Pick the handoff by what the person needs to read.** For two paragraphs in the same slot, finish the outgoing fade before revealing the new text to avoid overlapping glyphs. For compatible visuals, overlap a short exit and entry in the same reserved region so there is no empty flash. For removal, coordinate the exit with space reclamation. Begin independent properties in parallel whenever their overlap preserves clarity.
+3. **Choose a curve per phase.** Start with the host's intentional exit and entry tokens. Compare one plausible curve or duration against them using the actual content. Record which property moves, its range, duration, easing, what triggers the next phase and what happens on interruption. A component library's demo transition is a fixture for comparison. Ship the timing the surface earns.
+4. **Separate presence from interaction.** Carry the outgoing visual until its animation finishes. At the semantic handoff, move focus to a stable target or the incoming control, then make the outgoing layer inert. Keep a single operable copy and announce the committed change once. Use the completion of the owned animation or group to clean up. CSS transition listeners must filter the event target and property. Handle zero duration and cancellation explicitly.
+5. **On reversal or a newer result, continue from the current visual values.** Associate completion with the active transition. A superseded completion must never remove the newest node, unlock the wrong view or announce stale content. Commit the latest state directly when reduced motion applies and retain the same focus and announcement contract.
+
+For a same-slot result panel, compare a short accelerating exit followed immediately by a decelerating entry against a short overlapped fade. Keep the accepted result usable as soon as it owns the slot. Choose the earliest frame that reads cleanly, and tune on the actual panel rather than adopting an example duration.
 
 ## Defects and their fixes
 
@@ -33,20 +57,20 @@ A calm interface changes in place. Each element that stays keeps its identity an
 
 ## Motion tokens
 
-Define these once, as CSS custom properties, and use them everywhere.
+Define role-based CSS custom properties once. The values below are a fixture for measuring a candidate when the host has no motion tokens.
 
 ```css
 :root {
   --d-quick: 120ms;   /* opacity, color, small feedback */
   --d-move: 220ms;    /* size and position of one element */
   --d-large: 320ms;   /* panels, sheets, page-level changes */
-  --ease-out: cubic-bezier(.2, 0, 0, 1);   /* entering, settling (Material 3 "standard") */
+  --ease-out: cubic-bezier(.2, 0, 0, 1);   /* entering, settling */
   --ease-in: cubic-bezier(.3, 0, 1, 1);    /* leaving */
 }
 @media (prefers-reduced-motion: reduce) { :root { --d-quick: 0ms; --d-move: 0ms; --d-large: 0ms } }
 ```
 
-Animate `opacity` and `transform` where you can; they skip layout. Animating size (`grid-template-rows`, `height`) costs layout, so keep it to the one element that is entering or leaving, never a whole list.
+Prefer `opacity` and `transform`, which can usually animate without layout. If the transition must animate layout, scope that work to the changing region and verify the cost in a performance trace. [web.dev animation performance guide](https://web.dev/articles/animations-guide)
 
 ## Recipes
 
@@ -72,21 +96,9 @@ function leave(li) {
 }
 ```
 
-**Act when the animation ends, never on a timer of the same length.** A 90 ms fade and a 90 ms `setTimeout` race: on a busy frame the timer wins and the content changes while it is still visible. Wait for the animation itself, with a timer only as a longer fallback:
+**Act when the owned exit animation ends.** A fade and a timer of the same length can finish in the opposite order on a busy frame. Use the transition completion event for the owned element and property, or the `finished` promise for an animation created by the swap. Treat cancellation separately. Validate that the swap still owns the slot before committing content or removing a layer. Handle an instant change directly when there is no running animation. [MDN animation completion](https://developer.mozilla.org/en-US/docs/Web/API/Animation/finished)
 
-```js
-el.classList.add('swapping')                                  // opacity: 0 over 90 ms
-await Promise.all(el.getAnimations().map(a => a.finished)).catch(() => {})
-change(); el.classList.remove('swapping')
-```
-
-**Swap states without moving what follows:** stack the states (skeleton, list, empty, error) in one region with a reserved `min-height`. Absolutely position the overlays. Fade the `[hidden]` ones:
-
-```css
-.region { position: relative; min-height: calc(var(--row) * 3.5) }
-.state { position: absolute; inset: 0; transition: opacity var(--d-quick) var(--ease-out) }
-.state[hidden] { display: grid; opacity: 0; visibility: hidden; pointer-events: none }
-```
+**Swap states without moving what follows.** Reserve space for the states of the region. Layer only the outgoing and incoming surfaces during the handoff. Use an explicit leaving class and keep the outgoing surface visible until its exit completes. Make the outgoing surface inert when it loses ownership, and remove or hide it after its visual exit. Let the active surface size the region when content can grow beyond the reservation.
 
 **Focus into a fading view:** if a view fades in by transitioning `visibility`, it is still `hidden` on the first frame, so `focus()` into it fails silently and focus falls to `<body>`. Switch visibility on at once when the view enters, and off only after the fade when it leaves:
 
@@ -141,7 +153,10 @@ It exits with code 2 on any high-severity issue. Changes the person caused, such
 Also check:
 
 - record at 4× CPU throttling and with slow responses (`?delay=`, `route`), because fast machines hide flashes
-- run with reduced motion
+- Compare the actual host timing with one alternative on the same fixture and at actual size. Review at normal speed for feel and frame by frame for the handoff. Watch for a blank frame, doubled text, a position snap or an abrupt change in speed.
+- Record input to first visible feedback and input to a readable, usable destination separately from animation completion. Include content-heavy and narrow layouts. Look for missed frames and repeated layout or paint before claiming smoothness.
+- Replay interruption during exit and during entry. Test a rapid A → B → A reversal and a late response. Verify the final view, active focus, preserved scroll and a single announcement for the committed state.
+- Run with reduced motion. Verify that actions and focus work with a zero-duration transition. A still image establishes appearance only.
 - run with a response that is empty and with one that fails
 
 `assets/examples/stable-list/` is a worked example: a page and its script that pass these checks.
