@@ -1,6 +1,6 @@
 # flow skill changelog (formerly scene-design)
 
-## Unreleased
+## 2.10.0 (2026-12-07)
 
 - Teach quadratic easing and velocity continuity. Require intentional exits, handoffs and entries for content replacements, followed by a timed review of readability, responsiveness and interruption.
 
