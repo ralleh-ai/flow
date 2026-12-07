@@ -1,5 +1,9 @@
 # flow skill changelog (formerly scene-design)
 
+## Unreleased
+
+- Teach quadratic easing and velocity continuity. Require intentional exits, handoffs and entries for content replacements, followed by a timed review of readability, responsiveness and interruption.
+
 ## 2.9.0 (2026-12-06)
 
 - Add `/flow spec` for text-only component specs with a comment header, one `.flow` file per interaction and a lint result per file.

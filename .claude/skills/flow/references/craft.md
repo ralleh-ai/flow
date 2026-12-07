@@ -112,5 +112,6 @@ For rendered work, run this finish check by default at the scale of the request.
 - [ ] Long collections keep the region's size stable.
 - [ ] Keyboard: every action is reachable, shortcuts can be turned off, and focus is never lost.
 - [ ] `stability` reports no high or medium issues ([transitions](transitions.md)).
+- [ ] Rehearse changed content at normal speed and through one interrupted handoff. Check that the chosen easing, readable handoff and reduced-motion equivalent serve the task ([transitions](transitions.md#choreograph-the-handoff)).
 - [ ] Reduced motion, dark mode and 200% zoom still look designed.
 - [ ] Long strings (a 60-character name, a long email) and right-to-left text (`dir="rtl"`) still wrap, align and truncate with a way to read the full value.
