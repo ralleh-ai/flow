@@ -1,92 +1,90 @@
 # Flow
 
-**A Claude Code skill for designing, prototyping, and testing how web interfaces behave.**
+Give Claude Code a plain form, an existing screen, or a few sentences about a job someone needs to do. Flow helps you spot the interface an AI reaches for by habit and try a more considered one. A table with an Edit button on every row might be perfectly reasonable. Watch someone change six prices while comparing them to the rows above, though, and that sixth trip through a modal starts to look like a design brief.
 
-Click Save twice. Switch records while the first one is loading. Deliver the old response last. A polished UI handles all three and still lets the person finish their work.
+You can do the first design pass entirely in conversation. Ask for alternatives, settle the behavior in a small `.flow` text file, then ask for an image of the moments worth seeing. When the question is how it *feels*, ask for a working prototype you can interrupt, reset, and play again. Each step is useful on its own.
 
-Flow turns a rough idea into a behavior spec, a small experiment, or a working prototype you can interrupt on purpose. Try different compositions, use your existing components when they matter, and tune the timing until the interface feels like it belongs to your product. Bring the interface you already have, whether it runs on Vue, React, Svelte, Angular, or plain HTML. By default, experiments and evidence live in a temporary directory. Product integration is a separate, explicit step.
+## Try it on a screen you know
 
-## Try one interaction
+Copy the whole [flow folder](.claude/skills/flow/) into your project's `.claude/skills/` directory so you have `.claude/skills/flow/SKILL.md`. Open Claude Code in that project. For a personal install across projects, use `~/.claude/skills/` instead. Versioned copies are available as `flow.tar.gz` on the [releases page](https://github.com/ralleh-ai/flow/releases).
 
-Start with the awkward moment. In Claude Code, try:
+Start with a task you have actually watched someone do. Give Claude the page's file path or attach a screenshot, then try this prompt with your own details.
 
 ```text
-/flow prototype a customer inspector. Open on customer A with a lookup held.
-Let me switch to B, then deliver A's result late. Keep B selected and my
-draft intact. Give me a reset and an address that opens at that exact moment.
+/flow review-page Look at our service price list. An owner updates six prices
+after a supplier increase. Where do they lose their place? Which controls
+belong together? Show me the first thing you'd change and how I'd test it.
 ```
 
-You should get an interaction you can play, a repeatable starting point, and a short account of what held up. Then ask Flow to try two approaches that change the experience. For example, compare a persistent inspector that swaps its details with an inspector that opens only when the person needs it. Give both the same late-response test.
+Starting from a blank page? Try `/flow explore an owner updating six service prices while comparing neighboring rows`. Ask for two layouts that change **how the work gets done**. An inline price field keeps neighboring prices in view. A persistent editor beside the list earns its space if the owner also needs to compare rates, units, and effective dates. You can choose between those ideas before anyone picks a border radius.
 
-## Choose what you need
+## Take one idea from words to pixels
 
-| If you want to… | Try | You get |
-| --- | --- | --- |
-| Settle behavior before drawing it | `/flow spec a chat drawer that preserves drafts across scope changes` | Text-only `.flow` files and a lint result for each |
-| Challenge an inherited layout | `/flow explore a review queue with two genuinely different compositions` | Alternatives you can compare on the same task |
-| Organize a busy page | `/flow structure the review queue, inspector, and shared actions` | A map of what owns state, what stays put, and what changes together |
-| Compare one visual idea | `/flow preview what if the filters lived in the inspector?` | One checked still or a labeled state strip |
-| Tune an interaction | `/flow refine the detail swap at narrow widths and rehearse a rapid reversal` | A working revision and a replay of the affected transition |
-| Reproduce a bug | `/flow audit why the orders list jumps while I am reading it` | Recorded behavior, the first meaningful divergence, and its effect |
-| Ship an accepted interaction | `/flow integrate the accepted inspector using our existing components` | Product code and checks for the agreed behavior |
+Suppose you choose inline editing. Here is one conversation you can borrow.
 
-If the task is still fuzzy, start with `/flow coach`. Use `describe` for the sequence of events, `review-page` for opportunities in an existing screen, or `skin` to explore a material treatment.
+### 1. Decide what happens
 
-## A practical prototyping loop
-
-1. **Write down what should survive.** For a save, capture the draft, focus, pending state, rejection, and retry. A `.flow` file makes those decisions easy to review. Use `readback` to read the beats aloud and `revdiff` to see what changed. For a text-only spec, settle open decisions with `lint --settled`, then explicitly ask Flow to render the named moments. [Component specs](.claude/skills/flow/references/component-spec.md)
-2. **Pick the smallest useful stage.** Use a dev route or Storybook story when the real shell, tokens, or component kit matter. Use the bundled workbench when you mainly need to control event order or sketch a different interaction. Give the scene a stable URL, synthetic data, a reset, and a way to hold or fail a response. [Prototype surfaces](.claude/skills/flow/references/prototyping.md)
-3. **Tune the handoff.** Give outgoing content an exit and new content a readable entrance. Compare the host timing with one alternative on the same fixture. Rehearse an interruption, check reduced motion, and measure first feedback, usable content, and animation completion separately. [Motion and easing](.claude/skills/flow/references/transitions.md#choose-the-easing)
-4. **Bring evidence to the decision.** Use a still to compare appearance. Use a replay to test whether someone can finish the task, and record a trace when event order, focus, or flicker is in question. Carry the accepted paths into the host's test runner when you integrate. [Verification](.claude/skills/flow/references/verification.md)
-
-### How this looks in Ralleh
-
-Ralleh's receptionist hub uses real Vue components in the app shell, with synthetic data on a dev-only route. The scenario is in the URL. A reviewer can open a publish failure, an unconfirmed publish, or a team member's view directly and come back to the same state after a revision. That is the pattern worth borrowing for your own app. Put the real component in its real surroundings and make the hard states as easy to reach as the calm ones.
-
-## Play with the workbench
-
-From a cloned checkout, with Node 20 or later:
-
-```sh
-node .claude/skills/flow/scripts/workbench.mjs serve
+```text
+/flow spec the inline price editor. I can tab from one price to the next.
+Enter saves that row. Keep its old price visible until the save succeeds.
+If it fails, keep my draft. Show me what we'd need to decide before drawing.
 ```
 
-Open the printed loopback URL with `?scene=flow&moment=pending` appended. In **Print desk**, replay the unspecified sample while the first lookup is held. Use **Deliver older result** and check that the current sample still asks for clarification. Then choose an ink. Press Ctrl+C in the terminal to stop the server. To edit a scratch copy or export it as one offline HTML file, see the [workbench commands](.claude/skills/flow/references/prototyping.md#workbench-operations).
+Flow returns a file such as `service-price--edit.flow` and a lint result. Each numbered beat pairs an action with what the person sees next. The header records the component's purpose, states, moments to render, and open questions. This pass ends in text. A review can be as small as *“At the failure beat, put Retry beside my draft. If I've moved to another row, leave my focus there.”*
 
-| Worked example | What to look for |
+Ask for a `readback` to hear the beats in plain language. Accept, revise, or strike proposed branches, then ask Flow to run `lint --settled`. That check catches unresolved markers, open questions, and render beats that don't exist. If behavior changes later, edit the same spec first. [Component spec format](.claude/skills/flow/references/component-spec.md)
+
+### 2. See the moments that matter
+
+```text
+/flow preview the settled price editor. Put the resting row, saving row,
+failed save, and updated price in one labeled strip. Use our table styles.
+```
+
+Name those moments in the spec's `RENDER` line. Flow prepares a scene or uses your existing page and captures a PNG. The caption identifies the beats on screen and those left out. Look at the strip at actual size. Can you tell the draft from the saved price? Does Retry look like it belongs to that row? You can ask for one change and another strip. [Preview guide](.claude/skills/flow/references/previews.md)
+
+### 3. Put your hands on it
+
+```text
+/flow prototype that edit. Start with one save held. Let me tab into the
+next row, fail the first save, and retry it. Give me a reset so I can
+try again using only the keyboard.
+```
+
+You get a runnable interaction and a URL or command to reopen it. Now you can feel the delay, see whether a message shifts the next row, and check where the cursor lands. This is a trick worth borrowing from Ralleh's receptionist prototype. Give the review screen a URL that opens directly on a failed publish. A teammate can try the recovery the instant the page opens. The same trick works for a failed price edit. When you're happy with the rehearsal, `/flow integrate` brings the accepted interaction into your app. [Prototyping guide](.claude/skills/flow/references/prototyping.md)
+
+## Give the design a closer look
+
+| When something feels off | What to ask Flow |
 | --- | --- |
-| [Save contact](.claude/skills/flow/assets/examples/save-contact/) | Busy feedback at the button, validation, rejection, and the handoff to the saved record |
-| [Vendor wizard](.claude/skills/flow/assets/examples/vendor-wizard/) | Back, reload, and retry with the draft intact |
-| [Stable list](.claude/skills/flow/assets/examples/stable-list/) | Filtering, deletion, and undo without losing your place |
-| [Skinned console](.claude/skills/flow/assets/examples/skinned-console/) | One interaction with interchangeable visual materials and readable fallbacks |
+| The form is tidy but slow to use | “Group price and billing unit so I can read them as one decision. Keep Save, feedback, and Retry beside the value they affect. Show me the keyboard order.” |
+| Every piece of a complex screen is competing for attention | “Map what stays put, what changes with selection, and which actions share a result. Try one composition where selecting a row updates the detail pane and its actions together.” |
+| The spacing looks plausible until real data arrives | “Use the longest service name and a two-line error at phone width. Align the price digits. Adjust padding where the click target needs room and the gap where two fields belong together. Show me which radii deserve to differ.” |
+| The controls could belong to any product | “Skin these same controls as a workshop instrument panel. Show the frame, surface, and pressed state. Keep the labels readable if the texture fails to load.” |
 
-Each example includes its `.flow` script and a runnable page. The workbench and script tools use Node without extra packages. Image previews use an available Playwright installation or a Chrome or Edge fallback. [Preview options](.claude/skills/flow/references/previews.md#engines)
+A good skin can change the character of a whole component while keeping the inputs familiar. The [skinned console](.claude/skills/flow/assets/examples/skinned-console/) includes a runnable page, swappable image assets, and the underlying interaction. For a quieter example of craft, try filtering a [task list](.claude/skills/flow/assets/examples/stable-list/), deleting its last visible item, and undoing it.
 
-## Install in Claude Code
+## Choreograph the handoff
 
-Clone the repo and copy the whole `flow` skill folder. Use `~/.claude/skills/` for personal use across projects or `.claude/skills/` in the target repository for a shared project install. For a versioned copy, download `flow.tar.gz` from [Releases](https://github.com/ralleh-ai/flow/releases) and extract its `flow` folder to the same destination. The main branch can include newer guidance. [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+The part of the Flash-era web worth borrowing is how deliberately one scene handed you to the next. Today's browser gives you that control over real forms, live data, and keyboard focus. In the price editor, JavaScript decides which save finished. The DOM keeps the row and its input in place. CSS gives the outgoing “Saving” indicator an exit and the confirmed price an entrance in the same reserved space. You can already be editing the next row while the first one settles.
 
-**macOS, Linux, Git Bash**
+Give motion a job and Flow can design the curve around it. A quadratic ease-in (`t²`) starts gently and accelerates as the old indicator leaves. A quadratic ease-out (`1 − (1 − t)²`) makes the arriving value cover most of its travel early and settle where you need to read it. At half the time, one has covered a quarter of its distance and the other three quarters. That difference is something you can actually see and tune.
 
-```sh
-git clone https://github.com/ralleh-ai/flow.git
-mkdir -p "$HOME/.claude/skills"
-cp -R flow/.claude/skills/flow "$HOME/.claude/skills/"
+```text
+/flow refine the save confirmation. Try a small punch on the checkmark
+as it lands. Compare it with a quiet fade on the same save. Let me
+start another edit halfway through either version. With reduced motion,
+show the confirmation in place.
 ```
 
-**Windows PowerShell**
+“Punch,” “ricochet,” and “skip” are directions you can give, like notes to an animator. A punch might briefly scale a checkmark. A ricochet might let a dragged tile rebound once at its boundary. A skip might move a selection marker in two quick hops. Ask Flow to tune distance, duration, and the join between movements against the real interaction. The person at the keyboard should never have to wait for the flourish. [Motion and easing](.claude/skills/flow/references/transitions.md)
 
-```powershell
-git clone https://github.com/ralleh-ai/flow.git
-$skills = Join-Path $HOME '.claude/skills'
-New-Item -ItemType Directory -Force -Path $skills | Out-Null
-Copy-Item -Recurse -Path flow/.claude/skills/flow -Destination $skills
-```
+## Make Flow yours
 
-Open Claude Code in your project and type `/flow`. If you just added the skill and it is missing from the command menu, start a fresh session.
+Treat the copy in your project as a starting point. Give it a screen you love and point to the exact decision you want to borrow. *“Keep the active record in view while its details change”* gives Claude something it can apply to tomorrow's screen. *“Make it premium”* leaves rather a lot to chance.
 
-## Develop Flow
+1. **Keep product taste close to the product.** Put a few concrete preferences in your project's `CLAUDE.md`. For example, “Align currency on the decimal. Reserve accent color for the row I can act on. Let the surrounding table stay still when a value changes.”
+2. **Teach your copy with an example.** Save an accepted `.flow` beside a reference image or a replayable prototype. Add one sentence explaining what won you over. If you want that judgment applied on every review, adapt your copy of the [craft guide](.claude/skills/flow/references/craft.md), [structure guide](.claude/skills/flow/references/structure.md), or [skinning guide](.claude/skills/flow/references/skinning.md).
+3. **Test whether the lesson travels.** Give Flow a different screen and the same brief. If “keep the active record in view” helps it design a better booking editor, keep the rule. If every booking screen suddenly looks like a price table, narrow the example.
 
-[Authoring and release checks](dev/README.md) covers unit tests, browser rehearsals, the Claude Code loader, and archive validation. The [coaching evaluation](dev/evals/effectiveness-result.md) includes its scope and model-judge limitations. See the [changelog](CHANGELOG.md) for release history.
-
-[MIT license](LICENSE)
+For a hands-on starting point, open the [contact form](.claude/skills/flow/assets/examples/save-contact/) or the [vendor wizard](.claude/skills/flow/assets/examples/vendor-wizard/). Each folder pairs a readable script with a page you can play. If you're changing the skill itself, see the [development checks](dev/README.md). [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
