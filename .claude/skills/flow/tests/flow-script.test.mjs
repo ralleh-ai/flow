@@ -1,9 +1,119 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { spawnSync } from 'node:child_process'
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { mermaid, readback, revdiff } from '../scripts/component-spec.mjs'
 import { parse, lint, paths, checklist, diff, skeleton, stability } from '../scripts/flow-script.mjs'
 
 const example = await readFile(new URL('../assets/examples/save-contact/save-contact.flow', import.meta.url), 'utf8')
+const specHeader = `# COMPONENT  Contact form
+# PURPOSE    Save a new contact
+# CONTEXT    Contacts workspace, writes to the current address book
+# STATES     New contact, list shown
+# RENDER     START, 1, 2a, END
+# OPEN       Should Back reopen the form?
+`
+
+test('a flow file with the full component header lints clean', () => {
+  assert.deepEqual(lint(parse(specHeader + example)), [])
+})
+
+test('the component header preserves the beat and path counts', () => {
+  const script = parse(example)
+  const withHeader = parse(specHeader + example)
+  assert.equal(withHeader.beats.length, script.beats.length)
+  assert.equal(paths(withHeader).length, paths(script).length)
+})
+
+const drawer = `# COMPONENT  Chat drawer
+# PURPOSE    Send a question
+# CONTEXT    Current team's workspace
+# STATES     Ready, Replied
+# RENDER     START, 1, 8, END
+# OPEN       Should a failed send keep the draft?
+FLOW Ask a question
+START Ready
+1  user types a message and presses Enter (assumed)
+   ? if the message is not empty
+   -> The message box: readonly
+   ~> POST /messages (one request)
+2  system: response 201
+   -> The message box: editable (assumed)
+   @ focus -> [Message box] · announce "Sent"
+2a system: response 422 (added)
+   -> The draft: kept
+*  user presses Enter again -> second request: ignored (added)
+*  user leaves the drawer -> reply: retained
+END Replied
+`
+
+test('settled lint rejects unresolved drawer behavior until the decisions are cleared', async t => {
+  const scratch = await mkdtemp(path.join(tmpdir(), 'flow-settled-'))
+  t.after(() => rm(scratch, { recursive: true, force: true }))
+  const file = path.join(scratch, 'chat-drawer--ask.flow')
+  const cli = fileURLToPath(new URL('../scripts/flow-script.mjs', import.meta.url))
+  const run = (...args) => spawnSync(process.execPath, [cli, 'lint', ...args], { encoding: 'utf8' })
+  await writeFile(file, drawer)
+  assert.equal(run(file).status, 0)
+  const unsettled = run(file, '--settled')
+  assert.equal(unsettled.status, 1)
+  for (const diagnostic of ['Open decision', 'unknown moment "8"', 'Beat 1 has unresolved (assumed)',
+    'Beat 2 has unresolved (assumed)', 'Beat 2a has unresolved (added)', 'Any-time event "user presses Enter again" has unresolved (added)']) {
+    assert.ok(unsettled.stdout.includes(diagnostic), unsettled.stdout)
+  }
+  await writeFile(file, drawer.replace(/ \((added|assumed)\)/g, '').replace('# OPEN       Should a failed send keep the draft?', '# OPEN').replace(', 8,', ', 2a,'))
+  const settled = run('--settled', file)
+  assert.equal(settled.status, 0, settled.stdout)
+  assert.match(settled.stdout, /5 beats, 4 paths, 0 errors, 0 warnings/)
+  assert.deepEqual(await readdir(scratch), ['chat-drawer--ask.flow'])
+})
+
+test('readback includes the guard, the substituted beat and each any-time event in plain words', () => {
+  const lines = readback(parse(drawer)).split('\n')
+  assert.equal(lines.length, 5)
+  assert.match(lines[0], /^1\. You type a message and press Enter/)
+  assert.match(lines[0], /only if the message is not empty\.$/)
+  assert.match(lines[2], /Beat 2a replaces beat 2/)
+  assert.match(lines[3], /^Any time\. You press Enter again/)
+  assert.match(lines[4], /^Any time\. You leave the drawer/)
+  assert.doesNotMatch(lines.join('\n'), /->|→|~>|⇢|◎|·|\[/)
+})
+
+test('revision diff keys changes by beat and treats simultaneous line order as equivalent', () => {
+  const reordered = drawer.replace('   -> The message box: readonly\n   ~> POST /messages (one request)',
+    '   ~> POST /messages (one request)\n   -> The message box: readonly')
+  assert.equal(revdiff(parse(drawer), parse(reordered)), 'No beat changes.')
+  const edited = reordered.replace('The draft: kept', 'The draft: cleared')
+    .replace('*  user leaves the drawer -> reply: retained\n', '')
+    .replace('END Replied', '3  user opens the drawer -> The draft: shown\nEND Replied')
+  const report = revdiff(parse(drawer), parse(edited))
+  assert.match(report, /^2a changed\n  - change: The draft: kept\n  \+ change: The draft: cleared/m)
+  assert.match(report, /^3 added: user opens the drawer/m)
+  assert.match(report, /^\* user leaves the drawer removed/m)
+  assert.doesNotMatch(report, /^1 changed/m)
+  const sequential = drawer.replace('   ~> POST /messages (one request)', '   ~> then POST /messages (one request)')
+  const moved = sequential.replace('   -> The message box: readonly\n   ~> then POST /messages (one request)',
+    '   ~> then POST /messages (one request)\n   -> The message box: readonly')
+  assert.match(revdiff(parse(sequential), parse(moved)), /^1 changed\n  Then steps reordered:/)
+})
+
+test('Mermaid diagrams label resting states, route branches and isolate flow IDs', async () => {
+  const examples = new URL('../assets/examples/', import.meta.url)
+  const flows = await Promise.all((await readdir(examples)).map(async name =>
+    parse(await readFile(new URL(`${name}/${name}.flow`, examples), 'utf8'))))
+  assert.ok(flows.length > 0)
+  const diagram = mermaid([parse(drawer), ...flows])
+  assert.match(diagram, /^stateDiagram-v2\n/)
+  assert.match(diagram, /Flow1_Beat1 --> Flow1_Beat2a : system: response 422/)
+  assert.match(diagram, /note right of Flow1_Start : Any time/)
+  for (let index = 1; index <= flows.length + 1; index++) {
+    assert.ok(diagram.includes(`[*] --> Flow${index}_Start`))
+    assert.ok(diagram.includes(`Flow${index}_End --> [*]`))
+  }
+})
 
 test('the worked example parses into beats and paths and lints clean', () => {
   const script = parse(example)

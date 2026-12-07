@@ -79,6 +79,10 @@ Open questions: Is the save a route change, so that Back returns to an empty for
 | Command | Output |
 | --- | --- |
 | `node scripts/flow-script.mjs lint <file>` | Structure errors, vague words such as "inactive" or "locks", missing failure branch, missing any-time event, missing focus line |
+| `. lint <file> --settled` | Also fails on unresolved `(added)` or `(assumed)` markers, a filled `OPEN` comment, or a `RENDER` reference outside `START`, `END` and the file's beats |
+| `. readback <file>` | Plain words for each beat and any-time event, including which main beat a branch replaces |
+| `. revdiff <old.flow> <new.flow>` | Added, removed and changed beats, keyed by beat ID. Reordering simultaneous lines does not count as a change |
+| `. mermaid <file...>` | One `stateDiagram-v2` with distinct state IDs for each flow. Any-time events appear as notes because the script may not name their source state |
 | `… checklist <file>` | The reviewer table: one row per observable line, with how to observe it |
 | `… skeleton <file>` | A Playwright test outline, one test per path, with TODOs to adapt to the host's runner |
 | `… events <file>` | Proposed analytics event names per beat |

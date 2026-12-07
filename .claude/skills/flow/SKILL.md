@@ -1,7 +1,7 @@
 ---
 name: flow
-description: 'Design, describe, prototype and verify stateful interactive web UI where async work, interruptions or direct manipulation can lose the user''s place: submit-and-wait forms, multi-step wizards, uploads, live queues, inline editing, drag-and-drop, media players, chat, racing search results, rule editors. Use when a user narrates a flow ("click, spinner, form locks, list"), asks how a component should behave, wants a page reviewed for interaction ideas, wants loading, empty, error, undo or focus states designed or tested, reports UI that jumps, flickers or rebuilds, wants a polished finish, wants a component skinned with swappable images ("chrome steel, rusted buttons"), wants a screen''s parent and child parts organized, asks to see a layout or a what-if as a quick image preview, shares a UI screenshot to borrow from or critique, or uses game-feel terms. Also coaches: drawing out needs, brainstorming, choosing a direction. Web interfaces only, any stack (React, Vue, Svelte, plain HTML). Not for static decoration.'
-argument-hint: "[coach|describe|review-page|explore|structure|prototype|preview|skin|refine|audit|integrate] <brief, flow or page>"
+description: 'Design, describe, prototype and verify stateful interactive web UI for async work, interruptions and direct manipulation: forms, wizards, uploads, live queues, inline editing, drag-and-drop, media players, chat, racing search results, rule editors. Use for "spec a component", "text only", "before we render", or when a user narrates a flow ("click, spinner, form locks, list"), asks how a component should behave, wants a page reviewed for interaction ideas, wants loading, empty, error, undo or focus states designed or tested, reports UI that jumps, flickers or rebuilds, wants a polished finish, wants a component skinned with swappable images ("chrome steel, rusted buttons"), wants a screen''s parent and child parts organized, asks to see a layout or a what-if as a quick image preview, shares a UI screenshot to borrow from or critique, or uses game-feel terms. Also coaches: drawing out needs, brainstorming, choosing a direction. Web interfaces only, any stack. Not for static decoration.'
+argument-hint: "[coach|describe|spec|review-page|explore|structure|prototype|preview|skin|refine|audit|integrate] <brief, flow or page>"
 ---
 
 # flow: interaction design for web UI
@@ -22,6 +22,7 @@ Use the explicit mode when supplied. Otherwise choose the smallest deliverable t
 | --- | --- |
 | Coach or brainstorm | Follow [coaching](references/coaching.md). Reflect the job and surface the next design decision or one to two questions that would change it. |
 | Describe what happens | Give an [interaction script](references/interaction-narratives.md). Mark assumptions and added branches and name a falsifying check for each important path. |
+| Describe a component in text only (`spec`) | Deliver a [component spec](references/component-spec.md): the comment header and one or more `.flow` interaction scripts. Run `lint` separately on each file and report a lint line for each. Stop there. Render nothing, build nothing, start no server. |
 | Review a page for ideas | Follow [page review](references/page-review.md). Give observations, three to seven ranked ideas, and the cheapest test for the leading idea. |
 | Explore compositions | Follow [composition](references/composition.md). Give a signature sequence, two materially different options if the choice is open, and a recommendation with one cheap test. |
 | Structure a screen | Follow [structure](references/structure.md). Map the relevant parts, owners, sizing and layers and name the relationship that needs attention. |
@@ -49,6 +50,7 @@ Read only what the request needs.
 | Group | Need | Read |
 | --- | --- | --- |
 | Flows | Turn prose into a flow, explain behavior, derive tests, notation and tooling | [interaction scripts](references/interaction-narratives.md) |
+| | Settle a component's behavior in text before rendering | [component spec](references/component-spec.md) |
 | | Starting scripts: toggle, typeahead, autosave, dialog, undo, wizard, inline edit, swipe, live feed, long job, first item, last item, zero results | [example scripts](references/example-scripts.md) |
 | | Proven surfaces and the rehearsal that exposes each one's defects | [pattern index](references/patterns.md) |
 | Decide | Coach early thinking, brainstorm, choose when (and when not) to use each capability | [coaching](references/coaching.md) |
@@ -76,7 +78,7 @@ All run from this skill (`${CLAUDE_SKILL_DIR}`) and leave the user's project unt
 
 | Tool | Use |
 | --- | --- |
-| `scripts/flow-script.mjs` | `lint`, `checklist`, `skeleton`, `events` and `diff` for a `.flow` interaction script; `stability` for a recorded trace: rebuilt lists, flicker, flashes, false empty states, jumps, lost focus (Node 20+) |
+| `scripts/flow-script.mjs` | `lint`, `lint --settled`, `readback`, `revdiff`, `mermaid`, `checklist`, `skeleton`, `events` and `diff` for `.flow` scripts. `stability` checks recorded traces for rebuilt lists, flicker, false empty states, jumps and lost focus. Node 20+. |
 | `scripts/craft-audit.js` | Injected geometry and markup audit: `flowCraft.table()` lists mismatched heights, near-miss edges, browser validation, icon buttons without tooltips, small or oversized targets, distant feedback and unpaged lists |
 | `scripts/flow-trace.js` | Read-only recorder injected into a page; `flowTrace.summary()` prints what happened |
 | `scripts/preview.mjs` | One PNG of a page: a state, a what-if (`--css`) or several states in one labeled strip (`--state`), optionally cropped to one element |

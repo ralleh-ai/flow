@@ -15,9 +15,13 @@ Don't make one for:
 - behavior that only shows in motion or over time (use a prototype or a trace, [verification](verification.md))
 - a picture you already showed that has not changed
 
-Always make one when asked ("show me", "what would it look like"), even for a rough sketch.
+Always make one when asked ("show me", "what would it look like"), even for a rough sketch. For a component spec, follow the explicit render handoff below.
 
 **One image per answer.** A strip of states counts as one. Add a second only when comparing is the question ("before and after", "A or B") or the person asks. Don't render variants nobody asked for.
+
+## Render from a settled spec
+
+Wait until the person asks to render, even when a component spec is ready. Run `node "${CLAUDE_SKILL_DIR}/scripts/flow-script.mjs" lint <file.flow> --settled` on each spec file involved. If it fails, report the decisions or corrections needed and keep the review in text. Use the `.flow` as the source of truth. Edit behavior changes there first, then redo the visual. Use one scene or one labeled `preview.mjs --state` strip limited to the `RENDER` moments. Add other states on request. In the caption, identify the beats and states shown and those left out. A still image proves appearance only.
 
 ## Commands
 

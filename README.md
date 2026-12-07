@@ -36,6 +36,7 @@ The bundled scripts need Node 20 or later. Image previews borrow a browser you a
 
 ```text
 /flow describe: the user clicks Save, the button shows a spinner, the form locks, then the list appears
+/flow spec chat drawer
 /flow audit why the orders list jumps when it refreshes
 /flow structure our review screen: queue, inspector, approve/reject, toasts, filter menu
 /flow what if the top bar was on the side?
@@ -74,8 +75,8 @@ Each example pairs an interaction script (`.flow`) with the page that implements
 ```text
 .claude/skills/flow/        the skill: copy this folder to install
   SKILL.md                  entry point: what to deliver for each kind of request
-  references/               21 guides, loaded only when needed
-  scripts/                  flow-script (lint, diff, stability), flow-trace (recorder), craft-audit,
+  references/               Guides, loaded only when needed
+  scripts/                  flow-script (spec and trace tools), flow-trace (recorder), craft-audit,
                             preview (images), workbench, tune-panel
   assets/examples/          the four worked examples
   assets/workbench/         four prototype scenes with named moments
@@ -100,7 +101,7 @@ In a blind multi-turn coaching evaluation, answers with the skill scored 14/14 a
 
 ```sh
 node --test .claude/skills/flow/tests/*.test.mjs
-SCENE_PLAYWRIGHT=<path to a playwright package> node dev/release.mjs 2.8.1 --with-browser --with-claude
+SCENE_PLAYWRIGHT=<path to a playwright package> node dev/release.mjs 2.9.0 --with-browser --with-claude
 ```
 
 `release.mjs` runs these checks:
