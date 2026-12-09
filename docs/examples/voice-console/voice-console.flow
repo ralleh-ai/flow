@@ -1,12 +1,12 @@
 # COMPONENT  Vector voice chat
 # PURPOSE    Prepare Maya’s cover-stock approval before Jordan releases the plates.
-# CONTEXT    Northline Press proof review at 14:00. The operator may already be composing when a shortcut is needed.
+# CONTEXT    Northline Press proof review at 2:00 PM, prepared from 1:35. The operator may already be writing when a shortcut is needed.
 # STATES     Ready, Listening, Thinking, Speaking; Shortcuts closed or open; empty or unfinished draft
-# RENDER     12, 8, 10
+# RENDER     8, 10, 12
 # OPEN
 
 FLOW   Converse with Vector
-START  Ready, dark desktop, mic muted, [Shortcuts] collapsed, [Call prep], [Call notes] and [Contacts] visible
+START  Ready, dark desktop, mic muted, [Shortcuts] collapsed in the header; [Call prep] (1 of 3 done), [Call notes] and [Contacts] in the right column
 
 # Voice and text
 1  user activates [Unmute microphone]
@@ -14,7 +14,7 @@ START  Ready, dark desktop, mic muted, [Shortcuts] collapsed, [Call prep], [Call
    -> [Unmute microphone]: changes to [Mute microphone]
    -> voice status: "Listening"
 
-2  user submits [Message Vector]
+2  user presses Enter or activates [Send message] in [Message Vector]
    ? message contains text
    -> transcript: appends one labeled user bubble and scrolls to the latest turn
    -> [Message Vector]: becomes empty after submission, keeps focus
@@ -32,7 +32,7 @@ START  Ready, dark desktop, mic muted, [Shortcuts] collapsed, [Call prep], [Call
    -> voice status: "Speaking"
 
 4  system finishes the assistant reply
-   -> output visual: settles into its idle contour
+   -> output visual: settles into its still idle contour
    -> voice status: "Ready" when muted, "Listening" when unmuted
 
 5  user activates [Mute microphone]
@@ -41,52 +41,52 @@ START  Ready, dark desktop, mic muted, [Shortcuts] collapsed, [Call prep], [Call
 
 6  user activates [Speak sample reply]
    -> output visual: pulses for one replay of the sample response
-   -> voice status: "Speaking" until replay ends
-
-# Shortcut discovery
-7  user activates [Shortcuts]
-   -> shortcuts: opens a panel beside its trigger with three actions
-   -> desktop transcript: leaves room beside the panel for the visible messages
-   -> desktop pop-out: overlays [Call prep] and [Call notes] without shifting the right rail
-   -> [Call prep]: covered task controls leave the keyboard order until the panel closes
-   -> [Shortcuts]: expanded; focus moves to the first shortcut
-
-8  user activates [Next shortcuts] or [Previous shortcuts]
-   -> shortcuts: replaces the three visible actions without moving the panel
-   -> keyboard: focus moves to the first action on the new page; Tab advances through the three actions
-   -> [Ask for sign-off]: shows the exact question that choosing it will append
-   -> pagination: shows "1 / 2" or "2 / 2" and disables the unavailable arrow
-
-9  user chooses an item in [Shortcuts]
-   -> composer: appends the selected prompt after any existing draft, separated by whitespace
-   -> transcript: keeps its current turns until the operator sends
-   -> shortcuts: closes and resets to page one
-   @ focus -> [Message Vector]
-
-9a user dismisses [Shortcuts] with Escape on page two
-   -> composer: keeps the unfinished draft verbatim
-   -> checklist: keeps the completed tasks
-   -> shortcuts: closes and resets to page one
-   @ focus -> [Shortcuts]
-
-# Responsive preview
-10 user previews at phone width in light mode
-   -> profile, signal panel and conversation: stack in reading order
-   -> composer: wraps the combined draft beneath the scrollable transcript
-   -> shortcuts: opens below the same header trigger
-   -> [Call prep], [Call notes] and [Contacts]: stack beneath the conversation and composer in the same order
+   -> voice status: "Speaking" until the replay ends
 
 # Call preparation
-11 user checks or unchecks a task in [Call prep]
+7  user checks or unchecks a task in [Call prep]
    -> checklist item: shows its checked state and keeps focus
-   -> transcript agenda: marks the matching source line complete or incomplete in place
+   -> transcript agenda: marks the matching line of Vector's reply complete or incomplete in place
    -> completion count: shows how many of the three tasks are done
    -> chat and shortcuts: keep their current state
 
-12 user types "Before Jordan releases the plates:" after checking the second task
-   -> composer: shows the unfinished draft
-   -> [Call prep]: shows two of three complete
+8  user checks the second task and types "Before Jordan releases the plates:"
+   -> [Call prep]: "2 / 3 done"; only "Get Maya's sign-off" stays open
+   -> [Message Vector]: shows the unfinished draft, nothing sent
 
-*  user presses Escape with [Shortcuts] open -> panel: closes, focus returns to [Shortcuts]
+# Shortcuts over the work
+9  user activates [Shortcuts]
+   -> [Shortcuts]: aria-expanded=true
+   -> shortcuts panel: opens under its trigger with three actions and "1 / 2"
+   -> desktop panel: overlays [Call prep] and [Call notes]; the voice monitor, transcript, composer and [Contacts] keep their positions
+   -> [Call prep]: covered task controls leave the keyboard order until the panel closes
+   @ focus -> first action on the page
+
+10 user activates [Next shortcuts]
+   -> shortcuts panel: replaces the three actions without moving; "2 / 2"; [Next shortcuts] disabled
+   -> [Ask for sign-off]: shows the exact question that choosing it will add
+   @ focus -> first action on page two; Tab reaches [Ask for sign-off] in two presses
+
+11 user chooses [Ask for sign-off]
+   -> [Message Vector]: "Before Jordan releases the plates: Maya, can you confirm the uncoated stock in writing by 3:30?"
+   -> transcript: unchanged; nothing is sent until Enter or [Send message]
+   -> shortcuts panel: closes and resets to page one; [Shortcuts] aria-expanded=false
+   @ focus -> [Message Vector], caret at the end
+
+11a user presses Escape on page two
+   -> [Message Vector]: keeps the unfinished draft verbatim
+   -> [Call prep]: keeps "2 / 3 done"
+   -> shortcuts panel: closes and resets to page one; [Shortcuts] aria-expanded=false
+   @ focus -> [Shortcuts]
+
+# Same session on a phone
+12 user narrows the window to 410 px and switches to light mode
+   -> profile, compact voice monitor and conversation: stack in reading order
+   -> [Message Vector]: wraps the whole combined draft beneath the transcript, still unsent
+   -> [Call prep], [Call notes] and [Contacts]: stack beneath the composer in that order; "2 / 3 done"
+   -> page: no horizontal scrolling
+   -> shortcuts panel: opens below the same header trigger when activated
+
+*  user presses Shift+Enter in [Message Vector] -> composer: inserts a line break, nothing sent
 *  user enables reduced motion -> input and output signals: use steady indicators
-END    Ready or Listening, conversation visible, composer available
+END    Ready, draft complete and unsent, two of three prep tasks done, focus in [Message Vector]
