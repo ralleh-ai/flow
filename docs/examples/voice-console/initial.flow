@@ -1,5 +1,5 @@
 # COMPONENT  Vector voice chat
-# PURPOSE    Prepare for a 14:00 cover-stock decision with Maya at Northline Press.
+# PURPOSE    Prepare for a 2:00 PM cover-stock decision with Maya at Northline Press.
 # CONTEXT    Desktop voice desk with the 25-minute prep agenda in the reply and three permanent shortcuts.
 # STATES     Ready, Listening, Replying
 # RENDER     START
@@ -34,7 +34,7 @@ START  Ready, desktop dark, microphone muted, three shortcuts visible in the rig
 6  user activates [Speak sample reply]
    -> output visual: pulses for one replay of the sample response
 
-9  user chooses a shortcut in the right rail
+7  user chooses a shortcut in the right rail
    -> composer: appends the selected prompt after any existing draft without sending it
    @ focus -> [Message Vector]
 

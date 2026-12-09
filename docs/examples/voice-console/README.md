@@ -1,37 +1,31 @@
 # Vector · Press proof review
 
-Four passes on one decision. Use the prompts in order, then try the interruption yourself.
+The worked example behind the root README's [four-turn walkthrough](../../README.md#watch-one-design-change-in-four-turns). The prompts and images live there. This folder holds what made them.
 
-### 1 · A desk for one decision
+| File | What it is |
+| --- | --- |
+| [initial.flow](initial.flow) | The first sketch: three permanent shortcuts in the right column |
+| [voice-console.flow](voice-console.flow) | The revised interaction: prep, notes and contacts in the column, Shortcuts over the work, both endings, the phone |
+| [preview.html](preview.html) | The working preview. Open it from a checkout; it needs no server or packages. `?version=1` shows the first sketch, `?theme=light` the light theme. |
+| [FLOW.md](FLOW.md) | Both endings to try by hand, with the keys and what should happen |
+| `dark-desktop.png`, `call-workspace.png`, `shortcuts-open.png`, `light-mobile.png` | The four frames, written by the rehearsal |
 
-> /flow We go to press at four. At two, Maya has to approve the cover stock. Build Vector, a voice desk I can use to prep that call. Put its mic meter and output orb on the left, our conversation in the middle and three shortcuts on the right. Have Vector tell me what Maya needs to decide, then break my 25 minutes of prep into three jobs. Write the flow, then show me the dark desktop with the mic muted.
+| Frame | Spec | What the rehearsal checks before saving it |
+| --- | --- | --- |
+| [dark-desktop.png](dark-desktop.png) | [initial START](initial.flow#L9) | Three permanent shortcuts in the column |
+| [call-workspace.png](call-workspace.png) | [beat 8](voice-console.flow#L53) | Two of three tasks checked in the prep and in Vector's reply; the unfinished draft |
+| [shortcuts-open.png](shortcuts-open.png) | [beat 10](voice-console.flow#L65) | Page 2 of 2; "Ask for sign-off" focused; the panel covers prep and notes; contacts, composer and column don't move |
+| [light-mobile.png](light-mobile.png) | [beat 12](voice-console.flow#L83) | Same session at 410 px in light mode: the whole draft, 2 / 3 done, nothing sent, no horizontal scroll |
 
-[![Northline Press conversation flanked by a quiet voice monitor and three permanent shortcuts](dark-desktop.png)](initial.flow)
+Between frames 3 and 4 the rehearsal presses Escape ([beat 11a](voice-console.flow#L76)) and checks that the draft is unchanged and focus is back on Shortcuts. It then chooses "Ask for sign-off" ([beat 11](voice-console.flow#L70)) and checks that the question follows the draft after one space, the panel is closed, the caret is at the end and nothing is sent. At the end, Enter sends exactly one message.
 
-The transcript holds the whole plan. Try finding the one thing Maya still owes you while the shortcut column sits idle.
+From the repository root, with Node.js 20 or later and Playwright:
 
-### 2 · Give the call the right rail
+```sh
+node .claude/skills/flow/scripts/flow-script.mjs lint docs/examples/voice-console/voice-console.flow --settled
+node .claude/skills/flow/scripts/flow-script.mjs revdiff docs/examples/voice-console/initial.flow docs/examples/voice-console/voice-console.flow
+node dev/tests/vector.mjs            # check both endings and all four frames
+node dev/tests/vector.mjs --capture  # the same, and rewrite the PNGs
+```
 
-> I need that space during the call. Put Shortcuts behind a button at the top right. Pull the three jobs out of the reply into Call prep. Put Maya’s stock preference and Jordan’s deadline in Call notes. Keep their names and roles just below. Checking off a task should mark its source line in the conversation. Check off the first two tasks. I’ve started typing “Before Jordan releases the plates:” — leave that in the composer. Show me this moment with Shortcuts closed.
-
-[![Two completed tasks, the client’s preference, the production deadline and an unfinished draft](call-workspace.png)](voice-console.flow)
-
-Follow the last unchecked line across the desk. Maya still owes you sign-off. Her stock preference and Jordan’s deadline are both in view while you write.
-
-### 3 · Interrupt me halfway through a sentence
-
-> Open Shortcuts over my prep and notes. I still need to see my draft and who’s on the call. Give me three actions per page. Let me read the exact approval question before choosing it. Show page two with “Ask for sign-off” selected by keyboard. If I press Escape, keep every word. If I choose the action, add the question after my draft and put the cursor at the end. I’ll decide when to send.
-
-[![Page two overlaps the working rail with Ask for sign-off focused and the unfinished draft visible](shortcuts-open.png)](voice-console.flow)
-
-Compare the composer and the position of the rail with the previous frame. The keyboard highlight marks the next action. One keystroke can now take this scene in two different directions.
-
-### 4 · Take the unfinished work onto a phone
-
-> Choose “Ask for sign-off.” Now show this same session at 410 pixels in light mode. Keep my two completed tasks marked in both places. Wrap my whole draft so I can read it before sending. Keep the voice monitor small, the conversation scrollable and the prep, notes and contacts beneath it. I should still have exactly one task left.
-
-[<img src="light-mobile.png" width="330" alt="Light mobile workspace with the complete unsent approval question and two of three tasks checked">](voice-console.flow)
-
-Read the draft from beginning to end. The operator’s opening words and the shortcut’s question sit in one editable message. Maya’s approval is still outstanding.
-
-[Rehearse both endings](FLOW.md)
+Desktop frames are 1240 × 720 CSS px at 2×, cropped to the desk. The phone frame is the full page at 410 CSS px and one image pixel per CSS pixel. Voice signals, replies and the clock are fixtures.

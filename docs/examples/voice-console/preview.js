@@ -8,9 +8,9 @@ const shortcuts = [
   { icon: "calendar", title: "Check my calendar", detail: "Find a gap today", prompt: "Where do I have 25 minutes free today?" },
   { icon: "note", title: "Summarize notes", detail: "Get the key decisions", prompt: "Summarize the decisions from my last meeting." },
   { icon: "check", title: "Make a checklist", detail: "Turn this reply into tasks", prompt: "Turn your last reply into a checklist." },
-  { icon: "calendar", title: "Check the cutoff", detail: "Confirm the plate deadline", prompt: "When does Jordan need the approved stock?" },
+  { icon: "calendar", title: "Check the cutoff", detail: "Confirm the plate deadline", prompt: "When does Jordan need Maya’s written approval?" },
   { icon: "note", title: "Draft a follow-up", detail: "Start an email reply", prompt: "Draft a follow-up email from the client call." },
-  { icon: "check", title: "Ask for sign-off", prompt: "Maya, can you sign off on the cover stock?" },
+  { icon: "check", title: "Ask for sign-off", prompt: "Maya, can you confirm the uncoated stock in writing by 3:30?" },
 ];
 const shortcutPanel = document.getElementById("shortcuts");
 const callPrep = document.getElementById("callPrep");

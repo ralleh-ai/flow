@@ -2,7 +2,7 @@
 
 > “Move those shortcuts out of the way. I need that space for my call notes.”
 
-![Vector, a dark voice desk. A voice monitor sits on the left and the conversation about Maya's stock approval fills the middle. The right column holds Call prep with two of three tasks checked, Call notes and Contacts. The message box reads "Before Jordan releases the plates:" and a Shortcuts button sits in the top right.](docs/examples/voice-console/call-workspace.png)
+[![Vector, a dark voice desk. A voice monitor sits on the left and the conversation about Maya's stock approval fills the middle. The right column holds Call prep with two of three tasks checked, Call notes and Contacts. The message box reads "Before Jordan releases the plates:" and a Shortcuts button sits in the top right.](docs/examples/voice-console/call-workspace.png)](docs/examples/voice-console/voice-console.flow#L53)
 
 That sentence produced this desk: the shortcuts went behind a button, and their column now holds the call prep, the notes and the people on the job. Flow is a skill for Codex and Claude Code that lets you design an interface this way. Describe how it should behave, revise in plain words, look at the moment worth judging, and ask for a working prototype when you need to feel it. Your next direction can be just as ordinary: *“What happens to my sentence if I open Shortcuts?”*
 
@@ -75,87 +75,83 @@ You've asked for three different things: a sequence you can edit, a frame you ca
 
 ## Watch one design change in four turns
 
-Here's the same method on Vector, a voice desk for preparing a client call. Each picture was captured from the [working preview](docs/examples/voice-console/preview.html) by a [rehearsal](dev/tests/vector.mjs) that drives the real controls and checks the result before saving the image.
+Here's the same method on Vector, a voice desk for preparing a client call. Each picture was captured from the [working preview](docs/examples/voice-console/preview.html) by a [rehearsal](dev/tests/vector.mjs) that drives the real controls and checks the result before saving the image. Click a picture to open the line of the spec it shows.
 
 ### 1 · A desk for one decision
 
 ```text
-/flow We go to press at four. At two, Maya has to approve the cover stock.
-Build Vector, a voice desk I can use to prep that call. Put its mic meter
-and output orb on the left, our conversation in the middle and three
-shortcuts on the right. Have Vector tell me what Maya needs to decide,
-then break my 25 minutes of prep into three jobs. Write the flow, then
-show me the dark desktop with the mic muted.
+/flow We go to press at four, and at two Maya has to approve the cover
+stock. Make me Vector, a voice desk for prepping that call. Put Vector's
+profile across the top, a small mic meter and wireframe speaking orb on the
+left, our conversation in the middle, and three shortcuts on the right.
+Have Vector tell me what Maya needs to approve and split my 25 minutes into
+three jobs. Write the interaction first, then show me the desktop with the
+mic muted.
 ```
 
-![The first Vector desk in dark mode. On the left, a voice monitor with a still wireframe orb, a Ready badge and a muted mic meter. In the middle, the Press proof review: Vector says to get Maya's stock approval and lists three timed prep jobs. On the right, a Shortcuts column with Check my calendar, Summarize notes and Make a checklist. The message box is empty.](docs/examples/voice-console/dark-desktop.png)
+[![The first Vector desk in dark mode. On the left, a voice monitor with a still wireframe orb, a Ready badge and a muted mic meter. In the middle, the 2:00 PM press proof review: Vector says to get Maya's stock approval in writing and lists three timed prep jobs. On the right, a Shortcuts column with Check my calendar, Summarize notes and Make a checklist. The message box is empty.](docs/examples/voice-console/dark-desktop.png)](docs/examples/voice-console/initial.flow#L9)
 
-The conversation carries the strongest type, so your eye lands on what Maya has to approve. Now look at the right column. It holds three general-purpose buttons and gets as much room as the plan itself, while the plan is stuck inside one reply.
+The conversation carries the strongest type, so your eye lands on what Maya has to approve. Now look at the right column. Three general-purpose buttons get as much room as the plan itself, and the plan is stuck inside one reply.
 
 ### 2 · Give the call the right column
 
 ```text
-I need that space during the call. Put Shortcuts behind a button at the
-top right. Pull the three jobs out of the reply into Call prep. Put Maya's
-stock preference and Jordan's deadline in Call notes. Keep their names and
-roles just below. Checking off a task should mark its source line in the
-conversation. Check off the first two tasks. I've started typing "Before
-Jordan releases the plates:", so leave that in the message box. Show me
-this moment with Shortcuts closed.
+I need that right column during the call. Move Shortcuts behind a button
+in the top right. Use the space for Call prep, Call notes, and Contacts.
+Pull the prep jobs from Vector's reply and tick them off there too. I've
+checked off two and started typing "Before Jordan releases the plates:".
+Show me the desk with Shortcuts closed.
 ```
 
-![The same desk and conversation. Shortcuts is now a button in the top right. The right column shows Call prep at 2 of 3 done, Call notes with Maya's preference for the warmer uncoated stock and Jordan's 16:00 deadline, and Contacts naming Maya Chen, who approves the stock, and Jordan Reyes, who releases the plates. The two finished jobs carry checkmarks in the conversation too. The message box reads "Before Jordan releases the plates:".](docs/examples/voice-console/call-workspace.png)
+[![The same desk and conversation. Shortcuts is now a button in the top right. The right column shows Call prep at 2 of 3 done, Call notes with Maya's preference for the warmer uncoated stock and Jordan's 3:30 PM deadline, and Contacts naming Maya Chen, who approves the stock, and Jordan Reyes, who releases the plates. The two finished jobs carry checkmarks in Vector's reply too. The message box reads "Before Jordan releases the plates:".](docs/examples/voice-console/call-workspace.png)](docs/examples/voice-console/voice-console.flow#L53)
 
-Compare it with image 1. The header, voice monitor, conversation and message box haven't moved. The column that held three idle buttons now answers three questions: what's left, what did we learn, and who decides. Follow the last unchecked line across the desk. Maya still owes you sign-off.
+Compare it with image 1. The header, voice monitor, conversation and message box haven't moved. The column that held three idle buttons now answers three questions: what's left, what did we learn, and who decides. Follow the one unchecked job across the desk. Maya still owes you sign-off, and the notes tell you exactly what to ask for.
 
 ### 3 · Interrupt me halfway through a sentence
 
 ```text
-Open Shortcuts over my prep and notes. I still need to see my draft and
-who's on the call. Give me three actions per page. Let me read the exact
-approval question before choosing it. Show page two with "Ask for sign-off"
-selected by keyboard. If I press Escape, keep every word. If I choose the
-action, add the question after my draft and put the cursor at the end.
-I'll decide when to send.
+Now open Shortcuts over the prep and notes. Keep my draft and the contacts
+in view. Give me three actions at a time. Show page two with "Ask for
+sign-off" focused so I can read the question before I choose it. Escape
+should take me back. Choosing it should add the question to what I've typed.
 ```
 
-![The Shortcuts panel open below its button, covering Call prep and Call notes. It shows page 2 of 2 with Check the cutoff, Draft a follow-up and Ask for sign-off. Ask for sign-off has the keyboard focus outline and shows its question, "Maya, can you sign off on the cover stock?". Contacts, the conversation and the unfinished message stay visible and in place.](docs/examples/voice-console/shortcuts-open.png)
+[![The Shortcuts panel open below its button, covering Call prep and Call notes. It shows page 2 of 2 with Check the cutoff, Draft a follow-up and Ask for sign-off. Ask for sign-off has the keyboard focus outline and shows its question, "Maya, can you confirm the uncoated stock in writing by 3:30?". Contacts, the conversation and the unfinished message stay visible and in place.](docs/examples/voice-console/shortcuts-open.png)](docs/examples/voice-console/voice-console.flow#L65)
 
 The panel covers the prep and notes from image 2, which is the cost of opening it. Contacts, the conversation and your unfinished sentence stay exactly where they were. One outline marks the focused action, and its full question is readable before you commit. From here, one key decides the scene: Escape returns you to the button with every word intact, and Enter adds the question to your sentence.
 
 ### 4 · Take the unfinished work onto a phone
 
 ```text
-Choose "Ask for sign-off." Now show this same session at 410 pixels in
-light mode. Keep my two completed tasks marked in both places. Wrap my
-whole draft so I can read it before sending. Keep the voice monitor small,
-the conversation scrollable and the prep, notes and contacts beneath it.
-I should still have exactly one task left.
+Choose "Ask for sign-off," then show me this on a phone in light mode.
+I want to read the whole message before sending it. Keep my two checks,
+make the voice monitor compact, and stack prep, notes, and contacts below
+the chat.
 ```
 
-![The same session on a 410 px wide phone in light mode. A compact voice monitor sits under the header. The conversation follows, then the message box: "Before Jordan releases the plates: Maya, can you sign off on the cover stock?". Call prep shows 2 of 3 done, followed by Call notes and Contacts.](docs/examples/voice-console/light-mobile.png)
+[![The same session on a 410 px wide phone in light mode. A compact voice monitor sits under the header. The conversation follows, then the message box: "Before Jordan releases the plates: Maya, can you confirm the uncoated stock in writing by 3:30?". Call prep shows 2 of 3 done, followed by Call notes and Contacts.](docs/examples/voice-console/light-mobile.png)](docs/examples/voice-console/voice-console.flow#L83)
 
 This is the same browser session, narrowed and switched to light. Read the message from beginning to end. Your opening words come first and the chosen question follows them. Nothing has been sent, the two checks survived the resize, and the page reads in the order you'd use it on the call.
 
 ## Read the spec behind it
 
-Here's what Flow wrote for choosing a shortcut, from [`voice-console.flow`](docs/examples/voice-console/voice-console.flow):
+Here's what Flow wrote for choosing a shortcut, from [`voice-console.flow`](docs/examples/voice-console/voice-console.flow#L70):
 
 ```text
-9  user chooses an item in [Shortcuts]
-   -> composer: appends the selected prompt after any existing draft, separated by whitespace
-   -> transcript: keeps its current turns until the operator sends
-   -> shortcuts: closes and resets to page one
-   @ focus -> [Message Vector]
+11 user chooses [Ask for sign-off]
+   -> [Message Vector]: "Before Jordan releases the plates: Maya, can you confirm the uncoated stock in writing by 3:30?"
+   -> transcript: unchanged; nothing is sent until Enter or [Send message]
+   -> shortcuts panel: closes and resets to page one; [Shortcuts] aria-expanded=false
+   @ focus -> [Message Vector], caret at the end
 
-9a user dismisses [Shortcuts] with Escape on page two
-   -> composer: keeps the unfinished draft verbatim
-   -> checklist: keeps the completed tasks
-   -> shortcuts: closes and resets to page one
+11a user presses Escape on page two
+   -> [Message Vector]: keeps the unfinished draft verbatim
+   -> [Call prep]: keeps "2 / 3 done"
+   -> shortcuts panel: closes and resets to page one; [Shortcuts] aria-expanded=false
    @ focus -> [Shortcuts]
 ```
 
-Each numbered beat pairs something a person does with what anyone can check afterwards. Beat 9 keeps your words, adds the question after them and sends nothing. Beat 9a is the way back. A designer can read it aloud and a developer can turn each line into an assertion. The [rehearsal](dev/tests/vector.mjs) does that for both endings, and it saves each image only after the checks before it pass.
+Each numbered beat pairs something a person does with what anyone can check afterwards. Beat 11 keeps your words, adds the question after them and sends nothing. Beat 11a is the way back. A designer can read it aloud and a developer can turn each line into an assertion. The [rehearsal](dev/tests/vector.mjs) does that for both endings, and it saves each image only after the checks before it pass.
 
 - [The first sketch](docs/examples/voice-console/initial.flow) and [the revised interaction](docs/examples/voice-console/voice-console.flow)
 - [The working preview](docs/examples/voice-console/preview.html), which opens from a checkout with no server or packages
@@ -177,7 +173,7 @@ Flow returns ranked observations and the cheapest test for the leading idea. It 
 
 ### Turn a named moment into a picture
 
-A spec's header names the moments worth drawing. Vector's revised spec says `# RENDER 12, 8, 10`: the unfinished draft, page two of Shortcuts and the phone. Ask for a preview once the spec is settled. Flow checks it with `lint --settled`, renders those moments as one image or one labeled strip, and names the beats it left out. A still image proves appearance only. [Component specs](.claude/skills/flow/references/component-spec.md) · [Image previews](.claude/skills/flow/references/previews.md)
+A spec's header names the moments worth drawing. Vector's revised spec says `# RENDER 8, 10, 12`: the unfinished draft, page two of Shortcuts and the phone. Ask for a preview once the spec is settled. Flow checks it with `lint --settled`, renders those moments as one image or one labeled strip, and names the beats it left out. A still image proves appearance only. [Component specs](.claude/skills/flow/references/component-spec.md) · [Image previews](.claude/skills/flow/references/previews.md)
 
 ### Rehearse timing, motion and interruptions
 
