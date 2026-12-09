@@ -74,34 +74,38 @@ try {
   await page.mouse.move(0, 0)
   await frame('stage-4-finished')
 
-  // The finished desk on a phone: no sideways scroll, one compact voice row, Join above the conversation,
-  // and one scroll for the page, so the whole conversation shows and nothing hides under the message box.
+  // Each stage on a phone: no sideways scroll, and from stage 2 one scroll for the page, so no turn hides under the
+  // message box. The finished desk also keeps Join above the conversation. Each first screen is kept for the hero.
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
-  await phone.goto(new URL('preview.html?stage=4', example).href)
-  assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal scroll')
+  for (const stage of [1, 2, 3, 4]) {
+    await phone.goto(new URL('preview.html?stage=' + stage, example).href)
+    assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `stage ${stage}: no horizontal scroll`)
+    if (stage >= 2) {
+      assert.ok(await phone.evaluate(() => { const log = document.getElementById('transcript'); return log.scrollHeight <= log.clientHeight + 1 }), `stage ${stage}: the transcript shows whole`)
+      const turns = await phone.locator('#transcript > .message:visible').last().boundingBox()
+      assert.ok(turns.y + turns.height <= (await phone.locator('#composer').boundingBox()).y, `stage ${stage}: the last turn ends above the message box`)
+    }
+    // The first screen, cropped to the desk's own edge so no page margin or shadow comes with it.
+    const desk = await phone.locator('.workspace').boundingBox()
+    if (capture) shots['phone' + stage] = await phone.screenshot({ clip: { x: desk.x, y: desk.y, width: desk.width, height: 844 - desk.y } })
+  }
   assert.equal(await phone.locator('.day-plan').isVisible(), false)
   const phoneJoin = await phone.locator('.join').boundingBox()
   assert.ok(phoneJoin.y + phoneJoin.height < (await phone.locator('.conversation').boundingBox()).y, 'Join sits above the conversation')
-  assert.ok(await phone.evaluate(() => { const log = document.getElementById('transcript'); return log.scrollHeight <= log.clientHeight + 1 }), 'the transcript shows whole')
-  const lastTurn = await phone.locator('.suggestions').boundingBox()
-  assert.ok(lastTurn.y + lastTurn.height <= (await phone.locator('#composer').boundingBox()).y, 'the last turn ends above the message box')
-  if (capture) await phone.screenshot({ path: fileURLToPath(new URL('stage-4-mobile.png', example)), fullPage: true })
   await phone.close()
 
   const canvas = 'margin:0;background:#04070c;font:15px/1.4 Inter,\'Segoe UI\',system-ui,sans-serif;color:#d4dde7'
-  const label = 'margin-top:14px;text-align:center;font-size:15px;color:#9fb0c2'
   const step = 'font:600 12px ui-monospace,monospace;letter-spacing:.12em;color:#8cc8ff;margin-right:8px'
-  await compose('journey', 1600, src => `<body style="${canvas}"><main style="padding:40px 44px 34px">
-    <div style="display:grid;grid-template-columns:1fr 56px 1.3fr;align-items:center;gap:0">
-      <figure style="margin:0"><img src="${src('stage-1-first-draft')}" style="display:block;width:100%;border-radius:10px;box-shadow:0 14px 40px #000c">
-        <figcaption style="${label}"><span style="${step}">STEP 1</span>First draft</figcaption></figure>
-      <svg viewBox="0 0 56 24" style="width:56px;height:24px" aria-hidden="true"><path d="M8 12h36m-9-8 9 8-9 8" fill="none" stroke="#8cc8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <figure style="margin:0"><img src="${src('stage-4-finished')}" style="display:block;width:100%;border-radius:10px;box-shadow:0 18px 50px #000c">
-        <figcaption style="${label}"><span style="${step}">STEP 4</span>Finished desk</figcaption></figure>
-    </div>
-    <ol style="list-style:none;display:flex;justify-content:center;gap:10px;margin:28px 0 0;padding:0">
-      ${['Make me a work assistant', 'Apply the craft', 'Blues, silvers, a new globe', 'Smaller radii, cards on one gap'].map((text, i) => `<li style="padding:9px 14px;border:1px solid #223247;border-radius:6px;background:#0c131d"><span style="${step}">${i + 1}</span>${text}</li>`).join('<li aria-hidden="true" style="align-self:center;color:#36597e">&rarr;</li>')}
-    </ol></main></body>`)
+  // The finished desk's first screen, as a phone screenshot that fades out where the page carries on.
+  await compose('stage-4-mobile', 446, src => `<body style="${canvas}"><main style="padding:28px">
+    <img src="${src('phone4')}" style="display:block;width:390px;border-radius:10px;-webkit-mask-image:linear-gradient(#000 88%,transparent)"></main></body>`)
+  // The README header: the four stages on a phone in a row, each cut off at one height so the row ends on a straight edge.
+  const titles = ['First draft', 'Apply the craft', 'Blues and silvers', 'Finished desk']
+  await compose('journey', 1564, src => `<body style="${canvas}"><main style="display:flex;gap:36px;padding:34px 48px 0">
+    ${titles.map((title, i) => `<figure style="margin:0;width:340px">
+      <figcaption style="margin:0 0 14px;color:#9fb0c2"><span style="${step}">STEP ${i + 1}</span>${title}</figcaption>
+      <div style="height:540px;overflow:hidden;border-radius:10px 10px 0 0;box-shadow:0 0 40px #0009">
+        <img src="${src('phone' + (i + 1))}" style="display:block;width:340px"></div></figure>`).join('')}</main></body>`)
   console.log('Vector passed: four stages, the phone view and the journey, with their promises checked.')
 } finally {
   await browser.close()
