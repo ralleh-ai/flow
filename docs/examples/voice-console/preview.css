@@ -342,25 +342,25 @@ h2 { font-size: 16px; font-weight: 630; letter-spacing: -.018em; }
 .call-card .join span { color: inherit; font-size: inherit; }
 .s4 .join { gap: 6px; } .s4 .join .join-long { margin-left: -2px; }
 
-/* Stage 3 and 4 on a phone: one compact voice row (globe, status, mic), the next call as one line with Join,
-   then the conversation sized to show the latest turn, then the rail cards. */
+/* Stage 3 and 4 on a phone: one compact voice row (globe beside status, replay and mic), the next call as one line
+   with Join, the conversation opened on the latest exchange, then the rail cards on the same gap. */
 @media (max-width: 760px) {
-  .s3 .voice { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 14px; row-gap: 8px; padding: 12px 14px 14px; }
-  .s3 .voice .section-heading { grid-column: 1 / -1; justify-content: space-between; text-align: left; }
-  .s3 .scope { grid-column: 1; grid-row: 2 / span 2; width: 96px; margin: 0; }
-  .s3 .voice-status { grid-column: 2; grid-row: 2; justify-self: start; align-self: end; }
-  .s3 .input { grid-column: 2; grid-row: 3; align-self: start; margin: 0; }
+  .s3 .voice { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 14px; row-gap: 8px; padding: 12px 14px 14px; }
+  .s3 .voice .section-heading { display: contents; }
+  .s3 .voice h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .s3 .scope { grid-column: 1; grid-row: 1 / span 2; width: 104px; margin: 0; }
+  .s3 .voice-status { grid-column: 2; grid-row: 1; justify-self: start; align-self: center; margin: 0; }
+  .s3 #replay { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
+  .s3 .voice .input { grid-column: 2; grid-row: 2; align-self: start; margin: 0; padding-bottom: 0; }
   .s3 .input-label { display: flex; justify-content: space-between; gap: 12px; }
-  .s3 .meter-scale { display: none; }
+  .s3 .meter-scale, .s3 .day-plan { display: none; }
   .s3 .up-next { grid-column: 1 / -1; margin: 4px 0 0; padding-top: 12px; }
-  .s3 .day-plan { display: none; }
   .s4 .call-card { display: flex; align-items: center; gap: 12px; }
   .s4 .call-card > div { display: grid; gap: 2px; flex: 1; min-width: 0; }
   .s4 .call-card .join { width: auto; flex: none; }
   .s4 .call-card .join-long { display: none; }
-  .s3 .conversation, .s4 .conversation { height: 560px; padding: 14px 12px 12px; }
+  .s3 .conversation { height: clamp(400px, calc(100dvh - 390px), 560px); padding: 14px 12px 12px; }
   .s3 .transcript { mask: linear-gradient(transparent, #000 12px); }
-  .s3 .scope { width: 104px; }
-  .s3 .voice { grid-template-columns: 104px minmax(0, 1fr); }
+  .s3 .composer textarea { field-sizing: content; max-height: 6lh; }
   .s4[data-version="2"] .call-context { display: flex; flex-direction: column; gap: var(--gap); margin: 0 12px 12px; border: 0; border-radius: 0; background: none; }
 }

@@ -266,11 +266,16 @@ for (const chip of document.querySelectorAll(".chip[data-prompt], .share[data-pr
     message.value = chip.dataset.prompt;
     message.setSelectionRange(message.value.length, message.value.length);
     message.focus();
+    requestAnimationFrame(() => { transcript.scrollTop = transcript.scrollHeight; });
   });
 }
 
-// From stage 3 the transcript opens on the latest turn, like any conversation.
-if (stage >= 3) transcript.scrollTop = transcript.scrollHeight;
+// From stage 3 the transcript opens on the latest exchange: the bottom on a desktop,
+// the start of the latest question on a phone, so the first line on screen is never cut.
+if (stage >= 3) {
+  const latest = transcript.querySelector(".message.later");
+  transcript.scrollTop = matchMedia("(max-width: 760px)").matches && latest ? latest.offsetTop - transcript.offsetTop - 8 : transcript.scrollHeight;
+}
 
 micButton.addEventListener("click", () => {
   micOn = !micOn;

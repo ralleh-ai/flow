@@ -2,9 +2,9 @@
 
 > “Change the whole color scheme to blues and silvers. Clean up the whitespace. Be creative in the user's journey.”
 
-[![Vector, a work assistant desk in deep blue and silver. On the left a wireframe globe with an orbit, a Ready badge, a muted mic meter and the afternoon plan with a full-width Join client call button. In the middle the conversation: a three-job prep plan tracked at 2 of 3 done, then the two open decisions with Maya and Jordan as owners and two suggestion chips above the message box. On the right three cards on one gap: Call prep with a progress bar, Call notes and Contacts with a Share prep button.](docs/examples/voice-console/stage-4-finished.png)](docs/examples/voice-console/vector.flow#L9)
+[![From first draft to finished desk. On the left, step 1: the green Vector work assistant with a wireframe orb, a boxed reply that ends in a question, and a wide empty band above the message box. An arrow leads to step 4 on the right: the same desk in deep blue and silver with a globe and orbit, the afternoon plan and a Join client call button under the mic, the open decisions with their owners and two suggestion chips, and the rail split into Call prep, Call notes and Contacts cards. Below, the four prompts in order: Make me a work assistant, Apply the craft, Blues, silvers, a new globe, Smaller radii, cards on one gap.](docs/examples/voice-console/journey.png)](#watch-one-desk-evolve-in-four-prompts)
 
-Four plain prompts took a green first draft to this desk. Flow is a skill for Codex and Claude Code that lets you design an interface this way. Describe how it should behave, revise in plain words, look at the moment worth judging, and ask for a working prototype when you need to feel it. Your next direction can be just as ordinary: *“Clean up the middle section.”*
+Four plain prompts took the green first draft on the left to the finished desk on the right. Flow is a skill for Codex and Claude Code that lets you design an interface this way. Describe how it should behave, revise in plain words, look at the moment worth judging, and ask for a working prototype when you need to feel it. Your next direction can be just as ordinary: *“Clean up the middle section.”*
 
 **[Get started](#get-started)** · [Watch four prompts take one desk from draft to finish](#watch-one-desk-evolve-in-four-prompts)
 
@@ -125,9 +125,9 @@ user's journey. Then show me the finished desk on a phone.
 
 The journey now leads somewhere. Vector's answer names who decides each open question and offers the next step as a chip: draft the ask for Maya, or add both decisions to the notes. Contacts say what each person owns, and Share prep sends the plan to them. The rail cards sit on one gap, and the left column, the composer and the rail all end on the same line.
 
-<a href="docs/examples/voice-console/vector.flow#L57"><img src="docs/examples/voice-console/stage-4-mobile.png" width="390" alt="The finished desk on a 390 px phone. Under the header a compact voice row puts a small globe beside the Ready badge and the mic meter. Below it the next call sits on one line with a Join button. The conversation shows the open decisions and the two suggestion chips above the message box, then Call prep at 2 of 3 done, Call notes and Contacts stack as cards."></a>
+[![The finished desk on two 390 px phone screens side by side. The first opens on a compact voice row with a small globe, the Ready badge and the mic meter, then the next call with a Join button, then the latest exchange about the open decisions above the message box. The second shows the same session after tapping Draft the ask for Maya: the message box has grown to show the whole drafted question, and below it Call prep at 2 of 3 done, Call notes and Contacts with Share prep.](docs/examples/voice-console/stage-4-mobile.png)](docs/examples/voice-console/vector.flow#L57)
 
-On the phone the voice monitor folds into one row, the day collapses to the call you're about to join, and the rail cards follow the conversation in the order you'd use them.
+On the phone the voice monitor folds into one row, the day collapses to the call you're about to join, and the conversation opens on the latest exchange. Tap a suggestion and the message box grows to show the whole draft, with the rail cards right below it.
 
 ## Read the spec behind it
 
