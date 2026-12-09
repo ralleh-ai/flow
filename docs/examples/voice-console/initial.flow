@@ -1,0 +1,42 @@
+# COMPONENT  Vector voice chat
+# PURPOSE    Prepare for a 14:00 cover-stock decision with Maya at Northline Press.
+# CONTEXT    Desktop voice desk with the 25-minute prep agenda in the reply and three permanent shortcuts.
+# STATES     Ready, Listening, Replying
+# RENDER     START
+# OPEN
+
+FLOW   Converse with Vector
+START  Ready, desktop dark, microphone muted, three shortcuts visible in the right rail
+
+1  user activates [Unmute microphone]
+   -> input meter: rises and falls with the simulated microphone signal
+   -> voice status: "Listening"
+
+2  user submits [Message Vector]
+   -> transcript: appends the labeled user bubble and scrolls to the latest turn
+   -> [Message Vector]: becomes empty after submission, keeps focus
+
+2a user submits a blank [Message Vector]
+   -> transcript: keeps the existing turns
+   @ focus -> [Message Vector]
+
+3  system starts the assistant reply
+   -> transcript: appends a labeled assistant bubble
+   -> output visual: pulses with the simulated output signal
+
+4  system finishes the assistant reply
+   -> output visual: settles into its idle contour
+
+5  user activates [Mute microphone]
+   -> input meter: returns to its resting level
+   -> voice status: "Ready"
+
+6  user activates [Speak sample reply]
+   -> output visual: pulses for one replay of the sample response
+
+9  user chooses a shortcut in the right rail
+   -> composer: appends the selected prompt after any existing draft without sending it
+   @ focus -> [Message Vector]
+
+*  user enables reduced motion -> input and output signals: use steady indicators
+END    Ready or Listening, conversation visible, composer available

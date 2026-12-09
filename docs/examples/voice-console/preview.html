@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vector - Voice chat</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10m-4-8 4 3 4-3"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M9 9v3a3 3 0 0 0 5 2m1-4V6a3 3 0 0 0-5.6-1.5M5 11a7 7 0 0 0 12 5m2-5a7 7 0 0 1-.4 2.4M12 18v3m-3 0h6M3 3l18 18"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16m-11 4h2m2 0h2"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6zM9 10h6m-6 4h6m-6 3h3"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M9 5h6m-7 1H5v15h14V6h-3m-8 8 3 3 5-6"/><rect x="8" y="3" width="8" height="5" rx="1"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+  </svg>
+
+  <main class="workspace">
+    <header class="profile">
+      <div class="portrait"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg></div>
+      <div class="identity"><h1>Vector</h1><p>Voice desk</p></div>
+      <div class="profile-actions">
+        <span class="availability"><i></i> Online</span>
+        <button class="shortcut-toggle" id="shortcutToggle" type="button" aria-expanded="false" aria-controls="shortcuts"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg> Shortcuts</button>
+      </div>
+    </header>
+    <div class="workspace-body">
+      <section class="voice" aria-label="Voice monitor" data-speaking="false">
+        <div class="section-heading"><h2>Voice monitor</h2><button id="replay" class="icon-button" aria-label="Speak sample reply" title="Speak sample reply"><svg class="icon" aria-hidden="true"><use href="#speaker"/></svg></button></div>
+        <div class="scope">
+          <svg id="orb" class="orb" viewBox="0 0 280 236" role="img" aria-label="Assistant output visualizer">
+            <circle cx="140" cy="118" r="101" class="scope-ring"/><circle cx="140" cy="118" r="83" class="scope-ring"/><path d="M24 118h232M140 10v216" class="scope-guides"/>
+            <g id="mesh"></g><circle cx="140" cy="118" r="3" class="scope-center"/>
+          </svg>
+          <span class="scope-side">OUT</span>
+        </div>
+        <div class="voice-status" role="status"><i></i><span id="voiceStatus">Ready</span></div>
+        <div class="input">
+          <div class="input-label"><span>Mic input</span><span id="inputStatus">Muted</span></div>
+          <div class="meter" id="inputMeter" aria-hidden="true"></div>
+          <div class="meter-scale" aria-hidden="true"><span>-60</span><span>-36</span><span>-12</span><span>0 dB</span></div>
+        </div>
+      </section>
+
+      <section class="conversation" aria-labelledby="conversationTitle">
+        <div class="section-heading"><h2 id="conversationTitle">Press proof review</h2><span class="today">14:00 / Northline Press</span></div>
+        <div class="transcript" id="transcript" role="log" tabindex="0" aria-label="Conversation transcript">
+          <div class="message user"><div class="byline">You <time>10:14</time></div><p>We go to press at four. What do I need from Maya at two?</p></div>
+          <div class="message assistant"><div class="byline"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg> Vector <time>10:14</time></div><div class="bubble"><p><strong>One decision holds the press.</strong> Maya needs to approve the cover stock before Jordan releases the plates.</p><ul class="agenda"><li><span>10 min</span> Compare the two stock samples</li><li><span>10 min</span> Confirm the cover stock</li><li><span>5 min</span> Get Maya's sign-off</li></ul><p>The uncoated sample is warmer. The coated sample holds the red closer to the proof.</p></div></div>
+        </div>
+        <form class="composer" id="composer">
+          <button type="button" class="icon-button mic-button" id="micButton" aria-label="Unmute microphone" title="Unmute microphone"><svg class="icon" aria-hidden="true"><use href="#muted"/></svg></button>
+          <textarea rows="1" id="message" name="message" aria-label="Message Vector" placeholder="Ask about the proof." autocomplete="off" required></textarea>
+          <button class="send" type="submit" aria-label="Send message" title="Send message"><svg class="icon" aria-hidden="true"><use href="#up"/></svg></button>
+        </form>
+      </section>
+
+      <div class="work-rail">
+        <aside class="shortcuts" id="shortcuts" aria-labelledby="shortcutsTitle">
+          <div class="shortcut-heading"><h2 id="shortcutsTitle">Shortcuts</h2><button class="icon-button close-shortcuts" id="closeShortcuts" aria-label="Close shortcuts"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+          <div id="shortcutItems" class="shortcut-items"></div>
+          <nav class="pagination" aria-label="Shortcut pages">
+            <button class="icon-button" id="previous" aria-label="Previous shortcuts"><svg class="icon" aria-hidden="true"><use href="#left"/></svg></button>
+            <span id="pageStatus" aria-live="polite"></span>
+            <button class="icon-button" id="next" aria-label="Next shortcuts"><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+          </nav>
+        </aside>
+        <aside class="call-context" aria-label="Client call workspace">
+          <section class="call-prep" id="callPrep" aria-labelledby="callPrepTitle">
+            <header><h2 id="callPrepTitle">Call prep</h2><output id="prepProgress" aria-label="Completed tasks">1 / 3 done</output></header>
+            <p class="call-meta"><span>Proof review <time datetime="14:00">2:00 PM</time></span><span>Prep <time datetime="13:30">1:30</time>-<time datetime="13:55">1:55</time></span></p>
+            <label><input type="checkbox" checked><span>Compare the two stock samples</span></label>
+            <label><input type="checkbox"><span>Confirm the cover stock</span></label>
+            <label><input type="checkbox"><span>Get Maya's sign-off</span></label>
+          </section>
+          <section class="call-notes" aria-labelledby="callNotesTitle">
+            <h2 id="callNotesTitle">Call notes</h2>
+            <ul><li>Uncoated &middot; warmer paper white.</li><li>Coated &middot; closer match to proof red.</li></ul>
+          </section>
+          <section class="call-contacts" aria-labelledby="callContactsTitle">
+            <h2 id="callContactsTitle">Contacts</h2>
+            <ul>
+              <li><span class="contact-initials" aria-hidden="true">MC</span><div><strong>Maya Chen</strong><span>Art director &middot; stock approval</span></div></li>
+              <li><span class="contact-initials" aria-hidden="true">JR</span><div><strong>Jordan Reyes</strong><span>Production &middot; plate release</span></div></li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <script src="preview.js"></script>
+</body>
+</html>

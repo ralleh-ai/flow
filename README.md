@@ -1,117 +1,89 @@
-# flow
+# Flow
 
-**A Claude Code skill for designing the parts of a web UI that move.**
+**Prototype a web interaction by having a conversation about it.**
 
-Submit and wait. Loading, empty and error views. Live lists that update while someone is reading them. Inline editing, drag and drop, uploads, undo, multi-step wizards. These are the places where interfaces jump, flicker, lose focus or lose work, and where a static mockup says nothing.
+“Move Shortcuts to the top right.” A small request, until someone opens that panel halfway through writing an approval question. Where does their draft go? What does Escape bring back?
 
-`/flow` helps Claude design, prototype and verify that behavior. It holds the result to a finished standard: aligned controls, inline validation, feedback at the action, and no jumps.
+Flow is a skill for Codex and Claude Code for working out questions like these. Give it a screenshot, an existing page, or a job someone needs to do. Your coding agent records the interaction in a readable `.flow` file. You direct the next pass in ordinary language. Ask for a picture when you need to see the layout. Ask for a playable moment when you need to feel where the cursor lands.
 
-- **Web only, any stack:** React, Vue, Svelte, Angular, plain HTML.
-- **Leaves your project untouched:** no dependencies, no config, no files. Prototypes and previews go to a temporary folder.
-- **Starts with a conversation:** it coaches early ideas before it writes code, and asks one or two questions, not a questionnaire.
+Hand-coding made edit → refresh a quick loop. With an AI doing the editing, a ten-second design question can turn into a round of HTML, CSS, and JavaScript changes. Flow lets you try several answers in text before spending a render on the one worth seeing.
 
-## Install
+## Install Flow
 
-Copy the skill folder into your personal skills folder (every project) or one project's `.claude/skills/` folder.
+Download [flow.tar.gz](https://github.com/ralleh-ai/flow/releases/latest/download/flow.tar.gz) and extract its single `flow/` folder into the skills directory for your host. From a checkout, copy the entire [.claude/skills/flow](.claude/skills/flow/) folder instead. The scripts require Node.js 20 or later.
 
-**macOS, Linux, Git Bash**
+| Host | Project install | Personal install | First prompt |
+| --- | --- | --- | --- |
+| Codex | `.agents/skills/flow/` | `~/.agents/skills/flow/` | `$flow review-page our call workspace` |
+| Claude Code | `.claude/skills/flow/` | `~/.claude/skills/flow/` | `/flow review-page our call workspace` |
 
-```sh
-git clone https://github.com/ralleh-ai/flow.git
-mkdir -p ~/.claude/skills && cp -r flow/.claude/skills/flow ~/.claude/skills/
-```
+Open the agent in your consumer project. Use `$flow` in Codex wherever a walkthrough says `/flow`. Both read the same specs and run the same commands.
 
-**Windows PowerShell**
+## Four turns at the drawing board
 
-```powershell
-git clone https://github.com/ralleh-ai/flow.git
-Copy-Item -Recurse flow\.claude\skills\flow "$HOME\.claude\skills\flow"
-```
+### 1 · A desk for one decision
 
-Restart Claude Code and type `/flow`. Claude also picks the skill up on its own when a request fits, for example "what should happen when the upload fails?" or "the list blinks when it refreshes".
+> /flow We go to press at four. At two, Maya has to approve the cover stock. Build Vector, a voice desk I can use to prep that call. Put its mic meter and output orb on the left, our conversation in the middle and three shortcuts on the right. Have Vector break the 25 minutes before the call into actual jobs. Write the flow, then show me the dark desktop with the mic muted.
 
-The bundled scripts need Node 20 or later. Image previews borrow a browser you already have: a Playwright package in your project, or Chrome or Edge. Nothing is installed.
+[![Northline Press conversation flanked by a quiet voice monitor and three permanent shortcuts](docs/examples/voice-console/dark-desktop.png)](docs/examples/voice-console/initial.flow)
 
-## Try it
+The transcript holds the whole plan. Try finding the one thing Maya still owes you while the shortcut column sits idle.
 
-```text
-/flow describe: the user clicks Save, the button shows a spinner, the form locks, then the list appears
-/flow audit why the orders list jumps when it refreshes
-/flow structure our review screen: queue, inspector, approve/reject, toasts, filter menu
-/flow what if the top bar was on the side?
-/flow skin the upload control: shiny chrome steel with rusted buttons
-/flow (paste a screenshot) make ours feel like this
-/flow coach me, I'm not sure what this settings page needs
-```
+### 2 · Give the call the right rail
 
-## What you get
+> I need that space during the call. Put Shortcuts behind a button at the top right. Pull the three jobs out of the reply into Call prep. Show me the two stock samples in Call notes and put the people who approve and release the job underneath. Check off the first two tasks. I’ve started typing “Before Jordan releases the plates:” — leave that in the composer. Show me this moment with Shortcuts closed.
 
-| You ask for | You get |
-| --- | --- |
-| **A flow described** | An interaction script: each step, what the person sees, focus and announcements, the failure and double-click branches, and the checks that would catch each defect |
-| **A screen structured** | A map from the whole screen down to single controls: who sizes each part, who owns its state, and its parent, children, siblings, gaps and layers |
-| **"Show me" or "what if…"** | One image of the page, a what-if change or a flow's states side by side. One picture, not a gallery |
-| **A look made of images** | A skin: materials for each part, images you can swap (tiles, 9-slice frames, sprite animation), a guide to every image, and the plain look kept as the fallback |
-| **A screenshot read** | For a reference: the principles worth borrowing, without copying the brand. For your own work: the findings that matter most, with fixes |
-| **A page reviewed** | Ranked ideas with value, effort and risk, what to leave alone, and a script for the best one |
-| **A prototype** | A working sketch outside your project, opened at its awkward moment |
-| **An audit** | A recording of what the page actually did, compared step by step with the script, plus a report of jumps, flicker and lost focus |
-| **The real thing** | Code in your project's own conventions and one test per path through the script |
+[![Two tasks complete, two red stock samples, two named contacts, and an unfinished draft](docs/examples/voice-console/call-workspace.png)](docs/examples/voice-console/voice-console.flow)
 
-## Worked examples
+Now you can read across the desk. The conversation explains the decision, the samples show what differs, and the last unchecked task names the person who can settle it.
 
-Each example pairs an interaction script (`.flow`) with the page that implements it. They are written for Claude to learn from, not as a component library. Open any `page.html` in a browser.
+### 3 · Interrupt me halfway through a sentence
 
-| Example | Shows |
-| --- | --- |
-| [`save-contact`](.claude/skills/flow/assets/examples/save-contact/) | A form: inline validation, a busy submit, server rejection, success at the action |
-| [`vendor-wizard`](.claude/skills/flow/assets/examples/vendor-wizard/) | A multi-step wizard: browser Back, reload restore, deep links, edit from review, a retry that never submits twice |
-| [`stable-list`](.claude/skills/flow/assets/examples/stable-list/) | A live list: keyed updates, undo, paging and filters with nothing jumping, honest empty states |
-| [`skinned-console`](.claude/skills/flow/assets/examples/skinned-console/) | One component in its default look and in a "chrome steel with rusted buttons" skin, with a guide to all 15 images |
+> Open Shortcuts over my prep and notes. I still need to see my draft and who’s on the call. Give me three actions per page. Show page two with “Ask for sign-off” selected by keyboard. If I press Escape, keep every word. If I choose the action, add the question after my draft and put the cursor at the end. I’ll decide when to send.
 
-## How it's organized
+[![Page two overlaps the working rail with Ask for sign-off focused and the unfinished draft visible](docs/examples/voice-console/shortcuts-open.png)](docs/examples/voice-console/voice-console.flow)
+
+Compare the composer and the position of the rail with the previous frame. The keyboard highlight marks the next action. One keystroke can now take this scene in two different directions.
+
+### 4 · Take the unfinished work onto a phone
+
+> Choose “Ask for sign-off.” Now show this same session at 410 pixels in light mode. Wrap my whole draft so I can read it before sending. Keep the voice monitor small, the conversation scrollable and the prep, notes and contacts beneath it. I should still have exactly one task left.
+
+[<img src="docs/examples/voice-console/light-mobile.png" width="330" alt="Light mobile workspace with the complete unsent approval question and two of three tasks checked">](docs/examples/voice-console/voice-console.flow)
+
+Read the draft from beginning to end. The operator’s opening words and the shortcut’s question sit in one editable message. Maya’s approval is still outstanding.
+
+**Play both endings.** Open the [local preview](docs/examples/voice-console/preview.html) from a checkout. The [rehearsal notes](docs/examples/voice-console/FLOW.md) give the exact keys and expected outcomes. Voice signals and replies use fixtures.
+
+## Run Flow on your own screen
+
+Give Flow the page path or a screenshot and describe an interruption someone actually faces. For the Vector example, try this in Codex.
 
 ```text
-.claude/skills/flow/        the skill: copy this folder to install
-  SKILL.md                  entry point: what to deliver for each kind of request
-  references/               21 guides, loaded only when needed
-  scripts/                  flow-script (lint, diff, stability), flow-trace (recorder), craft-audit,
-                            preview (images), workbench, tune-panel
-  assets/examples/          the four worked examples
-  assets/workbench/         four prototype scenes with named moments
-  tests/                    unit tests
-dev/                        authoring only, not part of the skill
-  release.mjs               validate, test and package a release
-  tests/                    browser tests for every example and script
-  evals/                    trigger and effectiveness evaluations, with raw answers
-CHANGELOG.md
+$flow review-page docs/examples/voice-console/preview.html
+I have an unfinished message. Walk through opening Shortcuts, paging forward,
+and pressing Escape. Where do my words and keyboard focus end up?
 ```
 
-## Evidence
+Then ask for a text-only revision to beat 9, read it back, and request a preview of the affected moment. Ask for a working prototype when you want to try both endings with your keyboard.
 
-The skill is tested by its behavior, not only by its files:
-- The release suite checks bundled example states at 375 and 1280 px in light and dark mode. Use the host failure width for targeted verification.
-- Browser tests rehearse the bundled examples, including timing, recovery and input paths.
-- Each release checks that Claude Code finds and loads the skill.
+## What the text buys you
 
-In a blind multi-turn coaching evaluation, answers with the skill scored 14/14 against 11/14 without it. See [`dev/evals/effectiveness-result.md`](dev/evals/effectiveness-result.md).
+A `.flow` file gives each action a numbered beat. The component header names its purpose, states, open questions, and the moments worth rendering. A reviewer can say “change beat 9” and point to the exact behavior under discussion. A developer can replay that beat against the implementation. The CLI checks the writing. Your agent prepares the visual preview or working prototype when you ask.
 
-## Develop
+Try these from the repository root with Node.js. The first reads the Vector interaction back in plain language. The second checks the spec for handoff, including unresolved decisions and references to missing render beats.
 
 ```sh
-node --test .claude/skills/flow/tests/*.test.mjs
-SCENE_PLAYWRIGHT=<path to a playwright package> node dev/release.mjs 2.8.1 --with-browser --with-claude
+node .claude/skills/flow/scripts/flow-script.mjs readback docs/examples/voice-console/voice-console.flow
+node .claude/skills/flow/scripts/flow-script.mjs lint --settled docs/examples/voice-console/voice-console.flow
 ```
 
-`release.mjs` runs these checks:
-- frontmatter, links and syntax
-- every unit and browser test
-- that Claude Code loads the skill
+## Steal a little stagecraft
 
-It writes `deliverables/flow.tar.gz` and confirms that the archive extracts byte for byte. See [`dev/README.md`](dev/README.md) for each test and the environment variables.
+The Flash-era trick worth keeping is continuity. One thing exits, another takes its place, and your eye knows where to go next. Open Shortcuts while a draft is waiting. Watch the panel arrive, then dismiss it halfway through. Your eye should land on the trigger and your words should still be there. [Motion and easing](.claude/skills/flow/references/transitions.md)
 
-Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+For a more tactile experiment, open the [skinned console](.claude/skills/flow/assets/examples/skinned-console/) and inspect how its replaceable surfaces fit the controls. For a quieter one, filter the [stable list](.claude/skills/flow/assets/examples/stable-list/), delete its last visible item, and undo. Both are small enough to take apart.
 
-## License
+When an interaction feels right, save its script beside the preview and write down the decision worth keeping. “Return focus to the shortcut button when I dismiss its panel” is a piece of product taste you can teach Flow. Tomorrow it can use that lesson on a booking calendar.
 
-[MIT](LICENSE)
+[Component spec format](.claude/skills/flow/references/component-spec.md) · [Preview guide](.claude/skills/flow/references/previews.md) · [Prototyping guide](.claude/skills/flow/references/prototyping.md) · [Development checks](dev/README.md) · [Changelog](CHANGELOG.md) · [License](LICENSE)

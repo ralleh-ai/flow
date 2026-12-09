@@ -15,25 +15,29 @@ Don't make one for:
 - behavior that only shows in motion or over time (use a prototype or a trace, [verification](verification.md))
 - a picture you already showed that has not changed
 
-Always make one when asked ("show me", "what would it look like"), even for a rough sketch.
+Always make one when asked ("show me", "what would it look like"), even for a rough sketch. For a component spec, follow the explicit render handoff below.
 
 **One image per answer.** A strip of states counts as one. Add a second only when comparing is the question ("before and after", "A or B") or the person asks. Don't render variants nobody asked for.
 
+## Render from a settled spec
+
+Wait until the person asks to render, even when a component spec is ready. Run `node "<skill>/scripts/flow-script.mjs" lint <file.flow> --settled` on each spec file involved. If it fails, report the decisions or corrections needed and keep the review in text. Use the `.flow` as the source of truth. Edit behavior changes there first, then redo the visual. Use one scene or one labeled `preview.mjs --state` strip limited to the `RENDER` moments. Add other states on request. In the caption, identify the beats and states shown and those left out. A still image proves appearance only.
+
 ## Commands
 
-Run from the skill (`${CLAUDE_SKILL_DIR}`). Write images to the scratchpad or the temporary folder, never into the project.
+Use the installed skill directory for <skill>. Write images to the scratchpad or the temporary folder, never into the project.
 
 ```sh
 # One state, phone width, dark
-node "${CLAUDE_SKILL_DIR}/scripts/preview.mjs" page.html --width 375 --scheme dark --out "<scratch>/home.png"
+node "<skill>/scripts/preview.mjs" page.html --width 375 --scheme dark --out "<scratch>/home.png"
 
 # A what-if: "the top bar on the side". The parent becomes a grid, the bar takes column 1 across the rows, the rest column 2
-node "${CLAUDE_SKILL_DIR}/scripts/preview.mjs" page.html --out "<scratch>/side-bar.png" --css ".page { display: grid;
+node "<skill>/scripts/preview.mjs" page.html --out "<scratch>/side-bar.png" --css ".page { display: grid;
   grid-template-columns: 200px minmax(0, 1fr); column-gap: 32px; align-items: start } .page > :not(.top) { grid-column: 2 }
   .page > .top { grid-column: 1; grid-row: 1 / span 9; position: sticky; top: 24px; flex-direction: column; align-items: start }"
 
 # The phases of a flow, cropped to the component, in one strip
-node "${CLAUDE_SKILL_DIR}/scripts/preview.mjs" page.html --crop "#checkout" --out "<scratch>/phases.png" \
+node "<skill>/scripts/preview.mjs" page.html --crop "#checkout" --out "<scratch>/phases.png" \
   --state "Ready" --state "Busy | click #pay | wait 200" --state "Declined | query ?fail | click #pay | wait 800"
 ```
 

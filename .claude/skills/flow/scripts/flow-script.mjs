@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Interaction script tool for the flow skill. Node 20+, no dependencies, reads files only.
-//   node flow-script.mjs lint <file.flow>
+//   node flow-script.mjs lint <file.flow> [--settled]
+//   node flow-script.mjs readback <file.flow>
+//   node flow-script.mjs revdiff <old.flow> <new.flow>
+//   node flow-script.mjs mermaid <file.flow> [...]
 //   node flow-script.mjs checklist <file.flow>
 //   node flow-script.mjs skeleton <file.flow>                 Playwright test outline, one test per path
 //   node flow-script.mjs events <file.flow>                   analytics event names per beat
@@ -11,6 +14,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { mermaid, readback, revdiff, settledProblems } from './component-spec.mjs'
 
 const KINDS = [['→', 'change'], ['->', 'change'], ['⇢', 'effect'], ['~>', 'effect'], ['◎', 'focus'], ['@', 'focus'], ['?', 'guard']]
 const VAGUE = {
@@ -360,17 +364,35 @@ async function main([command, file, second, ...rest]) {
     if (issues.some(i => i.severity === 'high')) process.exitCode = 2
     return
   }
-  if (!command || !file) throw Error('Use lint|checklist|skeleton|events <file.flow>, diff <file.flow> <trace.json> [--path 1,2a], or stability <trace.json>.')
-  const script = parse(await readFile(file, 'utf8'))
+  if (command === 'lint' && file === '--settled') [file, second] = [second, file]
+  if (!command || !file) throw Error('Use lint|checklist|skeleton|events|readback <file.flow>, lint <file.flow> --settled, revdiff <old.flow> <new.flow>, mermaid <file.flow> [...], diff <file.flow> <trace.json> [--path 1,2a], or stability <trace.json>.')
+  const text = await readFile(file, 'utf8')
+  const script = parse(text)
   if (command === 'lint') {
     const problems = lint(script)
+    if (second === '--settled') {
+      problems.push(...settledProblems(text, script))
+      problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0))
+    }
     for (const p of problems) console.log(`${p.level.padEnd(7)} ${p.line ? 'line ' + p.line + ': ' : ''}${p.text}`)
     console.log(`${script.beats.length} beats, ${paths(script).length} paths, ${problems.filter(p => p.level === 'error').length} errors, ${problems.filter(p => p.level === 'warning').length} warnings`)
     if (problems.some(p => p.level === 'error')) process.exitCode = 1
   } else if (command === 'checklist') console.log(checklist(script))
   else if (command === 'skeleton') console.log(skeleton(script))
   else if (command === 'events') console.log(events(script))
-  else if (command === 'diff') {
+  else if (command === 'readback') console.log(readback(script))
+  else if (command === 'revdiff') {
+    if (!second) throw Error('revdiff needs the old and new .flow files.')
+    console.log(revdiff(script, parse(await readFile(second, 'utf8'))))
+  } else if (command === 'mermaid') {
+    const scripts = [script]
+    for (const filename of second ? [second, ...rest] : []) scripts.push(parse(await readFile(filename, 'utf8')))
+    for (const [index, flow] of scripts.entries()) {
+      const errors = lint(flow).filter(problem => problem.level === 'error')
+      if (errors.length) throw Error(`${[file, second, ...rest][index]}: ${errors.map(error => error.text).join('; ')}`)
+    }
+    console.log(mermaid(scripts))
+  } else if (command === 'diff') {
     if (!second) throw Error('diff needs a trace JSON file: the value of flowTrace.entries.')
     const entries = JSON.parse(await readFile(second, 'utf8'))
     const flag = rest.indexOf('--path')

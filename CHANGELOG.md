@@ -1,5 +1,21 @@
 # flow skill changelog (formerly scene-design)
 
+## 2.11.0 (2026-12-09)
+
+- Install one shared Flow skill in Codex or Claude Code. Resolve resources from the installed skill, independently of the consumer project.
+- Rehearse an interrupted draft in the four-pass Vector showcase.
+
+## 2.10.0 (2026-12-07)
+
+- Teach quadratic easing and velocity continuity. Require intentional exits, handoffs and entries for content replacements, followed by a timed review of readability, responsiveness and interruption.
+
+## 2.9.0 (2026-12-06)
+
+- Add `/flow spec` for text-only component specs with a comment header, one `.flow` file per interaction and a lint result per file.
+- Render selected moments from a settled spec on request. Edit behavior in the `.flow` before updating the visual.
+- Verify that a complete component header passes lint and preserves beat and path counts.
+- Add `lint --settled` to check render readiness, plus `readback`, `revdiff` and Mermaid state diagrams for text review.
+
 ## 2.8.1 (2026-12-05)
 
 - Make a rendered self-review part of the default craft pass. Inspect the first pass at actual size and stress one assumption that could affect the task.

@@ -1,0 +1,18 @@
+# Rehearse the press proof review
+
+Maya approves the stock. Jordan releases the plates. The operator is halfway through writing the approval question when they reach for a shortcut. The two [baseline](initial.flow) and [revised](voice-console.flow) scripts record what changes during design. Each screenshot comes from the [working preview](preview.html).
+
+| Frame | Start here | Evidence to inspect |
+| --- | --- | --- |
+| Fixed rail | Open `preview.html?version=1` | The three permanent shortcuts occupy the column. The prep agenda lives in the reply. |
+| Working rail | Open the default preview. Check the second task and type “Before Jordan releases the plates:” | Beat 12. The count reads 2 / 3. Only sign-off remains. |
+| Interrupted draft | Open Shortcuts, page forward and focus Ask for sign-off | Beat 8. The panel overlaps the populated rail. Contacts and the unfinished sentence stay visible. |
+| Phone | Choose Ask for sign-off. Resize the same page to 410 px. Start with the light theme for this rehearsal. | Beats 9 and 10. The full question wraps, the checklist remains at 2 / 3, and the transcript still has its original two turns. |
+
+## Two endings to try
+
+Start at the interrupted draft. Press Escape. The original sentence should still end in a colon. The Shortcuts button should receive focus. Reopen it and check the page count has returned to 1 / 2.
+
+Page forward again. Activate Ask for sign-off. You should be typing after “Before Jordan releases the plates: Maya, can you sign off on the cover stock?” Add another word. Only pressing Send or Enter should add the message to the transcript. Shift+Enter inserts a line break.
+
+For the light-phone rehearsal, start the page with `?theme=light` and resize after choosing the shortcut. Reloading starts a fresh fixture. The phone view demonstrates responsive continuity within one session.

@@ -22,7 +22,7 @@ const server = http.createServer(async (req,res) => {
   observed.offeredSkillTool ||= (message.tools ?? []).some(tool => tool.name === 'Skill')
   observed.skillBody ||= body.includes('Design a place to do the work, then prove')
   observed.scriptReference ||= body.includes('scripts/workbench.mjs')
-  observed.expandedSkillDir ||= body.replaceAll('\\\\','/').includes('/skills/flow/scripts/workbench.mjs')
+  observed.expandedSkillDir ||= body.replaceAll('\\\\','/').includes('/skills/flow') && !body.includes('${CLAUDE_SKILL_DIR}')
   const head = {id:'msg_mock',type:'message',role:'assistant',model:message.model,content:[],stop_reason:null,stop_sequence:null,usage:{input_tokens:1,output_tokens:0}}
   if (!message.stream) {
     res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({...head,content:[{type:'text',text:'LOCAL_RECEIPT'}],stop_reason:'end_turn'}))

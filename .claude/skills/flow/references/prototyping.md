@@ -2,6 +2,10 @@
 
 Read this when choosing where to try an interaction, or when running the bundled workbench.
 
+## Render from a settled spec
+
+Wait until the person asks to render and each spec file involved passes [`lint --settled`](previews.md#render-from-a-settled-spec). Use the `.flow` as the source of truth. Edit behavior changes there first, then redo the visual. Use one scene or one labeled `preview.mjs --state` strip limited to the `RENDER` moments. Add other states on request. In the caption, identify the beats and states shown and those left out. A still image proves appearance only.
+
 ## Spend the first minute choosing what to learn
 
 Write one falsifiable question. Example: “Can I notice an incoming item, finish the sentence I'm editing, inspect the arrival, and return to the same caret?” Ask whether the uncertainty is about comprehension, input, geometry, state, external integration or timing. Timebox alternatives by learning value. Stop exploring once the interaction resolves the question. Keep a rejected alternative and the observable reason for rejecting it when the choice matters.
@@ -25,9 +29,9 @@ Inspect the manifest, scripts and nearby stories/dev routes. Prefer the first op
 
 ## Workbench operations
 
-To see the example state contracts and tools as tests, run `node --test "${CLAUDE_SKILL_DIR}/tests/state.test.mjs" "${CLAUDE_SKILL_DIR}/tests/workbench.test.mjs" "${CLAUDE_SKILL_DIR}/tests/flow-script.test.mjs"`.
+To see the example state contracts and tools as tests, run `node --test "<skill>/tests/state.test.mjs" "<skill>/tests/workbench.test.mjs" "<skill>/tests/flow-script.test.mjs"`.
 
-Paths are relative to this skill (`${CLAUDE_SKILL_DIR}` in Claude Code). `<scratch>` is the session scratchpad or the system temporary directory, never the user's repository. `serve` is long-running: start it in the background or through the client's preview tool.
+Paths are relative to this skill (the folder containing the loaded SKILL.md). `<scratch>` is the session scratchpad or the system temporary directory, never the user's repository. `serve` is long-running: start it in the background or through the client's preview tool.
 
 | Operation | Result |
 | --- | --- |
