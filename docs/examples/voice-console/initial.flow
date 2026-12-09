@@ -6,7 +6,7 @@
 # OPEN
 
 FLOW   Converse with Vector
-START  Ready, desktop dark, microphone muted, three shortcuts visible in the right rail, matching Field Notes cover proofs beneath the prep agenda
+START  Ready, desktop dark, microphone muted, three shortcuts visible in the right rail and a 25-minute prep agenda in the conversation
 
 1  user activates [Unmute microphone]
    -> input meter: rises and falls with the simulated microphone signal

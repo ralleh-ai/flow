@@ -4,7 +4,7 @@ Four passes on one decision. Use the prompts in order, then try the interruption
 
 ### 1 · A desk for one decision
 
-> /flow We go to press at four. At two, Maya has to approve the cover stock. Build Vector, a voice desk I can use to prep that call. Put its mic meter and output orb on the left, our conversation in the middle and three shortcuts on the right. Give me a 25-minute agenda and show the same Field Notes cover on both stocks so I can judge the red. Write the flow, then show me the dark desktop with the mic muted.
+> /flow We go to press at four. At two, Maya has to approve the cover stock. Build Vector, a voice desk I can use to prep that call. Put its mic meter and output orb on the left, our conversation in the middle and three shortcuts on the right. Have Vector tell me what Maya needs to decide, then break my 25 minutes of prep into three jobs. Write the flow, then show me the dark desktop with the mic muted.
 
 [![Northline Press conversation flanked by a quiet voice monitor and three permanent shortcuts](dark-desktop.png)](initial.flow)
 
@@ -12,11 +12,11 @@ The transcript holds the whole plan. Try finding the one thing Maya still owes y
 
 ### 2 · Give the call the right rail
 
-> I need that space during the call. Put Shortcuts behind a button at the top right. Pull the three jobs out of the reply into Call prep. Keep the proofs with the reply. Use Call notes for what changed on paper and Contacts for who signs and who releases the plates. Checking off a task should mark its source line in the conversation. Check off the first two tasks. I’ve started typing “Before Jordan releases the plates:” — leave that in the composer. Show me this moment with Shortcuts closed.
+> I need that space during the call. Put Shortcuts behind a button at the top right. Pull the three jobs out of the reply into Call prep. Put Maya’s stock preference and Jordan’s deadline in Call notes. Keep their names and roles just below. Checking off a task should mark its source line in the conversation. Check off the first two tasks. I’ve started typing “Before Jordan releases the plates:” — leave that in the composer. Show me this moment with Shortcuts closed.
 
-[![Two tasks complete, two red stock samples, two named contacts, and an unfinished draft](call-workspace.png)](voice-console.flow)
+[![Two completed tasks, the client’s preference, the production deadline and an unfinished draft](call-workspace.png)](voice-console.flow)
 
-Now you can read across the desk. The conversation explains the decision, the same cover makes the warmer stock and the deeper red easy to compare, and the last unchecked task names the person who can settle it.
+Follow the last unchecked line across the desk. Maya still owes you sign-off. Her stock preference and Jordan’s deadline are both in view while you write.
 
 ### 3 · Interrupt me halfway through a sentence
 
