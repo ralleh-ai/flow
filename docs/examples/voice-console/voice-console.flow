@@ -53,6 +53,8 @@ START  Ready, dark desktop, mic muted, [Shortcuts] collapsed, [Call prep], [Call
 
 8  user activates [Next shortcuts] or [Previous shortcuts]
    -> shortcuts: replaces the three visible actions without moving the panel
+   -> keyboard: focus moves to the first action on the new page; Tab advances through the three actions
+   -> [Ask for sign-off]: shows the exact question that choosing it will append
    -> pagination: shows "1 / 2" or "2 / 2" and disables the unavailable arrow
 
 9  user chooses an item in [Shortcuts]
@@ -77,6 +79,7 @@ START  Ready, dark desktop, mic muted, [Shortcuts] collapsed, [Call prep], [Call
 # Call preparation
 11 user checks or unchecks a task in [Call prep]
    -> checklist item: shows its checked state and keeps focus
+   -> transcript agenda: marks the matching source line complete or incomplete in place
    -> completion count: shows how many of the three tasks are done
    -> chat and shortcuts: keep their current state
 

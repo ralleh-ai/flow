@@ -8,9 +8,9 @@ const shortcuts = [
   { icon: "calendar", title: "Check my calendar", detail: "Find a gap today", prompt: "Where do I have 25 minutes free today?" },
   { icon: "note", title: "Summarize notes", detail: "Get the key decisions", prompt: "Summarize the decisions from my last meeting." },
   { icon: "check", title: "Make a checklist", detail: "Turn this reply into tasks", prompt: "Turn your last reply into a checklist." },
-  { icon: "calendar", title: "Plan tomorrow", detail: "Sketch the next workday", prompt: "Help me make a plan for tomorrow." },
+  { icon: "calendar", title: "Check the cutoff", detail: "Confirm the plate deadline", prompt: "When does Jordan need the approved stock?" },
   { icon: "note", title: "Draft a follow-up", detail: "Start an email reply", prompt: "Draft a follow-up email from the client call." },
-  { icon: "check", title: "Ask for sign-off", detail: "Add the approval question", prompt: "Maya, can you sign off on the cover stock?" },
+  { icon: "check", title: "Ask for sign-off", prompt: "Maya, can you sign off on the cover stock?" },
 ];
 const shortcutPanel = document.getElementById("shortcuts");
 const callPrep = document.getElementById("callPrep");
@@ -25,6 +25,20 @@ const pageSize = 3;
 const pageCount = Math.ceil(shortcuts.length / pageSize);
 let page = 0;
 
+// The transcript supplies the checklist labels, including their reading order.
+const agendaRows = [...document.querySelectorAll(".agenda li")];
+const taskList = document.getElementById("prepTasks");
+for (const [index, row] of agendaRows.entries()) {
+  const label = document.createElement("label");
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.checked = index === 0;
+  const caption = document.createElement("span");
+  caption.textContent = row.lastChild.textContent.trim();
+  label.append(check, caption);
+  taskList.append(label);
+}
+
 function renderShortcuts() {
   const start = page * pageSize;
   shortcutItems.replaceChildren();
@@ -35,7 +49,7 @@ function renderShortcuts() {
     button.innerHTML = '<span class="item-icon"><svg class="icon" aria-hidden="true"><use></use></svg></span><span class="item-text"><strong></strong><small></small></span><svg class="icon" aria-hidden="true"><use href="#right"/></svg>';
     button.querySelector("use").setAttribute("href", "#" + shortcut.icon);
     button.querySelector("strong").textContent = shortcut.title;
-    button.querySelector("small").textContent = shortcut.detail;
+    button.querySelector("small").textContent = shortcut.detail ?? shortcut.prompt;
     button.addEventListener("click", () => {
       const draft = message.value;
       const separator = draft && !/\s$/.test(draft) ? " " : "";
@@ -72,16 +86,16 @@ function closeShortcuts() {
   shortcutToggle.focus();
 }
 
-function turnPage(change, button) {
+function turnPage(change) {
   page += change;
   renderShortcuts();
-  if (button.disabled) (button === next ? previous : next).focus();
+  shortcutItems.querySelector("button").focus();
 }
 
 shortcutToggle.addEventListener("click", () => showShortcuts(shortcutPanel.hidden));
 document.getElementById("closeShortcuts").addEventListener("click", closeShortcuts);
-previous.addEventListener("click", () => turnPage(-1, previous));
-next.addEventListener("click", () => turnPage(1, next));
+previous.addEventListener("click", () => turnPage(-1));
+next.addEventListener("click", () => turnPage(1));
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && layout === "2" && !shortcutPanel.hidden) closeShortcuts();
 });
@@ -92,6 +106,9 @@ desktopRail.addEventListener("change", syncPrepAccess);
 const prepProgress = document.getElementById("prepProgress");
 const prepTasks = [...callPrep.querySelectorAll('input[type="checkbox"]')];
 function updatePrepProgress() {
+  for (const [index, task] of prepTasks.entries()) {
+    agendaRows[index].toggleAttribute("data-done", layout === "2" && task.checked);
+  }
   const completed = prepTasks.filter(task => task.checked).length;
   prepProgress.value = `${completed} / ${prepTasks.length} done`;
 }
@@ -208,7 +225,7 @@ document.getElementById("composer").addEventListener("submit", event => {
   syncVoice();
   setTimeout(() => {
     const reply = text.toLowerCase().includes("checklist")
-      ? "Here's the checklist: compare the two stock samples, confirm the cover stock, and get Maya's sign-off."
+      ? "Here's the checklist: compare cover proofs, record the stock preference, and get Maya's sign-off."
       : "Ask Maya to confirm the stock in writing so Jordan can release the plates before four.";
     addMessage("Vector", reply);
     thinking = false;

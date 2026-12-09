@@ -6,7 +6,7 @@
 # OPEN
 
 FLOW   Converse with Vector
-START  Ready, desktop dark, microphone muted, three shortcuts visible in the right rail
+START  Ready, desktop dark, microphone muted, three shortcuts visible in the right rail, matching Field Notes cover proofs beneath the prep agenda
 
 1  user activates [Unmute microphone]
    -> input meter: rises and falls with the simulated microphone signal
