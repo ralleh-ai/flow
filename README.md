@@ -125,9 +125,9 @@ user's journey. Then show me the finished desk on a phone.
 
 The journey now leads somewhere. Vector's answer names who decides each open question and offers the next step as a chip: draft the ask for Maya, or add both decisions to the notes. Contacts say what each person owns, and Share prep sends the plan to them. The rail cards sit on one gap, and the left column, the composer and the rail all end on the same line.
 
-[![The finished desk on two 390 px phone screens side by side. The first opens on a compact voice row with a small globe, the Ready badge and the mic meter, then the next call with a Join button, then the latest exchange about the open decisions above the message box. The second shows the same session after tapping Draft the ask for Maya: the message box has grown to show the whole drafted question, and below it Call prep at 2 of 3 done, Call notes and Contacts with Share prep.](docs/examples/voice-console/stage-4-mobile.png)](docs/examples/voice-console/vector.flow#L57)
+[![The finished desk on a 390 px phone. Under the header a compact voice row puts a small globe beside the Ready badge and the mic meter. Below it the next call sits on one line with a Join button. The whole conversation follows, from the prep plan to the open decisions and the two suggestion chips, above the message box. Then Call prep at 2 of 3 done, Call notes and Contacts stack as cards.](docs/examples/voice-console/stage-4-mobile.png)](docs/examples/voice-console/vector.flow#L57)
 
-On the phone the voice monitor folds into one row, the day collapses to the call you're about to join, and the conversation opens on the latest exchange. Tap a suggestion and the message box grows to show the whole draft, with the rail cards right below it.
+On the phone the voice monitor folds into one row, the day collapses to the call you're about to join, and the page scrolls as one, so the whole conversation reads above the message box with the rail cards right below it.
 
 ## Read the spec behind it
 

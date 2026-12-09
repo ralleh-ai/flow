@@ -56,10 +56,9 @@ START  Ready, mic muted, 19 minutes before the call; the transcript shows the pr
 
 # Same desk on a phone
 9  user narrows the window to 390 px
-   -> voice monitor: one row with a small globe beside the voice status, [Speak sample reply] and the mic meter
+   -> voice monitor: one row with a small globe, the voice status and the mic meter
    -> [Up next]: shrinks to the call line with a compact [Join]
-   -> conversation: opens on the latest exchange with no line cut at the top, above [Message Vector]
-   -> [Message Vector]: grows to show a filled suggestion whole, up to six lines
+   -> conversation: grows to its content and the page scrolls as one, so no turn hides under [Message Vector]
    -> [Call prep], [Call notes] and [Contacts]: stack beneath the composer in that order
    -> page: no horizontal scrolling
 
