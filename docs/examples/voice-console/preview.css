@@ -342,8 +342,9 @@ h2 { font-size: 16px; font-weight: 630; letter-spacing: -.018em; }
 .call-card .join span { color: inherit; font-size: inherit; }
 .s4 .join { gap: 6px; } .s4 .join .join-long { margin-left: -2px; }
 
-/* Stage 3 and 4 on a phone: one compact voice row (globe, status, mic), the next call as one line with Join,
-   then the conversation sized to show the latest turn, then the rail cards. */
+/* On a phone from stage 2 the page scrolls as one, so no turn hides under the composer. From stage 3: one compact
+   voice row (globe, status, mic), the next call as one line with Join,
+   then the whole conversation, then the rail cards. */
 @media (max-width: 760px) {
   .s3 .voice { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 14px; row-gap: 8px; padding: 12px 14px 14px; }
   .s3 .voice .section-heading { grid-column: 1 / -1; justify-content: space-between; text-align: left; }
@@ -358,8 +359,9 @@ h2 { font-size: 16px; font-weight: 630; letter-spacing: -.018em; }
   .s4 .call-card > div { display: grid; gap: 2px; flex: 1; min-width: 0; }
   .s4 .call-card .join { width: auto; flex: none; }
   .s4 .call-card .join-long { display: none; }
-  .s3 .conversation, .s4 .conversation { height: 560px; padding: 14px 12px 12px; }
-  .s3 .transcript { mask: linear-gradient(transparent, #000 12px); }
+  /* One scroll on a phone: the page scrolls, the conversation grows to its content, so nothing hides under the composer. */
+  .s2 .conversation { height: auto; padding: 14px 12px 12px; }
+  .s2 .transcript { overflow: visible; mask: none; }
   .s3 .scope { width: 104px; }
   .s3 .voice { grid-template-columns: 104px minmax(0, 1fr); }
   .s4[data-version="2"] .call-context { display: flex; flex-direction: column; gap: var(--gap); margin: 0 12px 12px; border: 0; border-radius: 0; background: none; }

@@ -58,7 +58,7 @@ START  Ready, mic muted, 19 minutes before the call; the transcript shows the pr
 9  user narrows the window to 390 px
    -> voice monitor: one row with a small globe, the voice status and the mic meter
    -> [Up next]: shrinks to the call line with a compact [Join]
-   -> conversation: shows the latest turn above [Message Vector]
+   -> conversation: grows to its content and the page scrolls as one, so no turn hides under [Message Vector]
    -> [Call prep], [Call notes] and [Contacts]: stack beneath the composer in that order
    -> page: no horizontal scrolling
 

@@ -2,9 +2,9 @@
 
 > “Change the whole color scheme to blues and silvers. Clean up the whitespace. Be creative in the user's journey.”
 
-[![Vector, a work assistant desk in deep blue and silver. On the left a wireframe globe with an orbit, a Ready badge, a muted mic meter and the afternoon plan with a full-width Join client call button. In the middle the conversation: a three-job prep plan tracked at 2 of 3 done, then the two open decisions with Maya and Jordan as owners and two suggestion chips above the message box. On the right three cards on one gap: Call prep with a progress bar, Call notes and Contacts with a Share prep button.](docs/examples/voice-console/stage-4-finished.png)](docs/examples/voice-console/vector.flow#L9)
+[![The same desk at four steps on a phone, side by side and cut off at one height. Step 1, First draft: green, a wireframe orb, a boxed reply. Step 2, Apply the craft: the reply loses its box and the plan becomes a checklist. Step 3, Blues and silvers: a globe with an orbit and an Up next card with a Join button. Step 4, Finished desk: the same blues with lighter surfaces and a raised Join button.](docs/examples/voice-console/journey.png)](#watch-one-desk-evolve-in-four-prompts)
 
-Four plain prompts took a green first draft to this desk. Flow is a skill for Codex and Claude Code that lets you design an interface this way. Describe how it should behave, revise in plain words, look at the moment worth judging, and ask for a working prototype when you need to feel it. Your next direction can be just as ordinary: *“Clean up the middle section.”*
+Four plain prompts took this desk from a green first draft to the finished design, shown here on a phone. Flow is a skill for Codex and Claude Code that lets you design an interface this way. Describe how it should behave, revise in plain words, look at the moment worth judging, and ask for a working prototype when you need to feel it. Your next direction can be just as ordinary: *“Clean up the middle section.”*
 
 **[Get started](#get-started)** · [Watch four prompts take one desk from draft to finish](#watch-one-desk-evolve-in-four-prompts)
 
@@ -125,9 +125,9 @@ user's journey. Then show me the finished desk on a phone.
 
 The journey now leads somewhere. Vector's answer names who decides each open question and offers the next step as a chip: draft the ask for Maya, or add both decisions to the notes. Contacts say what each person owns, and Share prep sends the plan to them. The rail cards sit on one gap, and the left column, the composer and the rail all end on the same line.
 
-<a href="docs/examples/voice-console/vector.flow#L57"><img src="docs/examples/voice-console/stage-4-mobile.png" width="390" alt="The finished desk on a 390 px phone. Under the header a compact voice row puts a small globe beside the Ready badge and the mic meter. Below it the next call sits on one line with a Join button. The conversation shows the open decisions and the two suggestion chips above the message box, then Call prep at 2 of 3 done, Call notes and Contacts stack as cards."></a>
+<a href="docs/examples/voice-console/vector.flow#L57"><img src="docs/examples/voice-console/stage-4-mobile.png" width="360" alt="The first screen of the finished desk on a 390 px phone. Under the header a compact voice row puts a small globe beside the Ready badge and the mic meter. Below it the next call sits on one line with a Join button, then the conversation begins: your request, Vector's prep plan at 2 of 3 done and your question about the open decisions, fading out where the page carries on."></a>
 
-On the phone the voice monitor folds into one row, the day collapses to the call you're about to join, and the rail cards follow the conversation in the order you'd use them.
+On the phone the voice monitor folds into one row, the day collapses to the call you're about to join, and the page scrolls as one, so every turn reads in full above the message box, with the rail cards below it.
 
 ## Read the spec behind it
 
