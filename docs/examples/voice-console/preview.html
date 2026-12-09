@@ -50,10 +50,11 @@
       </section>
 
       <section class="conversation" aria-labelledby="conversationTitle">
-        <div class="section-heading"><h2 id="conversationTitle">Conversation</h2><span class="today">Today</span></div>
+        <div class="section-heading"><h2 id="conversationTitle">Conversation</h2></div>
         <div class="transcript" id="transcript" role="log" tabindex="0" aria-label="Conversation transcript">
+          <div class="day" role="separator"><span>Today</span></div>
           <div class="message user"><div class="byline">You <time>10:14</time></div><p>Help me get ready for the client call at 2.</p></div>
-          <div class="message assistant"><div class="byline"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg> Vector <time>10:14</time></div><div class="bubble"><p>You have 25 minutes free from <strong>1:30 to 1:55.</strong> Here’s how I’d use them.</p><ul class="agenda"><li><span>10 min</span> Read the last meeting notes</li><li><span>10 min</span> Check the open decisions</li><li><span>5 min</span> Write down what you need from the client</li></ul><p>Want that as a checklist?</p></div></div>
+          <div class="message assistant"><div class="byline"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg> Vector <time>10:14</time></div><div class="bubble"><p>You have <strong>25 minutes free from 1:30 to 1:55.</strong> Here’s how I’d use them.</p><ul class="agenda"><li><span>10 min</span> Read the last meeting notes</li><li><span>10 min</span> Check the open decisions</li><li><span>5 min</span> Write down what you need from the client</li></ul><p class="tracked"><svg class="icon" aria-hidden="true"><use href="#check"/></svg><span>Tracked in Call prep</span><output id="agendaProgress">1 of 3 done</output></p></div></div>
         </div>
         <form class="composer" id="composer">
           <button type="button" class="icon-button mic-button" id="micButton" aria-label="Unmute microphone" title="Unmute microphone"><svg class="icon" aria-hidden="true"><use href="#muted"/></svg></button>

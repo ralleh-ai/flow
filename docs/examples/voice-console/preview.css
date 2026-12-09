@@ -189,3 +189,41 @@ h2 { font-size: 16px; font-weight: 630; letter-spacing: -.018em; }
 @media (prefers-reduced-motion: reduce) {
   .shortcuts { animation: none !important; }
 }
+
+/* Craft pass on the conversation column (2026-12-09).
+   One grid: the call rail is its own column, so the composer and messages share one right edge.
+   One width for every message, a 4 px rhythm, quieter reply chrome and one status line instead of a question. */
+@media (min-width: 1000px) {
+  [data-version="2"] .workspace-body { grid-template-columns: 284px minmax(0, 1fr) 344px; }
+  [data-version="2"] .work-rail { display: block; padding: 22px 22px 22px 0; }
+  [data-version="2"] .call-context { position: static; width: auto; }
+  [data-version="2"] .conversation > .section-heading,
+  [data-version="2"] .transcript, [data-version="2"][data-shortcuts-open] .transcript { padding-right: 0; }
+}
+.composer textarea { font: inherit; resize: none; }
+.conversation > .section-heading { min-height: 36px; }
+.transcript { gap: 16px; padding: 16px 0; }
+.transcript > :first-child { margin-top: auto; }
+.day { display: flex; align-items: center; gap: 12px; color: var(--quiet); font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.day::before, .day::after { content: ""; flex: 1; height: 1px; background: var(--edge); }
+.message { max-width: min(100%, 440px); }
+.byline { margin-bottom: 8px; }
+.byline time { font-size: 11px; font-variant-numeric: tabular-nums; }
+.user > p { border-color: var(--accent-edge); background: var(--accent-surface); color: var(--ink); border-radius: 12px 4px 12px 12px; }
+.message.assistant { width: 100%; }
+.assistant .bubble { padding: 0 0 0 16px; border: 0; border-left: 2px solid var(--accent-edge); border-radius: 0; background: none; }
+.assistant .bubble > p:first-child { margin: 0; color: var(--soft); line-height: 1.55; }
+.agenda { gap: 0; margin: 12px 0 0; padding: 0; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); }
+.agenda li { grid-template-columns: 1fr auto; gap: 12px; align-items: center; min-height: 40px; padding: 0 14px; color: var(--ink); }
+.agenda li + li { border-top: 1px solid var(--edge); }
+.agenda li > span { order: 3; color: var(--quiet); font: 12px var(--mono); font-variant-numeric: tabular-nums; }
+.agenda li[data-done] { color: var(--quiet); }
+.agenda li:not(.agenda-total) { grid-template-columns: 14px 1fr auto; }
+.agenda li:not(.agenda-total)::before { content: ""; width: 14px; height: 14px; border: 1.5px solid var(--edge); border-radius: 50%; box-sizing: border-box; }
+.agenda li[data-done]::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--panel); }
+.agenda li[data-done] > span { color: var(--accent); }
+.agenda .agenda-total { min-height: 36px; color: var(--quiet); font-size: 12px; background: var(--surface); border-radius: 0 0 10px 10px; }
+.agenda .agenda-total > span { color: var(--soft); }
+.tracked { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; color: var(--quiet); font-size: 12px; }
+.tracked .icon { width: 15px; height: 15px; color: var(--accent); }
+.tracked output { margin-left: auto; color: var(--accent); font: 11px var(--mono); }

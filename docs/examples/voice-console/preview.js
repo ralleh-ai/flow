@@ -26,7 +26,7 @@ const pageCount = Math.ceil(shortcuts.length / pageSize);
 let page = 0;
 
 // The transcript supplies the checklist labels, including their reading order.
-const agendaRows = [...document.querySelectorAll(".agenda li")];
+const agendaRows = [...document.querySelectorAll(".agenda li:not(.agenda-total)")];
 const taskList = document.getElementById("prepTasks");
 for (const [index, row] of agendaRows.entries()) {
   const label = document.createElement("label");
@@ -111,6 +111,8 @@ function updatePrepProgress() {
   }
   const completed = prepTasks.filter(task => task.checked).length;
   prepProgress.value = `${completed} / ${prepTasks.length} done`;
+  const agendaProgress = document.getElementById("agendaProgress");
+  if (agendaProgress) agendaProgress.value = `${completed} of ${prepTasks.length} done`;
 }
 callPrep.addEventListener("change", updatePrepProgress);
 updatePrepProgress();
