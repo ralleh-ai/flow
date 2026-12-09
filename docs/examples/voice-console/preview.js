@@ -8,9 +8,9 @@ const shortcuts = [
   { icon: "calendar", title: "Check my calendar", detail: "Find a gap today", prompt: "Where do I have 25 minutes free today?" },
   { icon: "note", title: "Summarize notes", detail: "Get the key decisions", prompt: "Summarize the decisions from my last meeting." },
   { icon: "check", title: "Make a checklist", detail: "Turn this reply into tasks", prompt: "Turn your last reply into a checklist." },
-  { icon: "calendar", title: "Check the cutoff", detail: "Confirm the plate deadline", prompt: "When does Jordan need Maya’s written approval?" },
+  { icon: "calendar", title: "Find the open items", detail: "List what is still undecided", prompt: "What is still undecided from the last meeting?" },
   { icon: "note", title: "Draft a follow-up", detail: "Start an email reply", prompt: "Draft a follow-up email from the client call." },
-  { icon: "check", title: "Ask for sign-off", prompt: "Maya, can you confirm the uncoated stock in writing by 3:30?" },
+  { icon: "check", title: "Ask for a decision", detail: "Draft the question for Maya", prompt: "Maya, can we confirm the launch date today?" },
 ];
 const shortcutPanel = document.getElementById("shortcuts");
 const callPrep = document.getElementById("callPrep");
@@ -225,8 +225,8 @@ document.getElementById("composer").addEventListener("submit", event => {
   syncVoice();
   setTimeout(() => {
     const reply = text.toLowerCase().includes("checklist")
-      ? "Here's the checklist: compare cover proofs, record the stock preference, and get Maya's sign-off."
-      : "Ask Maya to confirm the stock in writing so Jordan can release the plates before four.";
+      ? "Here's the checklist: read the last meeting notes, check the open decisions, and write down what you need from the client."
+      : "Start with the open decisions. Maya will want the launch date settled first.";
     addMessage("Vector", reply);
     thinking = false;
     send.disabled = false;
