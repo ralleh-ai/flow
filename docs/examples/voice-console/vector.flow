@@ -1,0 +1,67 @@
+# COMPONENT  Vector work assistant
+# PURPOSE    Walk into a 2:00 PM client call knowing what is left to prep, what is undecided and who decides it.
+# CONTEXT    Desktop voice desk in blues and silvers, 13:41: the conversation fills the middle, the day sits under the mic, the call rail sits on the right as cards on one gap. Narrows to a phone.
+# STATES     Ready, Listening, Thinking, Speaking; prep 0 to 3 of 3 done; Shortcuts closed or open
+# RENDER     START, 9
+# OPEN
+
+FLOW   Prepare the client call
+START  Ready, mic muted, 19 minutes before the call; the transcript shows the prep plan and the two open decisions; [Call prep] shows 2 / 3 done
+
+# Craft pass: one conversation column
+1  system shows Vector's prep plan
+   -> agenda: three timed jobs as one bordered list, each with a done marker
+   -> status line: "Tracked in Call prep" with "2 of 3 done" in place of an open question
+   -> transcript and [Message Vector]: share one right edge
+
+2  user checks or unchecks a task in [Call prep]
+   -> checklist item: shows its checked state and keeps focus
+   -> agenda: marks the matching job done or not done in place
+   -> status line and [Call prep] count: show the same number of done jobs
+   -> progress bar: fills to that share
+
+# Voice column put to work
+3  system ticks the clock toward the call
+   -> globe: turns slowly with one orbit marker; grows while Vector speaks
+   -> [Up next]: lists Prep, Client call and Follow-up with the call marked next and "in 19 min"
+   -> [Join client call]: sits on the line where the composer ends
+
+# Answers that lead to action
+4  user asks "What are the open decisions?"
+   -> transcript: Vector answers with two decisions, each with the person who owns it
+   -> suggestions: [Draft the ask for Maya] and [Add to call notes] under the answer
+
+5  user activates [Draft the ask for Maya]
+   -> [Message Vector]: "Draft the question for Maya about the launch date."; nothing sent
+   @ focus -> [Message Vector], caret at the end
+
+6  user activates [Share prep with Maya and Jordan]
+   -> [Message Vector]: "Share my call prep with Maya and Jordan."; nothing sent
+   @ focus -> [Message Vector], caret at the end
+
+7  user presses Enter or activates [Send message] in [Message Vector]
+   ? message contains text
+   -> transcript: appends one labeled user bubble, then Vector's reply, and scrolls to the latest turn
+   -> [Message Vector]: becomes empty after submission, keeps focus
+
+7a user submits a blank [Message Vector]
+   -> transcript: keeps the existing turns
+   @ focus -> [Message Vector]
+
+# Rail
+8  system lays out the call rail
+   -> [Call prep], [Call notes] and [Contacts]: separate cards on a 12 px gap, small radius, soft shadow
+   -> [Contacts]: grows to fill the column; [Share prep with Maya and Jordan] ends on the composer line
+   -> contact rows: show what each person decides or owns
+
+# Same desk on a phone
+9  user narrows the window to 390 px
+   -> voice monitor: one row with a small globe, the voice status and the mic meter
+   -> [Up next]: shrinks to the call line with a compact [Join]
+   -> conversation: shows the latest turn above [Message Vector]
+   -> [Call prep], [Call notes] and [Contacts]: stack beneath the composer in that order
+   -> page: no horizontal scrolling
+
+*  user presses Escape with Shortcuts open -> shortcuts panel: closes; [Message Vector] keeps its draft
+*  user enables reduced motion -> globe and meters: hold still
+END    Ready, two of three jobs done, the ask for Maya drafted and unsent, focus in [Message Vector]

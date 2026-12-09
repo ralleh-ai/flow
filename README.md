@@ -1,18 +1,18 @@
 # Flow
 
-> “Move those shortcuts out of the way. I need that space for my call notes.”
+> “Change the whole color scheme to blues and silvers. Clean up the whitespace. Be creative in the user's journey.”
 
-[![Vector, a dark voice desk. A voice monitor sits on the left and the conversation about Maya's stock approval fills the middle. The right column holds Call prep with two of three tasks checked, Call notes and Contacts. The message box reads "Before Jordan releases the plates:" and a Shortcuts button sits in the top right.](docs/examples/voice-console/call-workspace.png)](docs/examples/voice-console/voice-console.flow#L53)
+[![Vector, a work assistant desk in deep blue and silver. On the left a wireframe globe with an orbit, a Ready badge, a muted mic meter and the afternoon plan with a full-width Join client call button. In the middle the conversation: a three-job prep plan tracked at 2 of 3 done, then the two open decisions with Maya and Jordan as owners and two suggestion chips above the message box. On the right three cards on one gap: Call prep with a progress bar, Call notes and Contacts with a Share prep button.](docs/examples/voice-console/stage-4-finished.png)](docs/examples/voice-console/vector.flow#L9)
 
-That sentence produced this desk: the shortcuts went behind a button, and their column now holds the call prep, the notes and the people on the job. Flow is a skill for Codex and Claude Code that lets you design an interface this way. Describe how it should behave, revise in plain words, look at the moment worth judging, and ask for a working prototype when you need to feel it. Your next direction can be just as ordinary: *“What happens to my sentence if I open Shortcuts?”*
+Four plain prompts took a green first draft to this desk. Flow is a skill for Codex and Claude Code that lets you design an interface this way. Describe how it should behave, revise in plain words, look at the moment worth judging, and ask for a working prototype when you need to feel it. Your next direction can be just as ordinary: *“Clean up the middle section.”*
 
-**[Get started](#get-started)** · [Watch the four prompts that shaped this desk](#watch-one-design-change-in-four-turns)
+**[Get started](#get-started)** · [Watch four prompts take one desk from draft to finish](#watch-one-desk-evolve-in-four-prompts)
 
 ## Why talk it through first
 
 When you code by hand, nudging a style and refreshing the browser is quick. When an agent writes the page, every exploratory question becomes a rewrite of HTML, CSS and JavaScript, so even a small revision turns into implementation work. Flow gives you a cheaper place to think. The interaction lives in a short, readable `.flow` document that you compare and revise. When a moment matters, Flow renders that moment. When timing, focus, motion or an interruption matters, it builds the prototype.
 
-“Move Shortcuts to the top right” sounds cosmetic until you ask three more questions. What earns the space it leaves? What does the open panel cover? What happens to the sentence I was typing when I choose a shortcut? The [walkthrough below](#watch-one-design-change-in-four-turns) follows those questions from the first message to a phone.
+“Move Shortcuts to the top right” sounds cosmetic until you ask three more questions. What earns the space it leaves? What does the open panel cover? What happens to the sentence I was typing when I choose a shortcut? The [walkthrough below](#watch-one-desk-evolve-in-four-prompts) follows one desk from a first draft to a finished desk and a phone.
 
 ## Get started
 
@@ -73,89 +73,80 @@ Pick one and give the next note, one turn at a time:
 
 You've asked for three different things: a sequence you can edit, a frame you can critique, and an interaction you can play. Stay in words for as many turns as you like. Changing “tap to return” to “swipe back” is one sentence while you're still deciding.
 
-## Watch one design change in four turns
+## Watch one desk evolve in four prompts
 
-Here's the same method on Vector, a voice desk for preparing a client call. Each picture was captured from the [working preview](docs/examples/voice-console/preview.html) by a [rehearsal](dev/tests/vector.mjs) that drives the real controls and checks the result before saving the image. Click a picture to open the line of the spec it shows.
+Here's the same method on Vector, a work assistant that gets you ready for a client call. Each prompt asks for more than the last, and each picture is better for it. Every picture was captured from the [working preview](docs/examples/voice-console/preview.html) (add `?stage=1` to `?stage=4`) by a [rehearsal](dev/tests/vector.mjs) that checks what the prompt asked for before saving the image. Click a picture to open the part of the spec it shows.
 
-### 1 · A desk for one decision
-
-```text
-/flow We go to press at four, and at two Maya has to approve the cover
-stock. Make me Vector, a voice desk for prepping that call. Put Vector's
-profile across the top, a small mic meter and wireframe speaking orb on the
-left, our conversation in the middle, and three shortcuts on the right.
-Have Vector tell me what Maya needs to approve and split my 25 minutes into
-three jobs. Write the interaction first, then show me the desktop with the
-mic muted.
-```
-
-[![The first Vector desk in dark mode. On the left, a voice monitor with a still wireframe orb, a Ready badge and a muted mic meter. In the middle, the 2:00 PM press proof review: Vector says to get Maya's stock approval in writing and lists three timed prep jobs. On the right, a Shortcuts column with Check my calendar, Summarize notes and Make a checklist. The message box is empty.](docs/examples/voice-console/dark-desktop.png)](docs/examples/voice-console/initial.flow#L9)
-
-The conversation carries the strongest type, so your eye lands on what Maya has to approve. Now look at the right column. Three general-purpose buttons get as much room as the plan itself, and the plan is stuck inside one reply.
-
-### 2 · Give the call the right column
+### 1 · The first draft
 
 ```text
-I need that right column during the call. Move Shortcuts behind a button
-in the top right. Use the space for Call prep, Call notes, and Contacts.
-Pull the prep jobs from Vector's reply and tick them off there too. I've
-checked off two and started typing "Before Jordan releases the plates:".
-Show me the desk with Shortcuts closed.
+/flow Make me Vector, a work assistant for getting ready for a client call
+at 2. Voice monitor with a wireframe orb and mic meter on the left, our
+conversation in the middle, Call prep, Call notes and Contacts on the right.
+Have Vector find my free time and split it into three jobs.
 ```
 
-[![The same desk and conversation. Shortcuts is now a button in the top right. The right column shows Call prep at 2 of 3 done, Call notes with Maya's preference for the warmer uncoated stock and Jordan's 3:30 PM deadline, and Contacts naming Maya Chen, who approves the stock, and Jordan Reyes, who releases the plates. The two finished jobs carry checkmarks in Vector's reply too. The message box reads "Before Jordan releases the plates:".](docs/examples/voice-console/call-workspace.png)](docs/examples/voice-console/voice-console.flow#L53)
+[![The first Vector desk in dark green. On the left a voice monitor with a wireframe orb, a Ready badge and a muted mic meter. In the middle the conversation: you ask for help with the client call at 2 and Vector offers 25 free minutes split into three timed jobs, then asks "Want that as a checklist?". On the right Call prep at 1 of 3 done, Call notes and two contacts. A wide empty band sits under the conversation.](docs/examples/voice-console/stage-1-first-draft.png)](docs/examples/voice-console/initial.flow#L9)
 
-Compare it with image 1. The header, voice monitor, conversation and message box haven't moved. The column that held three idle buttons now answers three questions: what's left, what did we learn, and who decides. Follow the one unchecked job across the desk. Maya still owes you sign-off, and the notes tell you exactly what to ask for.
+Everything is there and it works. Now look at the middle. The plan sits in a boxed bubble that ends in a question, the composer runs wider than the messages above it, and a band of empty space separates them.
 
-### 3 · Interrupt me halfway through a sentence
+### 2 · Apply the craft
 
 ```text
-Now open Shortcuts over the prep and notes. Keep my draft and the contacts
-in view. Give me three actions at a time. Show page two with "Ask for
-sign-off" focused so I can read the question before I choose it. Escape
-should take me back. Choosing it should add the question to what I've typed.
+/flow This is great. Just apply the craft to it and clean up the middle
+section.
 ```
 
-[![The Shortcuts panel open below its button, covering Call prep and Call notes. It shows page 2 of 2 with Check the cutoff, Draft a follow-up and Ask for sign-off. Ask for sign-off has the keyboard focus outline and shows its question, "Maya, can you confirm the uncoated stock in writing by 3:30?". Contacts, the conversation and the unfinished message stay visible and in place.](docs/examples/voice-console/shortcuts-open.png)](docs/examples/voice-console/voice-console.flow#L65)
+[![The same green desk after the craft pass. The rail now has its own column, so the messages and the composer share one right edge. The reply has lost its box for a thin accent rule, the three jobs form one bordered list with done markers, and the closing question has become a status line: Tracked in Call prep, 1 of 3 done.](docs/examples/voice-console/stage-2-clean-conversation.png)](docs/examples/voice-console/vector.flow#L11)
 
-The panel covers the prep and notes from image 2, which is the cost of opening it. Contacts, the conversation and your unfinished sentence stay exactly where they were. One outline marks the focused action, and its full question is readable before you commit. From here, one key decides the scene: Escape returns you to the button with every word intact, and Enter adds the question to your sentence.
+Same content, fewer frames. The call rail moved into its own column, so the transcript and the composer finally line up. The question at the end of the reply became a status line, because the checklist it offered already exists on the right. Ticking a job there marks the same line in the reply.
 
-### 4 · Take the unfinished work onto a phone
+### 3 · A new palette, a new globe, no wasted space
 
 ```text
-Choose "Ask for sign-off," then show me this on a phone in light mode.
-I want to read the whole message before sending it. Keep my two checks,
-make the voice monitor compact, and stack prep, notes, and contacts below
-the chat.
+Change the whole color scheme from green to blues and silvers. Change the
+globe. Clean up the whitespace at the top of the middle and push the
+conversation up into it. Use the empty space below the mic input.
 ```
 
-[![The same session on a 410 px wide phone in light mode. A compact voice monitor sits under the header. The conversation follows, then the message box: "Before Jordan releases the plates: Maya, can you confirm the uncoated stock in writing by 3:30?". Call prep shows 2 of 3 done, followed by Call notes and Contacts.](docs/examples/voice-console/light-mobile.png)](docs/examples/voice-console/voice-console.flow#L83)
+[![Vector in deep blue and silver. The heading above the conversation is gone and the transcript starts at the top of the column, now holding a second exchange about the two open decisions. On the left a wireframe globe with a dotted orbit and a moving marker. Under the mic meter an Up next list shows Prep, the Client call marked next and Follow-up, with a Join button below it.](docs/examples/voice-console/stage-3-blue-silver.png)](docs/examples/voice-console/vector.flow#L23)
 
-This is the same browser session, narrowed and switched to light. Read the message from beginning to end. Your opening words come first and the chosen question follows them. Nothing has been sent, the two checks survived the resize, and the page reads in the order you'd use it on the call.
+The palette changed in one place, the color tokens, so every border and highlight followed. The conversation reclaimed the top of its column and now has room for the next question: which decisions are still open, and who owns them. The empty space under the mic now holds the afternoon, with the call nineteen minutes away.
+
+### 4 · Finish it, and take it to a phone
+
+```text
+Keep cleaning it up: smaller radii, gradients and shadows. Split the right
+panel into cards and space them on one standard gap. Be creative with the
+user's journey. Then show me the finished desk on a phone.
+```
+
+[![The finished desk, described at the top of this page: three rail cards on one 12 px gap with small radii and soft shadows, suggestion chips under Vector's answer, a full-width Join client call button, and the bottoms of the Join button, the message box and the last rail card on one line.](docs/examples/voice-console/stage-4-finished.png)](docs/examples/voice-console/vector.flow#L51)
+
+The journey now leads somewhere. Vector's answer names who decides each open question and offers the next step as a chip: draft the ask for Maya, or add both decisions to the notes. Contacts say what each person owns, and Share prep sends the plan to them. The rail cards sit on one gap, and the left column, the composer and the rail all end on the same line.
+
+<a href="docs/examples/voice-console/vector.flow#L57"><img src="docs/examples/voice-console/stage-4-mobile.png" width="390" alt="The finished desk on a 390 px phone. Under the header a compact voice row puts a small globe beside the Ready badge and the mic meter. Below it the next call sits on one line with a Join button. The conversation shows the open decisions and the two suggestion chips above the message box, then Call prep at 2 of 3 done, Call notes and Contacts stack as cards."></a>
+
+On the phone the voice monitor folds into one row, the day collapses to the call you're about to join, and the rail cards follow the conversation in the order you'd use them.
 
 ## Read the spec behind it
 
-Here's what Flow wrote for choosing a shortcut, from [`voice-console.flow`](docs/examples/voice-console/voice-console.flow#L70):
+Here's what Flow wrote for the answer that leads to action, from [`vector.flow`](docs/examples/voice-console/vector.flow#L29):
 
 ```text
-11 user chooses [Ask for sign-off]
-   -> [Message Vector]: "Before Jordan releases the plates: Maya, can you confirm the uncoated stock in writing by 3:30?"
-   -> transcript: unchanged; nothing is sent until Enter or [Send message]
-   -> shortcuts panel: closes and resets to page one; [Shortcuts] aria-expanded=false
-   @ focus -> [Message Vector], caret at the end
+4  user asks "What are the open decisions?"
+   -> transcript: Vector answers with two decisions, each with the person who owns it
+   -> suggestions: [Draft the ask for Maya] and [Add to call notes] under the answer
 
-11a user presses Escape on page two
-   -> [Message Vector]: keeps the unfinished draft verbatim
-   -> [Call prep]: keeps "2 / 3 done"
-   -> shortcuts panel: closes and resets to page one; [Shortcuts] aria-expanded=false
-   @ focus -> [Shortcuts]
+5  user activates [Draft the ask for Maya]
+   -> [Message Vector]: "Draft the question for Maya about the launch date."; nothing sent
+   @ focus -> [Message Vector], caret at the end
 ```
 
-Each numbered beat pairs something a person does with what anyone can check afterwards. Beat 11 keeps your words, adds the question after them and sends nothing. Beat 11a is the way back. A designer can read it aloud and a developer can turn each line into an assertion. The [rehearsal](dev/tests/vector.mjs) does that for both endings, and it saves each image only after the checks before it pass.
+Each numbered beat pairs something a person does with what anyone can check afterwards. Beat 5 fills the message box, sends nothing and leaves your caret ready to edit. A designer can read it aloud and a developer can turn each line into an assertion. The [rehearsal](dev/tests/vector.mjs) does that for each stage, and it saves each image only after the checks before it pass.
 
-- [The first sketch](docs/examples/voice-console/initial.flow) and [the revised interaction](docs/examples/voice-console/voice-console.flow)
-- [The working preview](docs/examples/voice-console/preview.html), which opens from a checkout with no server or packages
-- [Both endings to try yourself](docs/examples/voice-console/FLOW.md), with the exact keys and what should happen
+- [The first draft](docs/examples/voice-console/initial.flow) and [the finished desk](docs/examples/voice-console/vector.flow)
+- [The working preview](docs/examples/voice-console/preview.html), which opens from a checkout with no server or packages. Add `?stage=1` to `?stage=4` to step through the evolution.
 
 ## Go deeper
 
@@ -204,13 +195,13 @@ Flow implements in your project's conventions, asks before adding a dependency, 
 From the repository root, with Node.js 20 or later. In your own project, swap the skill path for `.agents/skills/flow/` or `.claude/skills/flow/`.
 
 ```sh
-node .claude/skills/flow/scripts/flow-script.mjs lint docs/examples/voice-console/voice-console.flow --settled
-# 16 beats, 5 paths, 0 errors, 0 warnings
+node .claude/skills/flow/scripts/flow-script.mjs lint docs/examples/voice-console/vector.flow --settled
+# 12 beats, 4 paths, 0 errors, 0 warnings
 
-node .claude/skills/flow/scripts/flow-script.mjs readback docs/examples/voice-console/voice-console.flow
-node .claude/skills/flow/scripts/flow-script.mjs revdiff docs/examples/voice-console/initial.flow docs/examples/voice-console/voice-console.flow
+node .claude/skills/flow/scripts/flow-script.mjs readback docs/examples/voice-console/vector.flow
+node .claude/skills/flow/scripts/flow-script.mjs revdiff docs/examples/voice-console/initial.flow docs/examples/voice-console/vector.flow
 
-# Replays the four frames and both endings in Chromium. Add --capture to rewrite the PNGs.
+# Replays the four stages and the phone view in Chromium. Add --capture to rewrite the PNGs.
 node dev/tests/vector.mjs
 ```
 
