@@ -8,10 +8,12 @@ const example = new URL('../../docs/examples/voice-console/', import.meta.url)
 const capture = process.argv.includes('--capture')
 const browser = await chromium.launch({ executablePath: process.env.SCENE_BROWSER_PATH })
 try {
-  const page = await browser.newPage({ viewport: { width: 1240, height: 720 }, reducedMotion: 'reduce' })
+  // Desktop frames are captured at 2x so they stay sharp at README width. The phone frame keeps one image pixel per
+  // CSS pixel, so ordinary Markdown shows it at its real 410 px width.
+  const page = await browser.newPage({ viewport: { width: 1240, height: 720 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
   const open = query => page.goto(new URL('preview.html' + query, example).href)
-  async function frame(name) {
-    if (capture) await page.screenshot({ path: fileURLToPath(new URL(name + '.png', example)), fullPage: true })
+  async function frame(name, scale = 'device') {
+    if (capture) await page.screenshot({ path: fileURLToPath(new URL(name + '.png', example)), fullPage: true, scale })
   }
   await open('?version=1')
   assert.equal(await page.locator('.shortcut-item:visible').count(), 3)
@@ -45,13 +47,18 @@ try {
   const question = await actions.last().locator('small').textContent()
   await frame('shortcuts-open')
   await page.keyboard.press('Escape')
+  assert.ok(await page.locator('#shortcuts').isHidden())
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
   assert.equal(await input.inputValue(), draft)
   assert.equal(await page.locator(':focus').getAttribute('id'), 'shortcutToggle')
   assert.equal(await page.locator('#pageStatus').textContent(), '1 / 2')
 
   await focusApproval()
   await page.keyboard.press('Enter')
+  assert.ok(await page.locator('#shortcuts').isHidden())
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
   assert.equal(await input.inputValue(), draft + ' ' + question)
+  assert.deepEqual(await input.evaluate(el => [el.selectionStart, el.selectionEnd]), Array(2).fill((draft + ' ' + question).length))
   assert.equal(await page.locator(':focus').getAttribute('id'), 'message')
   assert.equal(await page.locator('.message').count(), 2)
   await page.setViewportSize({ width: 410, height: 800 })
@@ -59,7 +66,7 @@ try {
   await input.blur()
   assert.equal(await page.locator('#prepProgress').textContent(), '2 / 3 done')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-  await frame('light-mobile')
+  await frame('light-mobile', 'css')
   await input.press('Enter')
   await page.waitForFunction(() => document.querySelectorAll('.message').length === 4)
   console.log('Vector passed: four frames, linked checklist, keyboard paging, Escape, append and explicit send.')
