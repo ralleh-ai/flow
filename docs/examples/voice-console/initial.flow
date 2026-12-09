@@ -1,19 +1,20 @@
-# COMPONENT  Vector voice chat
-# PURPOSE    Prepare for a 2:00 PM cover-stock decision with Maya at Northline Press.
-# CONTEXT    Desktop voice desk with the 25-minute prep agenda in the reply and three permanent shortcuts.
-# STATES     Ready, Listening, Replying
+# COMPONENT  Vector work assistant
+# PURPOSE    Get ready for a 2:00 PM client call in the free time before it.
+# CONTEXT    Desktop voice desk, dark green palette: voice monitor on the left, conversation in the middle, Call prep, Call notes and Contacts on the right, Shortcuts behind a header button.
+# STATES     Ready, Listening, Thinking, Speaking
 # RENDER     START
 # OPEN
 
-FLOW   Converse with Vector
-START  Ready, desktop dark, microphone muted, three shortcuts visible in the right rail and a 25-minute prep agenda in the conversation
+FLOW   Prepare the client call
+START  Ready, mic muted; Vector has split 25 free minutes into three timed jobs and asks "Want that as a checklist?"; [Call prep] shows 1 / 3 done
 
 1  user activates [Unmute microphone]
-   -> input meter: rises and falls with the simulated microphone signal
+   -> input meter: moves with the simulated microphone signal
    -> voice status: "Listening"
 
 2  user submits [Message Vector]
-   -> transcript: appends the labeled user bubble and scrolls to the latest turn
+   ? message contains text
+   -> transcript: appends one labeled user bubble and scrolls to the latest turn
    -> [Message Vector]: becomes empty after submission, keeps focus
 
 2a user submits a blank [Message Vector]
@@ -21,22 +22,15 @@ START  Ready, desktop dark, microphone muted, three shortcuts visible in the rig
    @ focus -> [Message Vector]
 
 3  system starts the assistant reply
-   -> transcript: appends a labeled assistant bubble
+   -> transcript: appends one labeled assistant bubble
    -> output visual: pulses with the simulated output signal
 
 4  system finishes the assistant reply
    -> output visual: settles into its idle contour
 
-5  user activates [Mute microphone]
-   -> input meter: returns to its resting level
-   -> voice status: "Ready"
-
-6  user activates [Speak sample reply]
-   -> output visual: pulses for one replay of the sample response
-
-7  user chooses a shortcut in the right rail
-   -> composer: appends the selected prompt after any existing draft without sending it
-   @ focus -> [Message Vector]
+5  user checks a task in [Call prep]
+   -> checklist item: shows its checked state and keeps focus
+   -> completion count: shows how many of the three jobs are done
 
 *  user enables reduced motion -> input and output signals: use steady indicators
-END    Ready or Listening, conversation visible, composer available
+END    Ready, prep partly done, composer available

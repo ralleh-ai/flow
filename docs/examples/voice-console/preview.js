@@ -3,14 +3,19 @@ const layout = params.get("version") === "1" ? "1" : "2";
 const root = document.documentElement;
 root.dataset.version = layout;
 root.dataset.theme = params.get("theme") === "light" ? "light" : "dark";
+// ?stage=1 to 4 replays the design's evolution: 1 the first draft, 2 the cleaned-up conversation,
+// 3 the blue and silver console with the new globe, 4 the finished desk. Each stage keeps the one before.
+const stage = Math.min(4, Math.max(1, Number(params.get("stage")) || 4));
+root.dataset.stage = String(stage);
+for (let level = 2; level <= stage; level++) root.classList.add("s" + level);
 
 const shortcuts = [
   { icon: "calendar", title: "Check my calendar", detail: "Find a gap today", prompt: "Where do I have 25 minutes free today?" },
   { icon: "note", title: "Summarize notes", detail: "Get the key decisions", prompt: "Summarize the decisions from my last meeting." },
   { icon: "check", title: "Make a checklist", detail: "Turn this reply into tasks", prompt: "Turn your last reply into a checklist." },
-  { icon: "calendar", title: "Check the cutoff", detail: "Confirm the plate deadline", prompt: "When does Jordan need Maya’s written approval?" },
+  { icon: "calendar", title: "Find the open items", detail: "List what is still undecided", prompt: "What is still undecided from the last meeting?" },
   { icon: "note", title: "Draft a follow-up", detail: "Start an email reply", prompt: "Draft a follow-up email from the client call." },
-  { icon: "check", title: "Ask for sign-off", prompt: "Maya, can you confirm the uncoated stock in writing by 3:30?" },
+  { icon: "check", title: "Ask for a decision", detail: "Draft the question for Maya", prompt: "Maya, can we confirm the launch date today?" },
 ];
 const shortcutPanel = document.getElementById("shortcuts");
 const callPrep = document.getElementById("callPrep");
@@ -26,13 +31,13 @@ const pageCount = Math.ceil(shortcuts.length / pageSize);
 let page = 0;
 
 // The transcript supplies the checklist labels, including their reading order.
-const agendaRows = [...document.querySelectorAll(".agenda li")];
+const agendaRows = [...document.querySelectorAll(".agenda li:not(.agenda-total)")];
 const taskList = document.getElementById("prepTasks");
 for (const [index, row] of agendaRows.entries()) {
   const label = document.createElement("label");
   const check = document.createElement("input");
   check.type = "checkbox";
-  check.checked = index === 0;
+  check.checked = index === 0 || (stage >= 4 && index === 1);
   const caption = document.createElement("span");
   caption.textContent = row.lastChild.textContent.trim();
   label.append(check, caption);
@@ -111,6 +116,9 @@ function updatePrepProgress() {
   }
   const completed = prepTasks.filter(task => task.checked).length;
   prepProgress.value = `${completed} / ${prepTasks.length} done`;
+  const agendaProgress = document.getElementById("agendaProgress");
+  if (agendaProgress) agendaProgress.value = `${completed} of ${prepTasks.length} done`;
+  document.getElementById("prepBar").style.width = `${100 * completed / prepTasks.length}%`;
 }
 callPrep.addEventListener("change", updatePrepProgress);
 updatePrepProgress();
@@ -139,7 +147,58 @@ for (let index = 0; index < 17; index++) {
   rings.push(path);
 }
 
+// From stage 3 the voice globe is a true sphere: 6 parallels, 8 meridians turning on a tilted axis,
+// and one orbit ring with a marker. Speaking swells it slightly; nothing else moves it.
+const orbits = [];
+if (stage >= 3) {
+  for (let index = 0; index < 2; index++) {
+    const path = document.createElementNS(namespace, "path");
+    path.setAttribute("class", "orbit");
+    mesh.append(path);
+    orbits.push(path);
+  }
+  const marker = document.createElementNS(namespace, "circle");
+  marker.setAttribute("class", "orbit-marker");
+  marker.setAttribute("r", "3.2");
+  mesh.append(marker);
+  orbits.push(marker);
+}
+
+function drawGlobe(time) {
+  const tilt = .42;
+  const spin = time / 2600;
+  const radius = 70 + (speaking ? 3 * Math.sin(time / 90) : 0);
+  const project = (latitude, longitude, r = radius) => {
+    const x = r * Math.cos(latitude) * Math.cos(longitude + spin);
+    const y = r * Math.sin(latitude);
+    const z = r * Math.cos(latitude) * Math.sin(longitude + spin);
+    return [140 + x, 118 + y * Math.cos(tilt) - z * Math.sin(tilt), z * Math.cos(tilt) + y * Math.sin(tilt)];
+  };
+  rings.forEach((ring, index) => {
+    if (index >= 14) { ring.setAttribute("d", ""); return; }
+    const points = [];
+    for (let step = 0; step <= 72; step++) {
+      const angle = step * Math.PI / 36;
+      const [x, y] = index < 6 ? project((index - 2.5) * .42, angle) : project(angle, (index - 6) * Math.PI / 8);
+      points.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    ring.setAttribute("d", "M" + points.join("L"));
+    ring.style.opacity = index < 6 ? ".42" : ".6";
+  });
+  const orbit = [];
+  for (let step = 0; step <= 96; step++) {
+    const angle = step * Math.PI / 48;
+    orbit.push(`${(140 + 104 * Math.cos(angle)).toFixed(1)} ${(118 + 30 * Math.sin(angle)).toFixed(1)}`);
+  }
+  orbits[0].setAttribute("d", "M" + orbit.join("L"));
+  orbits[1].setAttribute("d", `M${140 - radius - 2} 118a${radius + 2} ${radius + 2} 0 1 0 ${2 * radius + 4} 0a${radius + 2} ${radius + 2} 0 1 0 ${-2 * radius - 4} 0`);
+  const at = 2.25 + time / 1800;
+  orbits[2].setAttribute("cx", (140 + 104 * Math.cos(at)).toFixed(1));
+  orbits[2].setAttribute("cy", (118 + 30 * Math.sin(at)).toFixed(1));
+}
+
 function drawOrb(time) {
+  if (stage >= 3) return drawGlobe(time);
   const tilt = .60;
   rings.forEach((ring, index) => {
     const points = [];
@@ -202,6 +261,17 @@ function addMessage(author, text) {
   transcript.scrollTop = transcript.scrollHeight;
 }
 
+for (const chip of document.querySelectorAll(".chip[data-prompt], .share[data-prompt]")) {
+  chip.addEventListener("click", () => {
+    message.value = chip.dataset.prompt;
+    message.setSelectionRange(message.value.length, message.value.length);
+    message.focus();
+  });
+}
+
+// From stage 3 the transcript opens on the latest turn, like any conversation.
+if (stage >= 3) transcript.scrollTop = transcript.scrollHeight;
+
 micButton.addEventListener("click", () => {
   micOn = !micOn;
   syncVoice();
@@ -225,8 +295,8 @@ document.getElementById("composer").addEventListener("submit", event => {
   syncVoice();
   setTimeout(() => {
     const reply = text.toLowerCase().includes("checklist")
-      ? "Here's the checklist: compare cover proofs, record the stock preference, and get Maya's sign-off."
-      : "Ask Maya to confirm the stock in writing so Jordan can release the plates before four.";
+      ? "Here's the checklist: read the last meeting notes, check the open decisions, and write down what you need from the client."
+      : "Start with the open decisions. Maya will want the launch date settled first.";
     addMessage("Vector", reply);
     thinking = false;
     send.disabled = false;
