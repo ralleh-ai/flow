@@ -166,6 +166,8 @@ Flow returns ranked observations and the cheapest test for the leading idea. It 
 
 A spec's header names the moments worth drawing. Vector's revised spec says `# RENDER 8, 10, 12`: the unfinished draft, page two of Shortcuts and the phone. Ask for a preview once the spec is settled. Flow checks it with `lint --settled`, renders those moments as one image or one labeled strip, and names the beats it left out. A still image proves appearance only. [Component specs](.claude/skills/flow/references/component-spec.md) · [Image previews](.claude/skills/flow/references/previews.md)
 
+For a layout proposal, Flow can draw the moment as an SVG and turn it into a PNG for chat. For a working page, it can capture the actual state once it is visible. Ask for several moments together to reuse one browser launch.
+
 ### Rehearse timing, motion and interruptions
 
 Ask for a prototype when the question is about time: a held response, a second click, typing while something arrives, a panel dismissed halfway through its entrance. Flow builds it outside your project, gives it a reset and a URL that opens on the awkward moment, and replays the main path and one recovery.

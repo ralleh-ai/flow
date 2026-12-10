@@ -1,7 +1,7 @@
 // Runs scripts/preview.mjs the way the skill does: one image, a what-if, a strip of states, and the Chrome fallback.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,8 +10,8 @@ const script = fileURLToPath(new URL('../../.claude/skills/flow/scripts/preview.
 const page = fileURLToPath(new URL('../../.claude/skills/flow/assets/examples/skinned-console/page.html', import.meta.url))
 const out = await mkdtemp(path.join(tmpdir(), 'flow-preview-test-'))
 const env = { ...process.env, FLOW_PLAYWRIGHT: process.env.SCENE_PLAYWRIGHT || 'playwright', FLOW_BROWSER: process.env.SCENE_BROWSER_PATH || '' }
-function preview(args) {
-  const run = spawnSync(process.execPath, [script, page, ...args], { encoding: 'utf8', env, timeout: 120000 })
+function preview(args, target = page) {
+  const run = spawnSync(process.execPath, [script, target, ...args], { encoding: 'utf8', env, timeout: 120000 })
   return { ok: run.status === 0, text: run.stdout + run.stderr }
 }
 async function image(name) { return pngSize(await readFile(path.join(out, name))) }
@@ -38,6 +38,25 @@ try {
     assert.ok(r.ok, r.text); assert.match(r.text, /3 states/)
     const strip = await image('strip.png'), single = await image('plain.png')
     assert.ok(strip.width > 2 * single.width * 0.5, 'three cells side by side')
+  })
+  await check('a ready selector captures the arriving state and matches the network-idle fallback', async () => {
+    const fixture = path.join(out, 'ready.html')
+    await writeFile(fixture, '<style>body { background: #333 }</style><main id="result" hidden>Saved</main>' +
+      '<script>setTimeout(() => { document.querySelector("#result").hidden = false }, 180)</script>')
+    const fast = path.join(out, 'ready.png'), baseline = path.join(out, 'idle.png')
+    const state = ['--state', 'Saved | ready #result', '--crop', '#result']
+    const a = preview([...state, '--out', fast], fixture)
+    const b = preview([...state, '--network-idle', '--out', baseline], fixture)
+    assert.ok(a.ok && b.ok, a.text + b.text)
+    assert.deepEqual(await readFile(fast), await readFile(baseline))
+  })
+  if (env.FLOW_SHARP) await check('Sharp converts a local SVG into a PNG at its own dimensions', async () => {
+    const sketch = path.join(out, 'sketch.svg')
+    await writeFile(sketch, '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="green"/></svg>')
+    const r = preview(['--engine', 'sharp', '--out', path.join(out, 'sketch.png')], sketch)
+    assert.ok(r.ok, r.text)
+    assert.match(r.text, /1 state, sharp/)
+    assert.deepEqual(await image('sketch.png'), { width: 200, height: 100 })
   })
   await check('a bad step or selector fails with a message, and writes nothing', async () => {
     const r = preview(['--out', path.join(out, 'bad.png'), '--crop', '.does-not-exist'])

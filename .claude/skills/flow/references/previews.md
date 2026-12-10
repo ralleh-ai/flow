@@ -1,6 +1,16 @@
 # Image previews
 
-A picture of the result often answers a design question faster than a page to open and refresh. `scripts/preview.mjs` renders one PNG of a page: a single state, a what-if, or several states in one labeled strip. Read this before showing someone how something looks.
+A picture of the result often answers a design question faster than a page to open and refresh. Use `scripts/preview.mjs` to turn a working page or an SVG sketch into one PNG.
+
+## Choose the quickest source
+
+| Starting point | Render |
+| --- | --- |
+| A working page | Capture it with Playwright. Use an existing query or fixture to open at the named moment. Add a `ready` step if the visible state arrives asynchronously. |
+| Several moments of one working page | Pass repeated `--state` flags in one command. Playwright reuses one Chromium process and opens a clean context for each state, then assembles one labeled strip. |
+| A layout proposal with no working page | Draw the moment directly as an SVG in scratch. If Sharp is already available, use `--engine sharp` to turn the sketch into a PNG for chat. Caption it as a proposal. |
+
+Start at 1× and crop when the decision concerns one control or panel. Use the actual viewport when spacing, overlap or responsiveness is the question. SVG can express the intended layout before implementation. Use a browser capture to check the actual page's fonts, assets and layout.
 
 ## When to make one
 
@@ -41,7 +51,26 @@ node "<skill>/scripts/preview.mjs" page.html --crop "#checkout" --out "<scratch>
   --state "Ready" --state "Busy | click #pay | wait 200" --state "Declined | query ?fail | click #pay | wait 800"
 ```
 
-Steps inside `--state "Label | step | step"`: `query ?a=b`, `click <selector>`, `hover <selector>`, `fill <selector> = <text>`, `press <key>`, `wait <ms>`, `css <rules>`, `eval <javascript>`. Each state starts from a fresh page. Other options: `--width`, `--height`, `--scale 2` for detail, `--live` to keep animations running (they are frozen by default for a stable picture).
+Steps inside `--state "Label | step | step"`: `query ?a=b`, `click <selector>`, `hover <selector>`, `fill <selector> = <text>`, `press <key>`, `ready <selector>`, `wait <ms>`, `css <rules>`, `eval <javascript>`. Other options include `--width`, `--height`, `--scale 2` for detail, and `--live` to keep animations running (they are frozen by default for a stable picture).
+
+### Capture when the moment is ready
+
+Playwright starts the steps after the DOM is loaded. Before capture, it waits for fonts and eager HTML images. For data-driven scenes, place `ready <selector>` after the step that triggers the change and use a selector specific to the expected state. The selector and asset waits each time out after 10 seconds. Use a timed `wait` when time itself is part of the moment, such as an upload held halfway through an animation.
+
+```sh
+node "<skill>/scripts/preview.mjs" page.html --out "<scratch>/shortcuts.png" \
+  --state "Shortcuts open | click #shortcutToggle | ready #shortcuts"
+```
+
+For a page that relies on network quiet during initial navigation, add `--network-idle` to restore that wait before running the state steps. For assets loaded after an action, use a visible indicator for completion or an `eval` step that awaits the app's readiness signal.
+
+### Rasterize an SVG sketch
+
+Give the SVG explicit dimensions or a `viewBox` and keep the assets self-contained. The output uses the sketch's own dimensions. This path accepts a local SVG and `--out`. Sharp uses lossless PNG compression level 6, which reduced file size without changing pixels in the lab.
+
+```sh
+node "<skill>/scripts/preview.mjs" "<scratch>/shortcuts.svg" --engine sharp --out "<scratch>/shortcuts.png"
+```
 
 **Write a what-if against the page's real containers.** Read the markup first: `.page` and `.top` above are one page's names, not a recipe. Change only what the question asks, and mention what the quick version leaves rough (a label that wraps, a control that would need a narrower form) in the caption. **What-ifs that CSS can't express** (new markup, new content): copy the page to the scratchpad, edit the copy, and preview the copy. Running dev servers work too: pass the URL.
 
@@ -56,8 +85,9 @@ A still image is evidence of appearance only. It never proves timing, focus, ann
 
 ## Engines
 
-The script borrows a browser and installs nothing:
+The script borrows tools already available in the environment:
 - **Playwright** (every feature): from `FLOW_PLAYWRIGHT` (a package path), or the current project's own `playwright`, `playwright-core` or `@playwright/test`.
 - **Chrome or Edge, headless** (fallback): `query` and `css` states only, no `--crop`. Found automatically, or set `FLOW_BROWSER`.
+- **Sharp** (SVG sketch to PNG): select `--engine sharp` and use the current project's `sharp` or set `FLOW_SHARP` to the path of an existing Sharp package.
 
-If neither is available, say so. If the client has its own browser tool that can take screenshots, use that instead.
+If a browser engine is unavailable, use the client's browser screenshot tool if it has one. If Sharp is unavailable, use an existing browser to capture the SVG or share the SVG when the client supports it.

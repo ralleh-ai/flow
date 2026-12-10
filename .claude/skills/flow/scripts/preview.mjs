@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 // Render one preview image of a page: one state, a what-if, or several states side by side in one labeled strip.
-// node preview.mjs <page.html | http(s) URL> [options]      (Node 20+, no packages; see references/previews.md)
+// node preview.mjs <page.html | http(s) URL> [options]      (Node 20+; see references/previews.md)
+// node preview.mjs <sketch.svg> --engine sharp [--out <file.png>]
 //
 //   --out <file.png>          where to write (default: the system temp folder)
 //   --state "Label | step | step"   repeat for a strip; each state starts from a fresh page. Steps:
 //        query ?a=b · click <selector> · hover <selector> · fill <selector> = <text> · press <key>
 //        wait <ms> · css <rules> · eval <javascript>
+//        ready <selector>     wait for the named state to be visible (Playwright)
 //   --css "<rules>"           a what-if applied to every state ("header { order: 2 }")
 //   --crop <selector>         frame one element with a small margin instead of the whole viewport
 //   --width 1280 --height 800 --scheme light|dark --scale 1 --live (keep animations running)
-//   --engine auto|playwright|chrome
+//   --network-idle            wait for network quiet before state steps (Playwright)
+//   --engine auto|playwright|chrome|sharp
 //
 // Local files are served from their own folder on 127.0.0.1 for the duration of the run, so relative images,
 // styles and modules load as they would on a server. Nothing is written next to the page.
@@ -27,9 +30,11 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
   '.gif': 'image/gif', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ico': 'image/x-icon' }
 
 export function parseArgs(argv) {
-  const options = { target: null, out: null, states: [], css: '', crop: null, width: 1280, height: 800, scheme: 'light', scale: 1, live: false, engine: 'auto' }
+  const options = { target: null, out: null, states: [], css: '', crop: null, width: 1280, height: 800, scheme: 'light', scale: 1, live: false, engine: 'auto', networkIdle: false }
+  const flags = []
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i], value = () => { if (i + 1 >= argv.length) throw Error('Missing value for ' + arg); return argv[++i] }
+    if (arg.startsWith('--')) flags.push(arg)
     if (arg === '--out') options.out = value()
     else if (arg === '--state') options.states.push(parseState(value()))
     else if (arg === '--css') options.css += value() + '\n'
@@ -37,13 +42,19 @@ export function parseArgs(argv) {
     else if (arg === '--width' || arg === '--height' || arg === '--scale') {
       const n = Number(value()); if (!(n > 0 && n <= (arg === '--scale' ? 4 : 8000))) throw Error(arg + ' must be a positive number'); options[arg.slice(2)] = n
     } else if (arg === '--scheme') { options.scheme = value(); if (!['light', 'dark'].includes(options.scheme)) throw Error('--scheme is light or dark') }
-    else if (arg === '--engine') { options.engine = value(); if (!['auto', 'playwright', 'chrome'].includes(options.engine)) throw Error('--engine is auto, playwright or chrome') }
+    else if (arg === '--engine') { options.engine = value(); if (!['auto', 'playwright', 'chrome', 'sharp'].includes(options.engine)) throw Error('--engine is auto, playwright, chrome or sharp') }
     else if (arg === '--live') options.live = true
+    else if (arg === '--network-idle') options.networkIdle = true
     else if (arg.startsWith('--')) throw Error('Unknown option ' + arg)
     else if (!options.target) options.target = arg
     else throw Error('Only one page per preview: ' + arg)
   }
   if (!options.target) throw Error('Give a page: node preview.mjs <page.html | URL> [options]')
+  if (options.engine === 'sharp') {
+    if (/^https?:/i.test(options.target) || path.extname(options.target).toLowerCase() !== '.svg') throw Error('--engine sharp requires a local .svg sketch')
+    const unsupported = flags.find(flag => flag !== '--engine' && flag !== '--out')
+    if (unsupported) throw Error(unsupported + ' is a page capture option. Set the SVG dimensions and appearance in the sketch.')
+  }
   if (!options.states.length) options.states.push({ label: '', steps: [] })
   return options
 }
@@ -51,8 +62,8 @@ export function parseArgs(argv) {
 export function parseState(text) {
   const [label, ...parts] = text.split(/\s+\|\s+/)
   const steps = parts.map(part => {
-    const m = /^(query|click|hover|fill|press|wait|css|eval)\s+([\s\S]+)$/.exec(part.trim())
-    if (!m) throw Error(`Unknown step "${part}". Use query, click, hover, fill, press, wait, css or eval.`)
+    const m = /^(query|click|hover|fill|press|wait|css|eval|ready)\s+([\s\S]+)$/.exec(part.trim())
+    if (!m) throw Error(`Unknown step "${part}". Use query, click, hover, fill, press, wait, css, eval or ready.`)
     const [, kind, rest] = m
     if (kind === 'wait' && !(Number(rest) >= 0)) throw Error('wait takes milliseconds: ' + part)
     if (kind === 'fill') { const at = rest.indexOf(' = '); if (at < 0) throw Error('fill takes "<selector> = <text>": ' + part); return { kind, selector: rest.slice(0, at), text: rest.slice(at + 3) } }
@@ -111,12 +122,13 @@ function findChrome() {
   return candidates.find(p => existsSync(p)) ?? null
 }
 
-// Playwright is borrowed, never installed: FLOW_PLAYWRIGHT, then the current project's own copy.
-function findPlaywright() {
+function borrowPackage(...ids) {
   const require = createRequire(path.join(process.cwd(), 'noop.js'))
-  for (const id of [process.env.FLOW_PLAYWRIGHT, 'playwright', 'playwright-core', '@playwright/test'].filter(Boolean)) { try { return require(id) } catch {} }
+  for (const id of ids.filter(Boolean)) { try { return require(id) } catch {} }
   return null
 }
+
+const READY_TIMEOUT_MS = 10000
 
 async function withPlaywright(pw, options, urls) {
   const executablePath = findChrome() ?? undefined
@@ -127,7 +139,7 @@ async function withPlaywright(pw, options, urls) {
       const context = await browser.newContext({ viewport: { width: options.width, height: options.height }, colorScheme: options.scheme, deviceScaleFactor: options.scale })
       const page = await context.newPage()
       const query = state.steps.find(s => s.kind === 'query')?.value ?? ''
-      await page.goto(urls.page + query, { waitUntil: 'networkidle' })
+      await page.goto(urls.page + query, { waitUntil: options.networkIdle ? 'networkidle' : 'domcontentloaded' })
       for (const step of state.steps) {
         if (step.kind === 'click') await page.locator(step.value).first().click()
         else if (step.kind === 'hover') await page.locator(step.value).first().hover()
@@ -136,8 +148,15 @@ async function withPlaywright(pw, options, urls) {
         else if (step.kind === 'wait') await page.waitForTimeout(Number(step.value))
         else if (step.kind === 'css') await page.addStyleTag({ content: step.value })
         else if (step.kind === 'eval') await page.evaluate(step.value)
+        else if (step.kind === 'ready') {
+          await page.locator(step.value).first().waitFor({ state: 'visible', timeout: READY_TIMEOUT_MS }).catch(error => {
+            throw Error(`State "${state.label}" did not show ready selector ${step.value}: ${error.message}`)
+          })
+        }
       }
-      await page.evaluate(() => document.fonts.ready)
+      // Eager images and fonts are part of the frame. Lazy images and background requests may never start or settle.
+      await page.waitForFunction(() => document.fonts.status === 'loaded' &&
+        Array.from(document.images).every(image => image.loading === 'lazy' || image.complete), null, { timeout: READY_TIMEOUT_MS })
       const shot = { animations: options.live ? 'allow' : 'disabled', caret: 'hide' }
       let buffer
       if (options.crop) {
@@ -164,8 +183,9 @@ async function withPlaywright(pw, options, urls) {
 
 // Without Playwright, a headless Chrome or Edge can still take the picture: query and css steps only.
 async function withChrome(chrome, options, urls, scratch) {
-  const unsupported = options.states.flatMap(s => s.steps).find(s => !['query', 'css'].includes(s.kind)) || (options.crop && { kind: '--crop' })
-  if (unsupported) throw Error(`"${unsupported.kind}" needs Playwright. Set FLOW_PLAYWRIGHT to a Playwright package path, or run from a project that has one.`)
+  const unsupported = options.states.flatMap(s => s.steps).find(s => !['query', 'css'].includes(s.kind))?.kind
+    || (options.crop && '--crop') || (options.networkIdle && '--network-idle')
+  if (unsupported) throw Error(`"${unsupported}" needs Playwright. Set FLOW_PLAYWRIGHT to a Playwright package path, or run from a project that has one.`)
   let n = 0
   const capture = async (url, width, height) => {
     const file = path.join(scratch, 'shot-' + n++ + '.png')
@@ -195,8 +215,23 @@ async function withChrome(chrome, options, urls, scratch) {
   return capture(urls.strip(shots), Math.ceil(width), Math.ceil(height))
 }
 
+async function writePreview(options, png, engine) {
+  const { width, height } = pngSize(png)
+  const out = path.resolve(options.out ?? path.join(tmpdir(), `flow-preview-${Date.now()}.png`))
+  await mkdir(path.dirname(out), { recursive: true })
+  await writeFile(out, png)
+  console.log(`Preview: ${out} (${width}×${height}, ${options.states.length} state${options.states.length > 1 ? 's' : ''}, ${engine})`)
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2))
+  if (options.engine === 'sharp') {
+    const sharp = borrowPackage(process.env.FLOW_SHARP, 'sharp')
+    if (!sharp) throw Error('Sharp was not found. Set FLOW_SHARP to an existing Sharp package path, or run from a project that has it.')
+    const png = await sharp(await readFile(path.resolve(options.target))).png({ compressionLevel: 6 }).toBuffer()
+    await writePreview(options, png, 'sharp')
+    return
+  }
   const scratch = await mkdtemp(path.join(tmpdir(), 'flow-preview-'))
   const extra = new Map(), inject = { html: '' }
   const remote = /^https?:/i.test(options.target)
@@ -225,7 +260,7 @@ async function main() {
         return server.origin + '/__flow-preview/strip.html'
       }
     }
-    const pw = options.engine !== 'chrome' ? findPlaywright() : null
+    const pw = options.engine !== 'chrome' ? borrowPackage(process.env.FLOW_PLAYWRIGHT, 'playwright', 'playwright-core', '@playwright/test') : null
     if (options.engine === 'playwright' && !pw) throw Error('Playwright was not found. Set FLOW_PLAYWRIGHT, or use --engine chrome.')
     let png
     if (pw) png = await withPlaywright(pw, options, urls)
@@ -234,11 +269,7 @@ async function main() {
       if (!chrome) throw Error('No Playwright and no Chrome or Edge found. Set FLOW_BROWSER to a Chromium-based browser.')
       png = await withChrome(chrome, options, urls, scratch)
     }
-    const out = path.resolve(options.out ?? path.join(tmpdir(), `flow-preview-${Date.now()}.png`))
-    await mkdir(path.dirname(out), { recursive: true })
-    await writeFile(out, png)
-    const { width, height } = pngSize(png)
-    console.log(`Preview: ${out} (${width}×${height}, ${options.states.length} state${options.states.length > 1 ? 's' : ''}, ${pw ? 'playwright' : 'chrome'})`)
+    await writePreview(options, png, pw ? 'playwright' : 'chrome')
   } finally {
     await server?.close()
     await rm(scratch, { recursive: true, force: true })

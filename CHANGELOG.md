@@ -1,5 +1,10 @@
 # flow skill changelog (formerly scene-design)
 
+## 2.11.1 (2026-12-09)
+
+- Start Playwright previews at DOM readiness and wait for visible async moments with `ready <selector>`. Use `--network-idle` where initial navigation depends on network quiet.
+- Convert local SVG sketches to PNG with `--engine sharp` using an existing Sharp installation.
+
 ## 2.11.0 (2026-12-09)
 
 - Install one shared Flow skill in Codex or Claude Code. Resolve resources from the installed skill, independently of the consumer project.

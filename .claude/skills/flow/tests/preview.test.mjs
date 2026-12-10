@@ -8,6 +8,7 @@ test('a state is a label and steps separated by " | "', () => {
   assert.equal(state.label, 'Saved')
   assert.deepEqual(state.steps.map(s => s.kind), ['query', 'fill', 'click', 'wait', 'css'])
   assert.deepEqual(state.steps[1], { kind: 'fill', selector: '#name', text: 'Ada Lovelace' })
+  assert.deepEqual(parseState('Saved | ready #confirmation').steps, [{ kind: 'ready', value: '#confirmation' }])
   assert.throws(() => parseState('x | tap #go'), /Unknown step "tap #go"/)
   assert.throws(() => parseState('x | wait soon'), /wait takes milliseconds/)
   assert.throws(() => parseState('x | fill #name'), /fill takes/)
@@ -22,6 +23,15 @@ test('options default to one state and reject what they cannot use', () => {
   assert.throws(() => parseArgs(['a.html', '--width', '0']), /positive number/)
   assert.throws(() => parseArgs(['a.html', '--frobnicate']), /Unknown option/)
   assert.throws(() => parseArgs(['a.html', '--out']), /Missing value/)
+  assert.equal(options.networkIdle, false)
+  assert.equal(parseArgs(['a.html', '--network-idle']).networkIdle, true)
+})
+
+test('the Sharp engine accepts a local SVG and rejects page capture options', () => {
+  assert.equal(parseArgs(['sketch.SVG', '--engine', 'sharp', '--out', 'out.png']).engine, 'sharp')
+  assert.throws(() => parseArgs(['page.html', '--engine', 'sharp']), /local .svg/)
+  assert.throws(() => parseArgs(['https://example.com/sketch.svg', '--engine', 'sharp']), /local .svg/)
+  assert.throws(() => parseArgs(['sketch.svg', '--engine', 'sharp', '--width', '1280']), /page capture option/)
 })
 
 test('the strip numbers and labels each state, escapes labels, and uses up to three columns before squaring up', () => {

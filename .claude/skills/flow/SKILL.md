@@ -26,7 +26,7 @@ Use the explicit mode when supplied. Otherwise choose the smallest deliverable t
 | Review a page for ideas | Follow [page review](references/page-review.md). Give observations, three to seven ranked ideas, and the cheapest test for the leading idea. |
 | Explore compositions | Follow [composition](references/composition.md). Give a signature sequence, two materially different options if the choice is open, and a recommendation with one cheap test. |
 | Structure a screen | Follow [structure](references/structure.md). Map the relevant parts, owners, sizing and layers and name the relationship that needs attention. |
-| Show a state or what-if | Deliver one checked image and a caption naming what changed. Follow [previews](references/previews.md) and label any visual sketch as a proposal. |
+| Show a state or what-if | Deliver one checked image and a caption naming what changed. Follow [previews](references/previews.md) to capture the working moment or turn an SVG layout sketch into a PNG. Label sketches as proposals. |
 | Skin a component | Follow [skinning](references/skinning.md). Deliver the slot map, assets, fallback and one comparison preview. |
 | Critique a screenshot | Follow [screenshots](references/screenshots.md). Give visible findings and name any interaction that needs reproduction. |
 | Prototype or refine | Give a working interaction that opens at the awkward moment, a reset, and a URL or command. Replay the main path and one relevant recovery, or the refined moment and a neighboring transition. |
@@ -81,7 +81,7 @@ Resolve <skill> to the absolute directory containing the loaded SKILL.md. Resolv
 | `scripts/flow-script.mjs` | `lint`, `lint --settled`, `readback`, `revdiff`, `mermaid`, `checklist`, `skeleton`, `events` and `diff` for `.flow` scripts. `stability` checks recorded traces for rebuilt lists, flicker, false empty states, jumps and lost focus. Node 20+. |
 | `scripts/craft-audit.js` | Injected geometry and markup audit: `flowCraft.table()` lists mismatched heights, near-miss edges, browser validation, icon buttons without tooltips, small or oversized targets, distant feedback and unpaged lists |
 | `scripts/flow-trace.js` | Read-only recorder injected into a page; `flowTrace.summary()` prints what happened |
-| `scripts/preview.mjs` | One PNG of a page: a state, a what-if (`--css`) or several states in one labeled strip (`--state`), optionally cropped to one element |
+| `scripts/preview.mjs` | One PNG of a page state, a what-if or a strip. Wait for a visible moment with `ready <selector>`, or rasterize a local SVG sketch with `--engine sharp`. |
 | `scripts/tune-panel.js` | Injected sliders for `--tune-` feel constants in a prototype |
 | `scripts/workbench.mjs` | Create, serve and export the example workbench outside the project |
 | `assets/workbench/` | Four worked scenes (shared player, review stack, upload control, branch editor), each with named moments at `?scene=…&moment=…`; see [prototype discovery](references/prototyping.md) |
