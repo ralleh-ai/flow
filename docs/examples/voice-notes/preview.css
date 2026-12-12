@@ -1,0 +1,41 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root { color-scheme: dark; font: 15px/1.35 "Segoe UI", system-ui, sans-serif; color: #e7eef7; background: #07121d }
+body { margin: 0; padding: 14px; }
+button, textarea { font: inherit }
+button { min-height: 38px; cursor: pointer }
+button:focus-visible, textarea:focus-visible { outline: 2px solid #9fd4ff; outline-offset: 3px }
+.desk { max-width: 412px; margin: auto; padding: 20px; background: #101e2b; border: 1px solid #35506a; border-radius: 15px; box-shadow: 0 8px 35px #0005 }
+header { display: flex; align-items: center; position: relative; gap: 10px; margin-bottom: 14px }
+h1, p { margin: 0 }
+h1 { font-size: 22px; font-weight: 620; letter-spacing: -.5px }
+.identity p, .eyebrow, .scope-label { font: 600 10px/1.3 ui-monospace, monospace; letter-spacing: .13em; color: #98b0c7 }
+.identity p { margin-top: 2px }
+.mark { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 8px; color: #bfe7ff; background: #223f56; font-size: 27px; line-height: 1 }
+#shortcuts-button { margin-left: auto; white-space: nowrap }
+#shortcuts-button, #record, #shortcuts button { color: #d4e5f6; background: #172c3d; border: 1px solid #3a546d; border-radius: 7px; padding: 0 10px; font-size: 12px }
+#shortcuts { position: absolute; z-index: 1; display: grid; gap: 5px; padding: 7px; right: 0; top: 47px; background: #112333; border: 1px solid #547391; border-radius: 8px; box-shadow: 0 12px 28px #0008 }
+.monitor { text-align: center; border: 1px solid #2e4860; border-radius: 10px; padding: 12px 12px 9px; background: radial-gradient(ellipse at 50% 48%, #17354d, #0b1723 74%) }
+.scope-label { display: flex; justify-content: space-between }
+.globe { width: 115px; height: 115px; margin: -1px auto -3px; animation: tilt 6s ease-in-out infinite; }
+.globe img { display: block; width: 100%; height: auto; animation: orbit 19s linear infinite; }
+.eq { display: flex; align-items: center; justify-content: center; gap: 3px; height: 24px; margin-bottom: 5px }
+.eq i { width: 3px; height: var(--bar); background: #76a8ca; border-radius: 2px; opacity: .68 }
+[data-recording] .eq i { background: #bfe9ff; opacity: 1; animation: meter .65s var(--delay) ease-in-out infinite alternate }
+#record { min-height: 31px; padding: 0 8px }
+#mic-state { margin-left: 7px; color: #a1b7cb; font-size: 11px }
+.conversation { margin: 13px 0; display: grid; gap: 6px }
+.prompt { color: #c5d4e2; font-size: 13px }
+.turn { border-left: 2px solid #73aedb; padding-left: 9px; min-height: 18px; color: #f0f5fb; font-size: 13px }
+form, #saved { padding: 11px; background: #192b3c; border: 1px solid #496581; border-radius: 8px }
+.review-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline }
+label { font-weight: 650; font-size: 15px }
+#draft-status { color: #b9cce0; font-size: 12px }
+textarea { display: block; width: 100%; margin: 6px 0 8px; padding: 6px 7px; resize: vertical; background: #0e1d2a; color: #e5edf6; border: 1px solid #385268; border-radius: 5px; font-size: 13px }
+.save { display: flex; justify-content: space-between; align-items: center; width: 100%; color: #13273a; background: #d1e6f7; border: 0; border-radius: 6px; padding: 0 11px; font-weight: 700; font-size: 13px }
+#saved { margin-top: 10px; overflow-wrap: anywhere }
+@keyframes tilt { 0%, 100% { transform: rotateY(-20deg) rotateZ(-8deg) } 50% { transform: rotateY(20deg) rotateZ(8deg) } }
+@keyframes orbit { to { transform: rotate(1turn) } }
+@keyframes meter { to { transform: scaleY(.35) } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important } }
+@media (max-width: 360px) { .desk { padding: 13px } h1 { font-size: 18px } }
