@@ -333,10 +333,21 @@ export function stability(entries, { flashMs = 300 } = {}) {
     if (content) add('high', 'false empty state', e.t, `${e.target} was on screen from the first paint until ${e.t} ms; content arrived at ${content.t} ms`, 'Render a loading state in the initial HTML; show the empty state only when the result is known to be empty.')
   }
   // Layout shifts: jumps after input are kept on purpose.
+  // The browser reports an animated size change (a row growing in or collapsing out) as one shift per frame, and an
+  // eased frame can move the neighbors more than 8 px. Such a move is the glide the advice asks for, not a jump.
+  const sizing = /^(grid-template-(rows|columns)|((max|min)-)?(height|width|block-size|inline-size)|margin|padding|flex|gap|row-gap|column-gap)\b/
+  const resizes = trace.filter(e => e.kind === 'motion' && /^transitionstart /.test(e.detail)).flatMap(start => {
+    const property = start.detail.split(' ')[1]
+    if (!sizing.test(property)) return []
+    const end = trace.find(e => e.kind === 'motion' && e.target === start.target && e.t >= start.t && new RegExp('^transition(end|cancel) ' + property + ' ').test(e.detail))
+    return [{ from: start.t - VISIBLE_FRAME, to: (end?.t ?? start.t + 1000) + VISIBLE_FRAME, what: start.target + ' ' + property }]
+  })
   for (const e of trace.filter(x => x.kind === 'shift')) {
     const big = (e.sources ?? []).some(x => Math.abs(x.dy) > 8 || Math.abs(x.dx) > 8)
     if (!big && (e.value ?? 0) < 0.01) continue
-    add(e.afterInput === false || /unexpected/.test(e.detail) ? 'high' : big ? 'medium' : 'low', e.afterInput === false || /unexpected/.test(e.detail) ? 'unexpected jump' : 'jump after input', e.t, e.detail,
+    const unexpected = e.afterInput === false || /unexpected/.test(e.detail)
+    const animated = !unexpected && resizes.find(r => e.t >= r.from && e.t <= r.to)
+    add(unexpected ? 'high' : big && !animated ? 'medium' : 'low', unexpected ? 'unexpected jump' : 'jump after input', e.t, e.detail + (animated ? ' (during the ' + animated.what + ' transition)' : ''),
       'Animate the change (collapse the removed row, FLIP the neighbors) or reserve the space before the content arrives.')
   }
   // Focus dropped to the page.

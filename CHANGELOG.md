@@ -1,5 +1,9 @@
 # flow skill changelog (formerly scene-design)
 
+## Unreleased
+
+- `stability` scores a layout shift during a running size transition (a row growing in or collapsing out) as low. Chromium reports such a glide one frame at a time, and an eased frame can exceed 8 px. A jump outside a transition still scores medium, and an unexpected jump still scores high.
+
 ## 2.11.0 (2026-12-09)
 
 - Install one shared Flow skill in Codex or Claude Code. Resolve resources from the installed skill, independently of the consumer project.
