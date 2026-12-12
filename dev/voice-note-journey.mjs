@@ -64,8 +64,9 @@ function sketch(stage) {
   const base = rect(0, 0, width, height, background) + rect(14, 14, 412, 542, panel, border, 15)
   const title = rect(34, 31, 34, 34, inner, border, 7) + label(43, 55, '∿', accent, 23, 650) +
     label(79, 50, 'Voice Notes', ink, 22, 650) + label(80, 65, 'PRINT PROOF', mute, 10, 650)
-  const toggle = stage < 2 ? '' : rect(307, 34, 96, 31, stage === 2 ? '#224462' : inner, stage === 2 ? accent : border, 6) +
-    label(319, 54, stage === 2 ? 'Shortcuts ⌃' : 'Shortcuts ⌄', accent, 12, 600)
+  const toggle = stage === 2
+    ? rect(307, 34, 96, 31, '#224462', accent, 6) + label(319, 54, 'Shortcuts ⌃', accent, 12, 600)
+    : stage === 3 ? rect(317, 34, 86, 31, inner, border, 6) + label(330, 54, 'Shortcuts ⌄', accent, 12, 600) : ''
   const orb = stage === 1
     ? circle(220, 151, 33, '#6842a4') + label(208, 159, '∿', '#fff', 29, 700)
     : '<g transform="translate(158 96)">' + globe(accent) + '</g>'
