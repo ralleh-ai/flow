@@ -182,3 +182,17 @@ test('stability treats changes the person caused as intended', () => {
     { t: 71, kind: 'state', target: 'div#no-match', detail: 'hidden=' }]
   assert.deepEqual(kinds(typed), [])
 })
+test('stability scores frames of an animated size change as low, and a jump outside one as medium', () => {
+  const moved = (t, dy) => ({ t, kind: 'shift', target: 'li "B"', detail: 'after input 0.006', value: 0.006, afterInput: true, sources: [{ target: 'li "B"', dx: 0, dy }] })
+  const grow = [
+    { t: 0, kind: 'input', target: 'button#add', detail: 'click' },
+    { t: 8, kind: 'motion', target: 'li "New"', detail: 'transitionstart grid-template-rows 0 ms' },
+    { t: 8, kind: 'motion', target: 'li "New"', detail: 'transitionstart opacity 0 ms' },
+    moved(25, 14), moved(41, 11),
+    { t: 60, kind: 'motion', target: 'li "New"', detail: 'transitionend opacity 120 ms' },
+    { t: 240, kind: 'motion', target: 'li "New"', detail: 'transitionend grid-template-rows 220 ms' }]
+  assert.deepEqual(kinds(grow), ['low jump after input', 'low jump after input'])
+  assert.deepEqual(kinds([...grow, moved(400, 14)]), ['medium jump after input', 'low jump after input', 'low jump after input'])
+  // An opacity fade moves nothing, so it does not excuse a jump.
+  assert.deepEqual(kinds([{ t: 8, kind: 'motion', target: 'li "New"', detail: 'transitionstart opacity 0 ms' }, moved(25, 14)]), ['medium jump after input'])
+})
