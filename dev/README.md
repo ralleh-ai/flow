@@ -1,6 +1,6 @@
 # Authoring tools for the flow skill
 
-Not part of the installed skill and not packaged.
+These tools run from the source checkout and stay outside the installed skill. Follow the [repository standards](../AGENTS.md) for checks, pull requests, and releases.
 
 | File | Purpose |
 | --- | --- |
