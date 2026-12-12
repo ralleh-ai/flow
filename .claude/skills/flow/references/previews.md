@@ -25,6 +25,13 @@ Wait until the person asks to render, even when a component spec is ready. Run `
 
 ## Commands
 
+### Choose a renderer for a chat preview
+
+- **SVG chat card.** Draw the named state directly as a self-contained SVG in scratch. Use it for placement, layout, or a quick what-if. Label it as a proposal. If chat accepts PNG only, rasterize the SVG with an available converter.
+- **Headless capture.** Open the working page at the named state, rehearse the actions that matter, then use `--engine playwright` to capture it. This preserves the page's actual layout and styles.
+
+If the person names a renderer, use it for that turn. If they ask to save a project preference, record it in the project's existing shared agent instructions. A useful preference for conversational voice prototyping is “Use one compact SVG card per requested moment while exploring. When I say lock, lint the settled spec, rehearse the implementation, and render the approved moment headless.” Treat lock as explicit approval from the person. Leave the choice open until then.
+
 Use the installed skill directory for <skill>. Write images to the scratchpad or the temporary folder, never into the project.
 
 ```sh

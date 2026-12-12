@@ -1,0 +1,52 @@
+# COMPONENT  Voice Note App
+# PURPOSE    Capture a thought about the print proof and save a useful note without losing the draft.
+# CONTEXT    A compact voice conversation with a globe, a mic input meter, transcript, and shortcuts. Recording and transcription use fixtures in the showcase.
+# STATES     Ready; Recording; Review; Saved. Shortcuts can open or close without changing the draft.
+# RENDER     1, 2, 5, 6
+# OPEN
+
+FLOW   Save a voice note about the print proof
+START  Ready; recording is off; the conversation asks what to remember
+
+1  system opens the first composition
+   -> [Record note]: one text-only primary action below the grayscale conversation
+   -> transcript: asks what the user wants to remember
+
+2  user opens [Shortcuts] in the feature study
+   -> shortcut stack: shows [Summarize], [Pull actions], and [Save as note] next to the conversation
+   -> lavender feature study: mic EQ sits under the voice icon, with a sample transcript beside the stack
+
+3  user activates [Record note]
+   -> recorder: shows Recording and a [Stop recording] control
+   -> mic EQ: shows input activity
+
+4  user activates [Stop recording]
+   -> recorder: returns to Ready with mic muted
+   -> transcript: adds the fixture transcription and asks the user to review it
+   -> [Note draft]: contains the transcribed text and remains editable
+
+5  user activates [Shortcuts] in the blue and silver prototype
+   -> shortcuts: opens beneath the button over the voice monitor; shows [Summarize], [Pull actions], and [Save as note]
+   -> conversation and draft: retain their width, position, and text while the popover is open
+   @ focus -> [Summarize]
+
+6  user reviews the locked composition
+   -> shortcuts: closed, with the full voice monitor visible
+   -> [Note draft]: shows “Ask Maya to approve the warmer cover stock before 2:00.”
+   -> recorder: shows Review with [Save note] beside the draft
+   -> conversation: stays visible so the user can check the draft in context
+
+7  user activates [Save note]
+   ? [Note draft] has text
+   -> status: shows “Note saved”
+   -> note list: displays the saved text
+   @ focus -> [Saved note]
+
+7a user submits a blank [Note draft]
+   -> status: asks the user to enter a note
+   @ focus -> [Note draft]
+
+*  user presses Escape while Shortcuts is open -> shortcuts: closes; draft text stays in place; focus returns to [Shortcuts]
+*  user enables reduced motion -> globe: holds still; recording and review remain available
+*  user leaves reduced motion off -> globe: rotates with a slow wobble while the prototype is visible
+END    Note saved and visible

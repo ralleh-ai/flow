@@ -1,18 +1,18 @@
 # Flow
 
-> “Change the whole color scheme to blues and silvers. Clean up the whitespace. Be creative in the user's journey.”
+**Design in conversation. See one moment at a time.**
 
-[![The same desk at four steps on a phone, side by side and cut off at one height. Step 1, First draft: green, a wireframe orb, a boxed reply. Step 2, Apply the craft: the reply loses its box and the plan becomes a checklist. Step 3, Blues and silvers: a globe with an orbit and an Up next card with a Join button. Step 4, Finished desk: the same blues with lighter surfaces and a raised Join button.](docs/examples/voice-console/journey.png)](#watch-one-desk-evolve-in-four-prompts)
+[![Four Voice Note App screens: a black-and-white wireframe, a lavender feature study with a meter and shortcut stack, a blue-and-silver prototype with Shortcuts open over the voice monitor, and a browser capture of the polished note editor.](docs/examples/voice-notes/journey.png)](#watch-a-voice-note-app-evolve-in-four-turns)
 
-Four plain prompts took this desk from a green first draft to the finished design, shown here on a phone. Flow is a skill for Codex and Claude Code that lets you design an interface this way. Describe how it should behave, revise in plain words, look at the moment worth judging, and ask for a working prototype when you need to feel it. Your next direction can be just as ordinary: *“Clean up the middle section.”*
+Flow is a design skill for Codex and Claude Code. Start with a voice note idea, talk through the next change, and get a small SVG proof in chat. Once the design feels right, lock the moment and capture the working page in headless Chromium.
 
-**[Get started](#get-started)** · [Watch four prompts take one desk from draft to finish](#watch-one-desk-evolve-in-four-prompts)
+**[Get started](#get-started)** · [Try the four prompts](#watch-a-voice-note-app-evolve-in-four-turns) · [Choose a renderer](#svg-in-chat-headless-at-lock)
 
 ## Why talk it through first
 
 When you code by hand, nudging a style and refreshing the browser is quick. When an agent writes the page, every exploratory question becomes a rewrite of HTML, CSS and JavaScript, so even a small revision turns into implementation work. Flow gives you a cheaper place to think. The interaction lives in a short, readable `.flow` document that you compare and revise. When a moment matters, Flow renders that moment. When timing, focus, motion or an interruption matters, it builds the prototype.
 
-“Move Shortcuts to the top right” sounds cosmetic until you ask three more questions. What earns the space it leaves? What does the open panel cover? What happens to the sentence I was typing when I choose a shortcut? The [walkthrough below](#watch-one-desk-evolve-in-four-prompts) follows one desk from a first draft to a finished desk and a phone.
+“Hide the shortcuts” raises a design question: what uses the recovered width, and what happens to the note I’m editing when I open the panel again? The [walkthrough below](#watch-a-voice-note-app-evolve-in-four-turns) follows that decision from a chat sketch to the working app.
 
 ## Get started
 
@@ -73,80 +73,66 @@ Pick one and give the next note, one turn at a time:
 
 You've asked for three different things: a sequence you can edit, a frame you can critique, and an interaction you can play. Stay in words for as many turns as you like. Changing “tap to return” to “swipe back” is one sentence while you're still deciding.
 
-## Watch one desk evolve in four prompts
+## Watch a Voice Note App evolve in four turns
 
-Here's the same method on Vector, a work assistant that gets you ready for a client call. Each prompt asks for more than the last, and each picture is better for it. Every picture was captured from the [working preview](docs/examples/voice-console/preview.html) (add `?stage=1` to `?stage=4`) by a [rehearsal](dev/tests/vector.mjs) that checks what the prompt asked for before saving the image. Click a picture to open the part of the spec it shows.
+These are copyable prompts with illustrative replies. Each turn keeps the same job in view: capture one thought about a print proof and save it as a useful note. The first three frames are SVG design proposals. The fourth is a browser capture of the working fixture.
 
-### 1 · The first draft
+### 1 · Wireframe
 
-```text
-/flow Make me Vector, a work assistant for getting ready for a client call
-at 2. Voice monitor with a wireframe orb and mic meter on the left, our
-conversation in the middle, Call prep, Call notes and Contacts on the right.
-Have Vector find my free time and split it into three jobs.
-```
+> **You:** Give me a new Voice Note App flow. Set up the example in one folder. Start with one conversation turn and a record button. Show me a black-and-white wireframe with no imagery as an SVG chat card.
+>
+> **Flow:** The first beat gives recording one prominent action and leaves a clear place for the captured note. You can decide whether that order works before choosing a voice icon or palette.
 
-[![The first Vector desk in dark green. On the left a voice monitor with a wireframe orb, a Ready badge and a muted mic meter. In the middle the conversation: you ask for help with the client call at 2 and Vector offers 25 free minutes split into three timed jobs, then asks "Want that as a checklist?". On the right Call prep at 1 of 3 done, Call notes and two contacts. A wide empty band sits under the conversation.](docs/examples/voice-console/stage-1-first-draft.png)](docs/examples/voice-console/initial.flow#L9)
+[![Grayscale Voice Notes wireframe with text, a conversation area and one Record note button.](docs/examples/voice-notes/01-wireframe.svg)](docs/examples/voice-notes/voice-notes.flow#L11)
 
-Everything is there and it works. Now look at the middle. The plan sits in a boxed bubble that ends in a question, the composer runs wider than the messages above it, and a band of empty space separates them.
+### 2 · Explore controls
 
-### 2 · Apply the craft
+> **You:** Try a lavender palette. Add a mic input EQ, a voice icon and a short chat list with a sample transcript. Experiment with a shortcuts stack beside it: Summarize, Pull actions and Save as note. Show me that arrangement as an SVG.
+>
+> **Flow:** The meter stays with the recorder. The stack sits beside the transcript, where the actions make sense, but it forces the prompt onto two lines. That gives us a reason to try a popover next.
 
-```text
-/flow This is great. Just apply the craft to it and clean up the middle
-section.
-```
+[![Lavender Voice Notes study with a voice icon, input EQ, sample transcript and three visible shortcuts.](docs/examples/voice-notes/02-explore.svg)](docs/examples/voice-notes/voice-notes.flow#L15)
 
-[![The same green desk after the craft pass. The rail now has its own column, so the messages and the composer share one right edge. The reply has lost its box for a thin accent rule, the three jobs form one bordered list with done markers, and the closing question has become a status line: Tracked in Call prep, 1 of 3 done.](docs/examples/voice-console/stage-2-clean-conversation.png)](docs/examples/voice-console/vector.flow#L11)
+### 3 · Build the prototype
 
-Same content, fewer frames. The call rail moved into its own column, so the transcript and the composer finally line up. The question at the end of the reply became a status line, because the checklist it offered already exists on the right. Ticking a job there marks the same line in the reply.
+> **You:** Prototype the whole app. Make the globe rotate with a subtle wobble, move the shortcuts behind a button, and use a blue and silver color scheme. Show the SVG chat card with Shortcuts open over the voice monitor. Keep the transcript at full width.
+>
+> **Flow:** The open popover covers part of the voice monitor while the transcript and review action stay in place. In the working prototype, opening Shortcuts focuses the first action. Escape closes it, returns focus to the button, and leaves the draft intact.
 
-### 3 · A new palette, a new globe, no wasted space
+[![Blue-and-silver prototype sketch with the Shortcuts popover open under its trigger. Summarize, Pull actions, and Save as note cover part of the voice monitor. The transcript and review action retain their full width below.](docs/examples/voice-notes/03-prototype.svg)](docs/examples/voice-notes/voice-notes.flow#L28)
 
-```text
-Change the whole color scheme from green to blues and silvers. Change the
-globe. Clean up the whitespace at the top of the middle and push the
-conversation up into it. Use the empty space below the mic input.
-```
+### 4 · Lock and capture
 
-[![Vector in deep blue and silver. The heading above the conversation is gone and the transcript starts at the top of the column, now holding a second exchange about the two open decisions. On the left a wireframe globe with a dotted orbit and a moving marker. Under the mic meter an Up next list shows Prep, the Client call marked next and Follow-up, with a Join button below it.](docs/examples/voice-console/stage-3-blue-silver.png)](docs/examples/voice-console/vector.flow#L23)
+> **You:** Polish the review and save step. Keep my draft editable, let Escape close Shortcuts and return focus, and honor reduced motion. Lock the review moment. Render the final card headless.
+>
+> **Flow:** The final preview shows the editable note before Save. I replayed Escape, draft preservation, save and blank validation in the browser. The recording and transcript are fixtures.
 
-The palette changed in one place, the color tokens, so every border and highlight followed. The conversation reclaimed the top of its column and now has room for the next question: which decisions are still open, and who owns them. The empty space under the mic now holds the afternoon, with the call nineteen minutes away.
+[![Headless capture of the polished Flow voice note prototype. A cool-blue globe floats above the input EQ, Shortcuts is tucked into the header and an editable Unsaved note ends in a silver Save note button.](docs/examples/voice-notes/04-locked.png)](docs/examples/voice-notes/voice-notes.flow#L33)
 
-### 4 · Finish it, and take it to a phone
+[Read the Flow spec](docs/examples/voice-notes/voice-notes.flow) · [Run the prototype from a checkout](docs/examples/voice-notes/README.md) · [See the original Vector voice desk](docs/examples/voice-console/README.md)
 
-```text
-Keep cleaning it up: smaller radii, gradients and shadows. Split the right
-panel into cards and space them on one standard gap. Be creative with the
-user's journey. Then show me the finished desk on a phone.
-```
+## SVG in chat, headless at lock
 
-[![The finished desk, described at the top of this page: three rail cards on one 12 px gap with small radii and soft shadows, suggestion chips under Vector's answer, a full-width Join client call button, and the bottoms of the Join button, the message box and the last rail card on one line.](docs/examples/voice-console/stage-4-finished.png)](docs/examples/voice-console/vector.flow#L51)
+| | SVG sketch | Headless Chromium |
+| --- | --- | --- |
+| Use it when | You’re deciding layout, hierarchy, or placement and want a quick chat card. | You’ve approved the design and want a frame from the working app. |
+| Input and output | Draw the named state as a compact SVG. If chat needs PNG, rasterize the SVG with an available converter. | Open the HTML at the named state, rehearse the interaction, and capture the rendered page. |
+| What to judge | Composition, relative spacing, labels, and which controls share the frame. | Actual layout, fonts, assets, and component sizing. Rehearse behavior separately. |
 
-The journey now leads somewhere. Vector's answer names who decides each open question and offers the next step as a chip: draft the ask for Maya, or add both decisions to the notes. Contacts say what each person owns, and Share prep sends the plan to them. The rail cards sit on one gap, and the left column, the composer and the rail all end on the same line.
+See the **[same review moment side by side](docs/examples/voice-notes/README.md#compare-the-locked-review)**. The SVG represents the intended composition. The browser renders the implemented page. Globe rotation and keyboard behavior are visible when you play the prototype.
 
-<a href="docs/examples/voice-console/vector.flow#L57"><img src="docs/examples/voice-console/stage-4-mobile.png" width="360" alt="The first screen of the finished desk on a 390 px phone. Under the header a compact voice row puts a small globe beside the Ready badge and the mic meter. Below it the next call sits on one line with a Join button, then the conversation begins: your request, Vector's prep plan at 2 of 3 done and your question about the open decisions, fading out where the page carries on."></a>
+**Force a renderer for one turn.** Say “Show this moment as a compact SVG chat card” or “Capture this moment from the working page in headless Chromium.” For terminal reproduction, see the [example commands](docs/examples/voice-notes/README.md).
 
-On the phone the voice monitor folds into one row, the day collapses to the call you're about to join, and the page scrolls as one, so every turn reads in full above the message box, with the rail cards below it.
-
-## Read the spec behind it
-
-Here's what Flow wrote for the answer that leads to action, from [`vector.flow`](docs/examples/voice-console/vector.flow#L29):
+**Save a project preference.** Put this in your project's `AGENTS.md` or shared agent instructions. In conversation, you can ask Flow to save it there for you.
 
 ```text
-4  user asks "What are the open decisions?"
-   -> transcript: Vector answers with two decisions, each with the person who owns it
-   -> suggestions: [Draft the ask for Maya] and [Add to call notes] under the answer
-
-5  user activates [Draft the ask for Maya]
-   -> [Message Vector]: "Draft the question for Maya about the launch date."; nothing sent
-   @ focus -> [Message Vector], caret at the end
+During exploration, render only the named moment as a compact SVG chat card.
+When I say “lock this design,” lint the .flow spec, rehearse the working
+prototype, then capture the named moment in headless Chromium.
+If I name a renderer for one turn, use it for that turn.
 ```
 
-Each numbered beat pairs something a person does with what anyone can check afterwards. Beat 5 fills the message box, sends nothing and leaves your caret ready to edit. A designer can read it aloud and a developer can turn each line into an assertion. The [rehearsal](dev/tests/vector.mjs) does that for each stage, and it saves each image only after the checks before it pass.
-
-- [The first draft](docs/examples/voice-console/initial.flow) and [the finished desk](docs/examples/voice-console/vector.flow)
-- [The working preview](docs/examples/voice-console/preview.html), which opens from a checkout with no server or packages. Add `?stage=1` to `?stage=4` to step through the evolution.
+Lock is an explicit approval in the conversation. To request the same final capture without saving a preference, say “At the end, render headless when I lock it.”
 
 ## Go deeper
 
@@ -164,7 +150,7 @@ Flow returns ranked observations and the cheapest test for the leading idea. It 
 
 ### Turn a named moment into a picture
 
-A spec's header names the moments worth drawing. Vector's revised spec says `# RENDER 8, 10, 12`: the unfinished draft, page two of Shortcuts and the phone. Ask for a preview once the spec is settled. Flow checks it with `lint --settled`, renders those moments as one image or one labeled strip, and names the beats it left out. A still image proves appearance only. [Component specs](.claude/skills/flow/references/component-spec.md) · [Image previews](.claude/skills/flow/references/previews.md)
+A spec's header names the moments worth drawing. The Voice Note App uses `# RENDER 1, 2, 5, 6`: the first composition, the shortcut stack, the open popover, and the locked review. Flow checks the spec with `lint --settled` before rendering. [Component specs](.claude/skills/flow/references/component-spec.md) · [Image previews](.claude/skills/flow/references/previews.md)
 
 ### Rehearse timing, motion and interruptions
 

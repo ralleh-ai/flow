@@ -1,11 +1,12 @@
 # Authoring tools for the flow skill
 
-Not part of the installed skill and not packaged.
+These tools run from the source checkout and stay outside the installed skill. Follow the [repository standards](../AGENTS.md) for checks, pull requests, and releases.
 
 | File | Purpose |
 | --- | --- |
 | `release.mjs` | `node dev/release.mjs <version> [--with-browser] [--with-claude]` validates frontmatter, links, syntax and names, runs the tests, writes `deliverables/flow.tar.gz`, checks the archive round trip with the system `tar`, and records `dev/release-result.json` |
 | `tests/vector.mjs` | Rehearses the README showcase in Chromium: the four stages of the Vector desk and the phone view. Add `--capture` to regenerate its PNGs (four stages, the phone view and the journey hero) from the verified states. Uses the same browser environment variables as the other browser tests. |
+| `voice-note-journey.mjs` | Builds the [Voice Note App README hero](../docs/examples/voice-notes/README.md). Use `--svg` for browser-free sketches or `--headless` for the rehearsed final state. |
 | `tests/browser.mjs` | Rehearses the bundled workbench in Chromium |
 | `tests/flow-trace.mjs` | Checks the recorder, the script diff (including a deliberately broken page) and the tune panel in a real browser |
 | `tests/stability.mjs` | Runs one scenario against the stable-list example (must be clean, including its empty and no-results path) and against `tests/fixtures/unstable-list.html` (must be caught: false empty state, rebuilt container, lost focus) |

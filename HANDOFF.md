@@ -1,6 +1,6 @@
 # Flow handoff (2026-12-12)
 
-Paste the prompt at the bottom into a new Claude Code or Codex session in a clone of `ralleh-ai/flow`.
+Paste the prompt at the bottom into a new Claude Code or Codex session in a clone of `ralleh-ai/flow`. [Repository standards](AGENTS.md) define the ongoing workflow. The state below was recorded at handoff.
 
 ## Where things stand
 
@@ -29,12 +29,7 @@ Paste the prompt at the bottom into a new Claude Code or Codex session in a clon
 
 ## How to release
 
-1. Add the entry to `CHANGELOG.md` under `## X.Y.Z (YYYY-MM-DD)`.
-2. Run `node dev/release.mjs X.Y.Z --with-browser --with-claude`. It must pass, and it writes `deliverables/flow.tar.gz` (gitignored).
-3. Commit to `main`, then run `gh release create vX.Y.Z --target <main sha> --title "Flow X.Y.Z" --notes-file <notes> --latest deliverables/flow.tar.gz`. Release notes follow the earlier ones: a `## Highlights` list, then a line saying where to extract `flow/`.
-4. Check that the `releases/latest/download/flow.tar.gz` checksum matches the release result.
-5. Update the vendored copy in `ralleh-ai/ralleh` and any personal installs.
-6. Leave the repo clean: no leftover branches, worktrees, pull requests or build outputs.
+Follow [the release workflow in the repository standards](AGENTS.md#releases-and-downstream-updates). Start the release notes with `## Highlights` and tell readers where to extract `flow/`.
 
 ### Test setup
 
@@ -50,10 +45,8 @@ Paste the prompt at the bottom into a new Claude Code or Codex session in a clon
 ## Prompt
 
 ```
-You are picking up work on the Flow skill (ralleh-ai/flow). Read HANDOFF.md at the
-repo root, then CHANGELOG.md and dev/README.md. Confirm the state it describes:
-main is the only branch, no open PRs, latest release v2.11.1 with the checksum
-listed. Report any difference before changing anything. Then ask me what to work
-on next. Release only through dev/release.mjs with --with-browser, and leave the
-repo clean when you finish: no leftover branches, worktrees, PRs or build outputs.
+You are picking up work on the Flow skill (ralleh-ai/flow). Read AGENTS.md for the
+repository standards, then HANDOFF.md, CHANGELOG.md, and dev/README.md. Verify the
+current GitHub and local state. Report differences from the dated handoff before
+changing files, then take up the requested task.
 ```

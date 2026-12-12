@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Note App · Review</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <main class="desk">
+    <header>
+      <div class="mark" aria-hidden="true">∿</div>
+      <div class="identity"><h1>Voice Notes</h1><p>PRINT PROOF</p></div>
+      <button id="shortcuts-button" aria-expanded="false" aria-controls="shortcuts">Shortcuts <span aria-hidden="true">⌄</span></button>
+      <div id="shortcuts" hidden>
+        <button type="button" data-edit="summary">Summarize</button>
+        <button type="button" data-edit="actions">Pull actions</button>
+        <button type="button" data-save>Save as note</button>
+      </div>
+    </header>
+    <section class="monitor" aria-label="Voice monitor">
+      <div class="scope-label"><span>VOICE MONITOR</span><span>MIC INPUT</span></div>
+      <div class="globe"><img src="globe.svg" alt="" width="124" height="124"></div>
+      <div class="eq" aria-hidden="true"></div>
+      <button id="record" type="button">Record note</button>
+      <span id="mic-state">Mic muted</span>
+    </section>
+    <section class="conversation" aria-label="Conversation">
+      <p class="eyebrow">CONVERSATION</p>
+      <p class="prompt">What should we remember from the proof review?</p>
+      <p class="turn" id="transcript"></p>
+    </section>
+    <form>
+      <div class="review-heading"><label for="draft">Review note</label><span id="draft-status" role="status">Unsaved</span></div>
+      <textarea id="draft" rows="2" aria-label="Note draft"></textarea>
+      <button class="save" type="submit">Save note <span aria-hidden="true">↗</span></button>
+    </form>
+    <section id="saved" tabindex="-1" aria-label="Saved note" hidden><strong>Saved note</strong><p></p></section>
+  </main>
+  <script src="preview.js"></script>
+</body>
+</html>
