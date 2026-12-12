@@ -2,7 +2,7 @@
 
 **Design in conversation. See one moment at a time.**
 
-[![Four Voice Note App screens: a black-and-white wireframe, a lavender feature study with a meter and shortcut stack, a blue-and-silver prototype with a globe, and a browser capture of the polished note editor.](docs/examples/voice-notes/journey.png)](#watch-a-voice-note-app-evolve-in-four-turns)
+[![Four Voice Note App screens: a black-and-white wireframe, a lavender feature study with a meter and shortcut stack, a blue-and-silver prototype with Shortcuts open over the voice monitor, and a browser capture of the polished note editor.](docs/examples/voice-notes/journey.png)](#watch-a-voice-note-app-evolve-in-four-turns)
 
 Flow is a design skill for Codex and Claude Code. Start with a voice note idea, talk through the next change, and get a small SVG proof in chat. Once the design feels right, lock the moment and capture the working page in headless Chromium.
 
@@ -95,11 +95,11 @@ These are copyable prompts with illustrative replies. Each turn keeps the same j
 
 ### 3 · Build the prototype
 
-> **You:** Prototype the whole app. Make the globe rotate with a subtle wobble, hide the shortcuts behind a button, and use a blue and silver color scheme. Keep the SVG chat card for this round so we can judge the layout quickly.
+> **You:** Prototype the whole app. Make the globe rotate with a subtle wobble, move the shortcuts behind a button, and use a blue and silver color scheme. Show the SVG chat card with Shortcuts open over the voice monitor. Keep the transcript at full width.
 >
-> **Flow:** Putting Shortcuts behind a button gives the transcript the full width and leaves room for the review action. I built the browser prototype so you can try the transition from recording to review and open Shortcuts with a draft in progress.
+> **Flow:** The open popover covers part of the voice monitor while the transcript and review action stay in place. In the working prototype, opening Shortcuts focuses the first action. Escape closes it, returns focus to the button, and leaves the draft intact.
 
-[![Blue-and-silver prototype sketch with a wireframe globe, full-width transcript, review action and tucked-away Shortcuts.](docs/examples/voice-notes/03-prototype.svg)](docs/examples/voice-notes/voice-notes.flow#L28)
+[![Blue-and-silver prototype sketch with the Shortcuts popover open under its trigger. Summarize, Pull actions, and Save as note cover part of the voice monitor. The transcript and review action retain their full width below.](docs/examples/voice-notes/03-prototype.svg)](docs/examples/voice-notes/voice-notes.flow#L28)
 
 ### 4 · Lock and capture
 
@@ -107,7 +107,7 @@ These are copyable prompts with illustrative replies. Each turn keeps the same j
 >
 > **Flow:** The final preview shows the editable note before Save. I replayed Escape, draft preservation, save and blank validation in the browser. The recording and transcript are fixtures.
 
-[![Headless capture of the polished Flow voice note prototype. A cool-blue globe floats above the input EQ, Shortcuts is tucked into the header and an editable Unsaved note ends in a silver Save note button.](docs/examples/voice-notes/04-locked.png)](docs/examples/voice-notes/voice-notes.flow#L32)
+[![Headless capture of the polished Flow voice note prototype. A cool-blue globe floats above the input EQ, Shortcuts is tucked into the header and an editable Unsaved note ends in a silver Save note button.](docs/examples/voice-notes/04-locked.png)](docs/examples/voice-notes/voice-notes.flow#L33)
 
 [Read the Flow spec](docs/examples/voice-notes/voice-notes.flow) · [Run the prototype from a checkout](docs/examples/voice-notes/README.md) · [See the original Vector voice desk](docs/examples/voice-console/README.md)
 
@@ -150,7 +150,7 @@ Flow returns ranked observations and the cheapest test for the leading idea. It 
 
 ### Turn a named moment into a picture
 
-A spec's header names the moments worth drawing. The Voice Note App uses `# RENDER 1, 2, 5, 6`: the first composition, the shortcut stack, the blue-and-silver prototype, and the locked review. Flow checks the spec with `lint --settled` before rendering. [Component specs](.claude/skills/flow/references/component-spec.md) · [Image previews](.claude/skills/flow/references/previews.md)
+A spec's header names the moments worth drawing. The Voice Note App uses `# RENDER 1, 2, 5, 6`: the first composition, the shortcut stack, the open popover, and the locked review. Flow checks the spec with `lint --settled` before rendering. [Component specs](.claude/skills/flow/references/component-spec.md) · [Image previews](.claude/skills/flow/references/previews.md)
 
 ### Rehearse timing, motion and interruptions
 

@@ -13,6 +13,8 @@ h1 { font-size: 22px; font-weight: 620; letter-spacing: -.5px }
 .identity p { margin-top: 2px }
 .mark { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 8px; color: #bfe7ff; background: #223f56; font-size: 27px; line-height: 1 }
 #shortcuts-button { margin-left: auto; white-space: nowrap }
+#shortcuts-button[aria-expanded="true"] { background: #224462; border-color: #9fd4ff }
+#shortcuts-button[aria-expanded="true"] span { display: inline-block; transform: rotate(180deg) }
 #shortcuts-button, #record, #shortcuts button { color: #d4e5f6; background: #172c3d; border: 1px solid #3a546d; border-radius: 7px; padding: 0 10px; font-size: 12px }
 #shortcuts { position: absolute; z-index: 1; display: grid; gap: 5px; padding: 7px; right: 0; top: 47px; background: #112333; border: 1px solid #547391; border-radius: 8px; box-shadow: 0 12px 28px #0008 }
 .monitor { text-align: center; border: 1px solid #2e4860; border-radius: 10px; padding: 12px 12px 9px; background: radial-gradient(ellipse at 50% 48%, #17354d, #0b1723 74%) }

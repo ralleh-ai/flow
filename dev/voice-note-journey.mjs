@@ -9,7 +9,8 @@ const width = 440, height = 570
 const filenames = ['01-wireframe.svg', '02-explore.svg', '03-prototype.svg', '04-review.svg']
 const lockedCapture = '04-locked.png'
 const stages = ['Wireframe', 'Explore controls', 'Build the prototype', 'Lock and capture']
-const captions = ['One job, one primary action', 'Add a meter, transcript and shortcuts', 'Try the full interaction in the browser', 'Show the approved review state']
+const captions = ['One job, one primary action', 'Add a meter, transcript and shortcuts', 'Open Shortcuts over the same layout', 'Show the approved review state']
+const shortcutLabels = ['Summarize', 'Pull actions', 'Save as note']
 const mode = process.argv[2] ?? 'all'
 if (!['all', '--svg', '--headless'].includes(mode) || process.argv.length > 3) {
   throw Error('Usage: node dev/voice-note-journey.mjs [--svg | --headless]')
@@ -63,7 +64,8 @@ function sketch(stage) {
   const base = rect(0, 0, width, height, background) + rect(14, 14, 412, 542, panel, border, 15)
   const title = rect(34, 31, 34, 34, inner, border, 7) + label(43, 55, '∿', accent, 23, 650) +
     label(79, 50, 'Voice Notes', ink, 22, 650) + label(80, 65, 'PRINT PROOF', mute, 10, 650)
-  const shortcuts = stage < 2 ? '' : rect(317, 34, 86, 31, inner, border, 6) + label(330, 54, 'Shortcuts ⌄', accent, 12, 600)
+  const toggle = stage < 2 ? '' : rect(307, 34, 96, 31, stage === 2 ? '#224462' : inner, stage === 2 ? accent : border, 6) +
+    label(319, 54, stage === 2 ? 'Shortcuts ⌃' : 'Shortcuts ⌄', accent, 12, 600)
   const orb = stage === 1
     ? circle(220, 151, 33, '#6842a4') + label(208, 159, '∿', '#fff', 29, 700)
     : '<g transform="translate(158 96)">' + globe(accent) + '</g>'
@@ -74,7 +76,7 @@ function sketch(stage) {
     rect(155, 237, 82, 22, inner, border, 5) + label(165, 252, 'Record note', accent, 11, 600) + label(244, 252, 'Mic muted', mute, 11)
   const rail = stage === 1
     ? rect(278, 304, 126, 154, inner, border, 8) + label(289, 326, 'Shortcuts', ink, 14, 650) +
-      ['Summarize', 'Pull actions', 'Save as note'].map((name, index) =>
+      shortcutLabels.map((name, index) =>
         rect(290, 338 + index * 36, 102, 28, panel, border, 4) + label(300, 356 + index * 36, name, accent, 11, 600)).join('')
     : ''
   const lines = stage === 1 ? ['What should we remember', 'from the proof review?'] : ['What should we remember from the proof review?']
@@ -95,7 +97,15 @@ function sketch(stage) {
       rect(47, 488, 344, 34, '#d1e6f7', 'none', 6) + label(58, 510, 'Save note', '#13273a', 13, 700)
     : rect(34, 492, 370, 40, stage === 2 ? '#203e56' : inner, border, 6) +
       label(49, 518, stage === 2 ? 'Review transcript  →' : 'Use a shortcut on this transcript', accent, 14, 650)
-  return svg(width, height, base + title + shortcuts + monitor + conversation + rail + review, stages[stage] + ' voice note proposal')
+  const popover = stage === 2
+    ? rect(253, 74, 155, 141, '#081421', 'none', 8) +
+      rect(248, 70, 155, 139, '#14283a', accent, 8) +
+      shortcutLabels.map((name, index) =>
+        rect(257, 80 + index * 42, 137, 35, index === 0 ? '#284761' : inner, border, 5) +
+        label(269, 102 + index * 42, name, ink, 12, 650)).join('')
+    : ''
+  return svg(width, height, base + title + toggle + monitor + conversation + rail + review + popover, stages[stage] + ' voice note proposal' +
+    (stage === 2 ? ', Shortcuts open' : ''))
 }
 
 if (mode !== '--headless') {
@@ -123,7 +133,18 @@ if (mode !== '--svg') {
     const original = await page.locator('#draft').inputValue()
     assert.match(original, /approve the warmer cover stock/)
     const shortcut = page.getByRole('button', { name: /shortcuts/i })
+    const panel = page.locator('#shortcuts')
+    const transcriptBox = () => page.locator('.conversation').boundingBox()
+    const closedTranscript = await transcriptBox()
     await shortcut.click()
+    assert.equal(await shortcut.getAttribute('aria-expanded'), 'true')
+    assert.deepEqual(await panel.getByRole('button').allTextContents(), shortcutLabels)
+    assert.equal(await panel.getByRole('button', { name: 'Summarize' }).evaluate(el => el === document.activeElement), true)
+    assert.deepEqual(await transcriptBox(), closedTranscript, 'opening Shortcuts must not reflow the transcript')
+    const panelBounds = await panel.boundingBox()
+    const monitorBounds = await page.locator('.monitor').boundingBox()
+    assert.ok(panelBounds.y < monitorBounds.y + monitorBounds.height && panelBounds.y + panelBounds.height > monitorBounds.y)
+    assert.ok(panelBounds.x < monitorBounds.x + monitorBounds.width && panelBounds.x + panelBounds.width > monitorBounds.x)
     await page.keyboard.press('Escape')
     assert.equal(await shortcut.getAttribute('aria-expanded'), 'false')
     assert.equal(await shortcut.evaluate(button => button === document.activeElement), true)
@@ -147,6 +168,9 @@ if (mode !== '--svg') {
     assert.equal(await page.locator('#draft').inputValue(), '')
     await page.getByRole('button', { name: 'Record note' }).click()
     await page.getByRole('button', { name: 'Stop recording' }).click()
+    assert.equal(await page.locator('#draft').inputValue(), original)
+    await page.goto(file('preview.html?moment=shortcuts').href)
+    assert.equal(await panel.isVisible(), true)
     assert.equal(await page.locator('#draft').inputValue(), original)
     await writeFile(file(lockedCapture), image)
   } finally {

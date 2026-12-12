@@ -25,11 +25,13 @@ START  Ready; recording is off; the conversation asks what to remember
    -> transcript: adds the fixture transcription and asks the user to review it
    -> [Note draft]: contains the transcribed text and remains editable
 
-5  system applies the blue and silver prototype composition
-   -> globe: rotates with a slow wobble while motion is enabled
-   -> shortcuts: collapse behind [Shortcuts] so the conversation gets the width
+5  user activates [Shortcuts] in the blue and silver prototype
+   -> shortcuts: opens beneath the button over the voice monitor; shows [Summarize], [Pull actions], and [Save as note]
+   -> conversation and draft: retain their width, position, and text while the popover is open
+   @ focus -> [Summarize]
 
 6  user reviews the locked composition
+   -> shortcuts: closed, with the full voice monitor visible
    -> [Note draft]: shows “Ask Maya to approve the warmer cover stock before 2:00.”
    -> recorder: shows Review with [Save note] beside the draft
    -> conversation: stays visible so the user can check the draft in context
@@ -46,4 +48,5 @@ START  Ready; recording is off; the conversation asks what to remember
 
 *  user presses Escape while Shortcuts is open -> shortcuts: closes; draft text stays in place; focus returns to [Shortcuts]
 *  user enables reduced motion -> globe: holds still; recording and review remain available
+*  user leaves reduced motion off -> globe: rotates with a slow wobble while the prototype is visible
 END    Note saved and visible

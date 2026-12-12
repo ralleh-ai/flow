@@ -71,7 +71,9 @@ form.addEventListener('submit', event => {
   saved.focus()
 })
 
-if (new URLSearchParams(location.search).get('moment') === 'review') {
+const moment = new URLSearchParams(location.search).get('moment')
+if (moment === 'review' || moment === 'shortcuts') {
   transcript.textContent = NOTE
   setDraft(NOTE)
 }
+if (moment === 'shortcuts') setShortcuts(true)
