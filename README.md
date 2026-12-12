@@ -2,7 +2,7 @@
 
 **Design in conversation. See one moment at a time.**
 
-[![Four Voice Note App screens from basic to excellent. Basic starts with a record button and one conversation turn. Good adds a mic EQ, voice icon and shortcut stack. Great switches to blue and silver, adds a globe and puts Shortcuts behind a button. Excellent shows the locked review screen with an editable draft and Save note.](docs/examples/voice-notes/journey.png)](#watch-a-voice-note-app-evolve-in-four-turns)
+[![Four Voice Note App screens: a black-and-white wireframe, a lavender feature study with a meter and shortcut stack, a blue-and-silver prototype with a globe, and a browser capture of the polished note editor.](docs/examples/voice-notes/journey.png)](#watch-a-voice-note-app-evolve-in-four-turns)
 
 Flow is a design skill for Codex and Claude Code. Start with a voice note idea, talk through the next change, and get a small SVG proof in chat. Once the design feels right, lock the moment and capture the working page in headless Chromium.
 
@@ -77,37 +77,37 @@ You've asked for three different things: a sequence you can edit, a frame you ca
 
 These are copyable prompts with illustrative replies. Each turn keeps the same job in view: capture one thought about a print proof and save it as a useful note. The first three frames are SVG design proposals. The fourth is a browser capture of the working fixture.
 
-### 1 · Basic — Give the idea a place to start
+### 1 · Wireframe
 
-> **You:** Give me a new Voice Note App flow. Set up the example in one folder. Start with a record button and one conversation turn. Show me an SVG chat card before building the app.
+> **You:** Give me a new Voice Note App flow. Set up the example in one folder. Start with one conversation turn and a record button. Show me a black-and-white wireframe with no imagery as an SVG chat card.
 >
-> **Flow:** I wrote the first recording state and drew a compact card. You can judge where the record button sits and where the first answer will appear.
+> **Flow:** The first beat gives recording one prominent action and leaves a clear place for the captured note. You can decide whether that order works before choosing a voice icon or palette.
 
-[![Basic Voice Notes sketch with a simple voice icon, record button and one conversation turn.](docs/examples/voice-notes/01-basic.svg)](docs/examples/voice-notes/voice-notes.flow#L11)
+[![Grayscale Voice Notes wireframe with text, a conversation area and one Record note button.](docs/examples/voice-notes/01-wireframe.svg)](docs/examples/voice-notes/voice-notes.flow#L11)
 
-### 2 · Good — Find the controls this app needs
+### 2 · Explore controls
 
-> **You:** Add a mic input EQ, a distinct voice icon and a short chat list. Experiment with a visible shortcuts stack. Try Summarize, Pull actions and Save as note.
+> **You:** Try a lavender palette. Add a mic input EQ, a voice icon and a short chat list with a sample transcript. Experiment with a shortcuts stack beside it: Summarize, Pull actions and Save as note. Show me that arrangement as an SVG.
 >
-> **Flow:** The EQ sits beneath the voice icon. The shortcut stack stays beside the conversation so you can judge what the shortcuts cost in reading width.
+> **Flow:** The meter stays with the recorder. The stack sits beside the transcript, where the actions make sense, but it forces the prompt onto two lines. That gives us a reason to try a popover next.
 
-[![Good Voice Notes sketch with an input EQ, chat list and a visible stack of three shortcuts.](docs/examples/voice-notes/02-good.svg)](docs/examples/voice-notes/voice-notes.flow#L15)
+[![Lavender Voice Notes study with a voice icon, input EQ, sample transcript and three visible shortcuts.](docs/examples/voice-notes/02-explore.svg)](docs/examples/voice-notes/voice-notes.flow#L15)
 
-### 3 · Great — Make the entire app playable
+### 3 · Build the prototype
 
 > **You:** Prototype the whole app. Make the globe rotate with a subtle wobble, hide the shortcuts behind a button, and use a blue and silver color scheme. Keep the SVG chat card for this round so we can judge the layout quickly.
 >
-> **Flow:** The blue-and-silver card shows where the moving globe fits. The working preview lets you try recording, reviewing the fixture transcript, and opening Shortcuts without losing the draft.
+> **Flow:** Putting Shortcuts behind a button gives the transcript the full width and leaves room for the review action. I built the browser prototype so you can try the transition from recording to review and open Shortcuts with a draft in progress.
 
-[![Great Voice Notes sketch in blue and silver with a wireframe globe, actionable transcript and a compact Shortcuts button.](docs/examples/voice-notes/03-great.svg)](docs/examples/voice-notes/voice-notes.flow#L28)
+[![Blue-and-silver prototype sketch with a wireframe globe, full-width transcript, review action and tucked-away Shortcuts.](docs/examples/voice-notes/03-prototype.svg)](docs/examples/voice-notes/voice-notes.flow#L28)
 
-### 4 · Excellent — Lock the review moment
+### 4 · Lock and capture
 
 > **You:** Polish the review and save step. Keep my draft editable, let Escape close Shortcuts and return focus, and honor reduced motion. Lock the review moment. Render the final card headless.
 >
 > **Flow:** The final preview shows the editable note before Save. I replayed Escape, draft preservation, save and blank validation in the browser. The recording and transcript are fixtures.
 
-[![Headless capture of the polished Flow voice note prototype. A cool-blue globe floats above the input EQ, Shortcuts is tucked into the header and an editable Unsaved note ends in a silver Save note button.](docs/examples/voice-notes/04-excellent.png)](docs/examples/voice-notes/voice-notes.flow#L32)
+[![Headless capture of the polished Flow voice note prototype. A cool-blue globe floats above the input EQ, Shortcuts is tucked into the header and an editable Unsaved note ends in a silver Save note button.](docs/examples/voice-notes/04-locked.png)](docs/examples/voice-notes/voice-notes.flow#L32)
 
 [Read the Flow spec](docs/examples/voice-notes/voice-notes.flow) · [Run the prototype from a checkout](docs/examples/voice-notes/README.md) · [See the original Vector voice desk](docs/examples/voice-console/README.md)
 

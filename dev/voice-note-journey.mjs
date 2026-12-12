@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url'
 const root = new URL('../docs/examples/voice-notes/', import.meta.url)
 const require = createRequire(import.meta.url)
 const width = 440, height = 570
-const filenames = ['01-basic.svg', '02-good.svg', '03-great.svg', '04-review.svg']
-const stages = ['Basic', 'Good', 'Great', 'Excellent']
-const captions = ['Start with one voice turn', 'Give shortcuts a place', 'Return the width to the chat', 'Review and save the note']
+const filenames = ['01-wireframe.svg', '02-explore.svg', '03-prototype.svg', '04-review.svg']
+const lockedCapture = '04-locked.png'
+const stages = ['Wireframe', 'Explore controls', 'Build the prototype', 'Lock and capture']
+const captions = ['One job, one primary action', 'Add a meter, transcript and shortcuts', 'Try the full interaction in the browser', 'Show the approved review state']
 const mode = process.argv[2] ?? 'all'
 if (!['all', '--svg', '--headless'].includes(mode) || process.argv.length > 3) {
   throw Error('Usage: node dev/voice-note-journey.mjs [--svg | --headless]')
@@ -36,22 +37,38 @@ function globe(accent) {
 }
 
 const themes = [
-  { background: '#111819', panel: '#1b2525', inner: '#202d2c', ink: '#e9f0eb', mute: '#a9b9b0', accent: '#b4d0b5', border: '#354b45' },
-  { background: '#121c19', panel: '#1b2923', inner: '#22372c', ink: '#edf3e8', mute: '#b0bfaa', accent: '#c2ecaf', border: '#4a654f' },
+  { background: '#f1ebfc', panel: '#fcf9ff', inner: '#eee4ff', ink: '#271a3a', mute: '#554467', accent: '#5c3198', border: '#c9b5df' },
   { background: '#07121d', panel: '#101e2b', inner: '#172a3b', ink: '#e7eef7', mute: '#a6bdd0', accent: '#a9d9fe', border: '#3d5871' },
 ]
 
+function wireframe() {
+  const ink = '#171717', quiet = '#545454', edge = '#bbb'
+  const body = rect(0, 0, width, height, '#ececec') + rect(14, 14, 412, 542, '#fff', edge) +
+    label(35, 58, 'Voice Notes', ink, 25, 700) + label(35, 82, 'Print proof', quiet, 14) +
+    rect(35, 105, 369, 1, edge) +
+    label(35, 146, 'Conversation', ink, 17, 650) +
+    rect(35, 161, 369, 126, '#f5f5f5', edge) +
+    label(49, 190, 'Prompt', quiet, 12, 650) +
+    label(49, 220, 'What should we remember', ink, 19, 600) +
+    label(49, 247, 'from the proof review?', ink, 19, 600) +
+    label(35, 342, 'Your note appears here after recording.', quiet, 14) +
+    rect(35, 453, 369, 1, edge) +
+    rect(35, 474, 369, 52, ink) + label(53, 507, 'Record note', '#fff', 16, 650)
+  return svg(width, height, body, 'Wireframe: capture one voice note')
+}
+
 function sketch(stage) {
-  const { background, panel, inner, ink, mute, accent, border } = themes[Math.min(stage, 2)]
+  if (stage === 0) return wireframe()
+  const { background, panel, inner, ink, mute, accent, border } = themes[stage === 1 ? 0 : 1]
   const base = rect(0, 0, width, height, background) + rect(14, 14, 412, 542, panel, border, 15)
   const title = rect(34, 31, 34, 34, inner, border, 7) + label(43, 55, '∿', accent, 23, 650) +
     label(79, 50, 'Voice Notes', ink, 22, 650) + label(80, 65, 'PRINT PROOF', mute, 10, 650)
   const shortcuts = stage < 2 ? '' : rect(317, 34, 86, 31, inner, border, 6) + label(330, 54, 'Shortcuts ⌄', accent, 12, 600)
-  const orb = stage < 2
-    ? circle(220, 159, 33, inner, accent) + circle(220, 159, 19, panel, border) + label(210, 166, '∿', accent, 23, 700)
+  const orb = stage === 1
+    ? circle(220, 151, 33, '#6842a4') + label(208, 159, '∿', '#fff', 29, 700)
     : '<g transform="translate(158 96)">' + globe(accent) + '</g>'
   const bars = [4, 7, 11, 6, 15, 10, 21, 13, 8, 16, 22, 13, 6, 18, 11, 6, 9, 4]
-  const eq = stage === 0 ? '' : bars.map((h, i) => rect(167 + i * 6, 223 - h / 2, 3, h, accent, 'none', 1)).join('')
+  const eq = bars.map((h, i) => rect(167 + i * 6, 223 - h / 2, 3, h, accent, 'none', 1)).join('')
   const monitor = rect(34, 84, 370, 184, background, border, 9) + label(47, 103, 'VOICE MONITOR', mute, 10, 650) +
     label(332, 103, 'MIC INPUT', mute, 10, 650) + orb + eq +
     rect(155, 237, 82, 22, inner, border, 5) + label(165, 252, 'Record note', accent, 11, 600) + label(244, 252, 'Mic muted', mute, 11)
@@ -61,20 +78,23 @@ function sketch(stage) {
         rect(290, 338 + index * 36, 102, 28, panel, border, 4) + label(300, 356 + index * 36, name, accent, 11, 600)).join('')
     : ''
   const lines = stage === 1 ? ['What should we remember', 'from the proof review?'] : ['What should we remember from the proof review?']
-  const turn = stage === 2 ? ['Ask Maya to approve the warmer cover stock', 'before 2:00.'] :
-    stage === 3 ? ['Ask Maya to approve the warmer cover stock before 2:00.'] :
-    ['Start a recording to capture', 'your first note.']
+  const turn = stage === 3 ? ['Ask Maya to approve the warmer cover stock before 2:00.'] :
+    stage === 2 ? ['Ask Maya to approve the warmer cover stock', 'before 2:00.'] :
+    ['Ask Maya to approve the', 'warmer cover stock.']
   const conversation = label(34, 293, 'CONVERSATION', mute, 10, 650) +
     lines.map((line, i) => label(34, 319 + i * 18, line, ink, 14)).join('') +
-    rect(34, stage === 1 ? 356 : 334, 2, 42, accent) +
-    turn.map((line, i) => label(45, (stage === 1 ? 370 : 349) + i * 18, line, mute, 13)).join('')
+    (stage === 1
+      ? rect(34, 352, 227, 82, inner, border, 7) + label(46, 374, 'YOU · TRANSCRIPT', accent, 10, 650)
+      : rect(34, 334, 2, 42, accent)) +
+    turn.map((line, i) => label(45, (stage === 1 ? 398 : 349) + i * 18, line, ink, 13)).join('') +
+    (stage === 2 ? rect(34, 392, 370, 50, inner, border, 6) + label(48, 423, 'Recording complete. Review your transcript.', accent, 13, 600) : '')
   const review = stage === 3
     ? rect(34, 403, 370, 130, inner, border, 8) + label(47, 427, 'Review note', ink, 16, 650) +
       label(346, 427, 'Unsaved', mute, 12) + rect(47, 438, 344, 42, panel, border, 5) +
       label(54, 455, 'Ask Maya to approve the warmer cover stock', ink, 13) + label(54, 472, 'before 2:00.', ink, 13) +
       rect(47, 488, 344, 34, '#d1e6f7', 'none', 6) + label(58, 510, 'Save note', '#13273a', 13, 700)
-    : rect(34, 492, 370, 40, inner, border, 6) +
-      label(49, 518, stage === 2 ? 'Review transcript  →' : 'Add a note by voice', stage === 2 ? accent : mute, 14)
+    : rect(34, 492, 370, 40, stage === 2 ? '#203e56' : inner, border, 6) +
+      label(49, 518, stage === 2 ? 'Review transcript  →' : 'Use a shortcut on this transcript', accent, 14, 650)
   return svg(width, height, base + title + shortcuts + monitor + conversation + rail + review, stages[stage] + ' voice note proposal')
 }
 
@@ -128,7 +148,7 @@ if (mode !== '--svg') {
     await page.getByRole('button', { name: 'Record note' }).click()
     await page.getByRole('button', { name: 'Stop recording' }).click()
     assert.equal(await page.locator('#draft').inputValue(), original)
-    await writeFile(file('04-excellent.png'), image)
+    await writeFile(file(lockedCapture), image)
   } finally {
     await browser.close()
   }
@@ -146,7 +166,7 @@ if (mode === 'all') {
       label(x + 34, 34, title, '#f0f5f8', 26, 650) + label(x + 34, 56, captions[i], '#9cb1bf', 16)
   }).join('')
   const base = Buffer.from(svg(canvasWidth, canvasHeight, rect(0, 0, canvasWidth, canvasHeight, '#09121a') + text, 'Voice Note App in four stages'))
-  const images = await Promise.all([...filenames.slice(0, 3), '04-excellent.png'].map(async (name, i) => ({
+  const images = await Promise.all([...filenames.slice(0, 3), lockedCapture].map(async (name, i) => ({
     input: await sharp(await readFile(file(name))).resize(width, height).png().toBuffer(),
     top: heading,
     left: margin + i * (width + panelGap),

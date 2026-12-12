@@ -4,17 +4,17 @@ The root README follows one app through four design turns. [voice-notes.flow](vo
 
 | Frame | Evidence |
 | --- | --- |
-| [Basic](01-basic.svg) | SVG of the starting layout |
-| [Good](02-good.svg) | SVG of the visible shortcut stack, chat list, and input EQ |
-| [Great](03-great.svg) | SVG of the blue-and-silver prototype with the Shortcuts button |
-| [Excellent](04-excellent.png) | Chromium capture of the approved review state |
+| [Wireframe](01-wireframe.svg) | Grayscale SVG of the starting layout with no imagery |
+| [Explore controls](02-explore.svg) | Lavender SVG study of the visible shortcut stack, transcript, and input EQ |
+| [Build the prototype](03-prototype.svg) | Blue-and-silver SVG of the globe, wide transcript, and collapsed Shortcuts |
+| [Lock and capture](04-locked.png) | Chromium capture of the approved review state |
 | [Review as SVG](04-review.svg) | The same review state drawn directly as a proposal for comparison |
 
 ## Compare the locked review
 
 | SVG chat proposal | Headless capture |
 | --- | --- |
-| ![The proposed note review card](04-review.svg) | ![The implemented note review card](04-excellent.png) |
+| ![The proposed note review card](04-review.svg) | ![The implemented note review card](04-locked.png) |
 
 Both show the unsaved draft. In the SVG, text wraps at positions chosen in the drawing. The capture shows where the browser wraps the same text using the actual typeface, padding, and textarea width.
 

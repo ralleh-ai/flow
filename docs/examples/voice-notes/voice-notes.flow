@@ -9,12 +9,12 @@ FLOW   Save a voice note about the print proof
 START  Ready; recording is off; the conversation asks what to remember
 
 1  system opens the first composition
-   -> [Record note]: visible under a simple voice monitor
+   -> [Record note]: one text-only primary action below the grayscale conversation
    -> transcript: asks what the user wants to remember
 
 2  user opens [Shortcuts] in the feature study
    -> shortcut stack: shows [Summarize], [Pull actions], and [Save as note] next to the conversation
-   -> mic EQ: sits under the voice icon and shows mic input level
+   -> lavender feature study: mic EQ sits under the voice icon, with a sample transcript beside the stack
 
 3  user activates [Record note]
    -> recorder: shows Recording and a [Stop recording] control
